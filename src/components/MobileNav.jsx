@@ -6,7 +6,16 @@ import { navigate } from "../lib/router.js";
 import Icon from "./Icon.jsx";
 import { ProgressBar } from "./PageHeader.jsx";
 
-export default function MobileNav({ open, onOpen, onClose, route, progress, onOpenPalette }) {
+export default function MobileNav({
+  open,
+  onOpen,
+  onClose,
+  route,
+  progress,
+  onOpenPalette,
+  underlineCaps,
+  onToggleUnderlineCaps,
+}) {
   useEffect(
     function () {
       if (!open) return;
@@ -176,6 +185,35 @@ export default function MobileNav({ open, onOpen, onClose, route, progress, onOp
                   </span>
                 </div>
                 <ProgressBar value={done} total={LESSONS.length} label="Lessons completed" />
+              </div>
+
+              <div className="mt-4 flex items-center justify-between gap-2 rounded-lg border border-line bg-card p-3">
+                <span className="min-w-0">
+                  <span className="mono block text-[10px] uppercase tracking-[0.12em] text-muted">
+                    Reading aid
+                  </span>
+                  <span className="mono mt-1 block text-[10px] text-muted/70">
+                    Underline capitals in code
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={underlineCaps}
+                  aria-label="Underline capital letters in code blocks"
+                  onClick={onToggleUnderlineCaps}
+                  className={
+                    "relative h-5 w-9 shrink-0 rounded-full border transition-colors " +
+                    (underlineCaps ? "border-accent/60 bg-accent/20" : "border-line bg-card2")
+                  }
+                >
+                  <span
+                    className={
+                      "absolute top-[2px] block h-[14px] w-[14px] rounded-full transition-all " +
+                      (underlineCaps ? "left-[19px] bg-accent" : "left-[3px] bg-muted")
+                    }
+                  />
+                </button>
               </div>
             </nav>
           </div>

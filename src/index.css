@@ -193,6 +193,15 @@ pre.code {
   tab-size: 2;
 }
 
+/* Reading aid: .u-cap runs are inert by default; underlining only happens
+   while the app root carries .read-upper (the Underline capitals toggle). */
+.read-upper .u-cap {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 /* Motion utilities — reduced-motion is neutralized globally in the base layer */
 .anim-fade-in {
   animation: anim-fade-in 150ms ease-out both;

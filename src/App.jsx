@@ -12,6 +12,7 @@ import SearchPalette from "./components/SearchPalette.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import { getLesson } from "./data/lessons.js";
 import { navigate, routeKey, useRoute } from "./lib/router.js";
+import { readUnderlinePref, writeUnderlinePref } from "./lib/codeAid.js";
 import { clearQuizStorage, QUIZ_RESET_EVENT } from "./lib/quizStorage.js";
 import { clearReadingStorage } from "./lib/readingPosition.js";
 import { useProgress } from "./lib/useProgress.js";
@@ -43,6 +44,18 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [request, setRequest] = useState(null);
+  const [underlineCaps, setUnderlineCaps] = useState(function () {
+    if (typeof window === "undefined") return false;
+    return readUnderlinePref(window.localStorage);
+  });
+
+  useEffect(
+    function () {
+      if (typeof window === "undefined") return;
+      writeUnderlinePref(window.localStorage, underlineCaps);
+    },
+    [underlineCaps]
+  );
 
   const key = routeKey(route);
 
@@ -136,7 +149,11 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-dvh bg-ink text-paper antialiased">
+    <div
+      className={
+        "min-h-dvh bg-ink text-paper antialiased" + (underlineCaps ? " read-upper" : "")
+      }
+    >
       <button
         type="button"
         onClick={focusMain}
@@ -152,6 +169,12 @@ export default function App() {
           setPaletteOpen(true);
         }}
         onResetAll={resetAll}
+        underlineCaps={underlineCaps}
+        onToggleUnderlineCaps={function () {
+          setUnderlineCaps(function (value) {
+            return !value;
+          });
+        }}
       />
 
       <MobileNav
@@ -166,6 +189,12 @@ export default function App() {
         progress={progress}
         onOpenPalette={function () {
           setPaletteOpen(true);
+        }}
+        underlineCaps={underlineCaps}
+        onToggleUnderlineCaps={function () {
+          setUnderlineCaps(function (value) {
+            return !value;
+          });
         }}
       />
 
