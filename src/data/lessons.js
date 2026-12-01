@@ -1193,7 +1193,7 @@ console.log(rex.hasOwnProperty("bark")); // -> false — lives on the prototype`
       },
       {
         heading: "Inheritance: link prototypes, then repair the constructor",
-        text: "Student inherits by calling the parent constructor for its own state (Person.call(this, name)) and replacing its prototype with an object linked to the parent's (Object.create(parent) builds an empty object that looks to parent — the same prototype link, used by hand). The constructor property is then repaired — each prototype keeps a back-pointer to the function that built it — because replacing the prototype destroyed it.",
+        text: "Student inherits by calling the parent constructor for its own state (Person.call(this, name)) and replacing its prototype with an object linked to the parent's (Object.create(parent) builds an empty object that looks to parent — the same prototype link, used by hand). The constructor property is then repaired — each prototype keeps a back-pointer to the function that built it — because replacing the prototype destroyed it. Every line here has a sugar name: Person.call(this, name) is what super(name) runs, Object.create(Person.prototype) is what extends builds, and the constructor repair is what class does silently.",
         purpose: "Watch a Student answer both a Person call and its own, through one chain.",
         code: `function Person(name) {
   this.name = name;
@@ -1366,7 +1366,7 @@ console.log(s instanceof Person); // -> true`,
       {
         q: "var alias = rex; alias.name = \"Ace\"; What is rex.name?",
         options: [
-          "Ace — = copied the reference, so one object has two names",
+          "Ace — = copied the reference, so rex and alias are two variable names for one object",
           "Rex — alias received a copy",
           "undefined — the rename broke rex",
           "Ace, but only until rex.bark() runs",
