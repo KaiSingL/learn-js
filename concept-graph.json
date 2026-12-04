@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-11T10:57:39.859Z",
+  "updatedAt": "2026-12-04T10:17:39.168Z",
   "nodes": {
     "L1:0": {
       "newNames": [
@@ -510,22 +510,6 @@
     "L9:2": {
       "newNames": []
     },
-    "L9:3": {
-      "newNames": [
-        {
-          "name": "delete",
-          "glossed": false
-        },
-        {
-          "name": "TypeError",
-          "glossed": true
-        },
-        {
-          "name": "configurable (first real use)",
-          "glossed": true
-        }
-      ]
-    },
     "L10:0": {
       "newNames": [
         {
@@ -793,6 +777,9 @@
           "glossed": false
         }
       ]
+    },
+    "L9:3": {
+      "newNames": []
     }
   },
   "overrides": {
@@ -869,13 +856,6 @@
       "to": "L9:1",
       "names": [
         "strict mode (code comment)"
-      ]
-    },
-    {
-      "from": "L6:0",
-      "to": "L9:3",
-      "names": [
-        "configurable"
       ]
     },
     {

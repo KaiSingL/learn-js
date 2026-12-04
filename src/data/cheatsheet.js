@@ -210,7 +210,7 @@ export const CHEATSHEET = [
     real: "'use strict'; var x = 1;",
     why: "Strict mode turns silent mistakes into loud errors.",
     cat: "declaration",
-    defaults: "Undeclared assignment throws ReferenceError instead of creating a global; delete throws on non-configurable properties",
+    defaults: "Undeclared assignment throws ReferenceError instead of creating a global",
   },
   {
     sugar: "arguments",

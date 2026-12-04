@@ -209,7 +209,7 @@ export const TIER1 = [
   { code: "const", label: "Block-scoped constant", note: "Throws in TDZ; binding cannot be reassigned" },
   { code: "Object.defineProperty", label: "Property descriptors", note: "Missing flags default to false — enumerable:false hides from Object.keys" },
   { code: "Object.create", label: "Prototype link", note: "Links directly without running a constructor" },
-  { code: '"use strict"', label: "Strict mode", note: "Fails fast: undeclared assignment throws, delete of non-configurable fails" },
+  { code: '"use strict"', label: "Strict mode", note: "Fails fast: undeclared assignment throws instead of creating a global" },
   { code: "arguments", label: "Arguments object", note: "Array-like, not a real Array — no map/filter/forEach" },
 ];
 

@@ -2045,7 +2045,7 @@ console.log(indexOf(["a", "b", "c"], "z")); // -> -1`,
     title: "Global Pollution & Strict Mode",
     goal: "See how accidental globals are created, and how \"use strict\" fails fast.",
     tier: 1,
-    sugarReplaces: "implicit global assignment, non-strict delete",
+    sugarReplaces: "implicit global assignment",
     intro:
       "In sloppy mode — the default — assigning to a name that was never declared creates a property on the global object. A typo becomes a working global and nothing points at the mistake. \"use strict\" changes that trade: the same assignment throws at its own line, per file or per function.",
     concepts: [
@@ -2103,23 +2103,30 @@ console.log(sloppy() === globalThis.leaked); // -> true — the leak is real
 console.log(strict()); // -> strict — declared with var, nothing leaked`,
       },
       {
-        heading: "delete removes own properties — with strict limits",
-        text: "delete removes a property from an object. Configurable properties delete cleanly; non-configurable ones (like defineProperty without configurable: true) refuse — silently in sloppy mode, with a TypeError in strict mode.",
-        purpose: "Watch delete succeed on a configurable property and refuse a non-configurable one.",
-        code: `var box = {};
-Object.defineProperty(box, "fixed", {
-  value: 1,
-  configurable: false,
-  enumerable: true,
-  writable: true,
-});
+        heading: "A bare call's this is the global object — until strict mode",
+        text: "Lesson 4's call-site rule left a bare call's this without a home and said \"undefined in strict mode\" — sloppy mode fills that home with the global object. So an ordinary function call is one more route to global state: through this, the body can read and write globals with no name passed in. Strict mode hands back undefined instead, closing the path.",
+        purpose: "Watch a bare call's this change home when strict mode is on.",
+        code: `function bareCall() {
+  return this === globalThis; // sloppy mode: a bare call shares the global object
+}
+console.log(bareCall()); // -> true — this is the global object
 
-box.own = 2;
-delete box.own;
-console.log(box.own); // -> undefined — own properties delete fine
-
-console.log(delete box.fixed); // -> false — refused, no throw in sloppy
-console.log(box.fixed); // -> 1 — still there`,
+function strictCall() {
+  "use strict";
+  return this === undefined; // strict mode: a bare call has no this at all
+}
+console.log(strictCall()); // -> true — undefined, not the global object`,
+        check: {
+          q: "Under sloppy mode, what does a bare call hand this?",
+          options: [
+            "The global object — the same one loose assignment lands on",
+            "undefined — a bare call always has no this",
+            "The function itself",
+            "null",
+          ],
+          answer: 0,
+          why: "Sloppy mode fills a bare call's missing this with the global object — lesson 4's \"no home\" only holds under strict mode.",
+        },
       },
     ],
 
@@ -2158,25 +2165,11 @@ console.log(result); // -> 42
 // undeclared = 99; // ReferenceError`,
 
       },
-      {
-        title: "Strict mode and delete",
-        note: "In strict mode, delete on a non-configurable property throws; in sloppy mode it silently returns false.",
-        code: `'use strict';
-
-var obj = { x: 1 };
-console.log(delete obj.x); // true
-console.log(obj.x); // undefined
-
-Object.defineProperty(obj, "y", { value: 2, configurable: false });
-// delete obj.y; // TypeError in strict mode — cannot delete non-configurable`,
-
-      },
     ],
     checklist: [
       "Put \"use strict\" at the top of files and functions",
       "Never assign to an undeclared identifier",
       "Declare every binding with var before assigning",
-      "delete fails in strict mode on non-configurable properties",
       "Strict mode turns silent globals into loud ReferenceErrors",
     ],
     realTalk:
@@ -2195,13 +2188,6 @@ Object.defineProperty(obj, "y", { value: 2, configurable: false });
         answer: 1,
         why: "Strict mode forbids implicit globals — the assignment throws immediately.",
         tests: "\"use strict\" turns the silent global into an error",
-      },
-      {
-        q: "What happens when you delete a non-configurable property in strict mode?",
-        options: ["Returns true", "Returns false", "Throws a TypeError", "Does nothing"],
-        answer: 2,
-        why: "Strict mode makes delete throw on non-configurable properties instead of silently failing.",
-        tests: "delete removes own properties — with strict limits",
       },
       {
         q: "function warm() { var heat = 40; } — what does globalThis.heat read afterwards?",
