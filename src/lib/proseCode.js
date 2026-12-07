@@ -11,23 +11,32 @@
 //     matches, "does = actually copy" stays plain prose),
 //   - arithmetic right-hand sides ("i = i + 1") stay plain,
 //   - "return" is not a term: "early return" reads as English,
-//   - "then" IS a term: the promise method dominates course prose, so the
-//     rare English "then" (order narration) renders mono too — accepted.
+//   - "then" is code-use only: ".then(" and "then(...)" chip via the dotted
+//     and call rules; English "then" (order narration) stays plain.
 
 // Course vocabulary that is always rendered as code. Single words first,
 // then phrases; extend both lists when a new term joins the course.
+// Entries may contain regex metacharacters (function*, for...of) — the
+// builder escapes them.
 export const PROSE_CODE_TERMS = [
-  "var", "typeof", "undefined", "null", "true", "false", "new", "delete",
-  "globalThis", "NaN", "TypeError", "ReferenceError", "SyntaxError",
-  "setTimeout", "Symbol", "arguments", "this", "promise", "then", "prototype",
-  "closure", "hoisting", "generator", "iterator", "executor", "microtask",
-  "accumulator", "callback",
+  "var", "let", "const", "typeof", "undefined", "null", "true", "false",
+  "new", "delete", "globalThis", "window", "NaN", "TypeError",
+  "ReferenceError", "SyntaxError", "setTimeout", "Symbol", "arguments",
+  "this", "promise", "prototype", "closure", "hoisting", "TDZ", "IIFE",
+  "generator", "iterator", "executor", "microtask", "accumulator",
+  "callback", "catch", "finally", "instanceof", "yield", "getter", "setter",
+  "pending", "fulfilled", "rejected", "settled", "coercion",
 ];
 
 export const PROSE_CODE_PHRASES = [
-  "strict mode", "event loop", "call stack", "call site", "prototype chain",
-  "garbage collector", "deep copy",
+  "strict mode", "sloppy mode", "event loop", "call stack", "call site",
+  "prototype chain", "garbage collector", "deep copy", "shallow copy",
+  "temporal dead zone", "try/catch", "for...of", "function*",
 ];
+
+function escapeRegex(entry) {
+  return entry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 export const PROSE_CODE_RUN = new RegExp(
   [
@@ -44,9 +53,9 @@ export const PROSE_CODE_RUN = new RegExp(
     // descriptor keys with a literal value: enumerable: true, done: false
     "\\b(?:enumerable|writable|configurable|value|get|set|done)\\s*:\\s*(?:true|false|\\d+)",
     // multi-word course terms
-    "\\b(?:" + PROSE_CODE_PHRASES.join("|") + ")\\b",
+    "\\b(?:" + PROSE_CODE_PHRASES.map(escapeRegex).join("|") + ")\\b",
     // bare built-ins and course terms
-    "\\b(?:" + PROSE_CODE_TERMS.join("|") + ")\\b",
+    "\\b(?:" + PROSE_CODE_TERMS.map(escapeRegex).join("|") + ")\\b",
   ].join("|"),
   "gi"
 );

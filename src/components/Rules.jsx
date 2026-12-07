@@ -6,6 +6,7 @@ import {
   TIER1,
   TIER2,
 } from "../data/rules.js";
+import { Prose } from "../lib/proseCode.jsx";
 import { navigate } from "../lib/router.js";
 import CodeBlock from "./CodeBlock.jsx";
 import Icon from "./Icon.jsx";
@@ -152,7 +153,9 @@ export default function Rules({ onPlayground }) {
       <div className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
         <div className="rounded-card bg-accent p-5 text-black">
           <div className="mono mb-2 text-[10px] uppercase tracking-[0.12em] opacity-60">Rule #0</div>
-          <div className="text-[16px] font-semibold leading-[1.35]">{CHECK_RULE}</div>
+          <div className="text-[16px] font-semibold leading-[1.35]">
+            <Prose text={CHECK_RULE} />
+          </div>
           <div className="mt-4 flex flex-wrap gap-2">
             <button
               type="button"

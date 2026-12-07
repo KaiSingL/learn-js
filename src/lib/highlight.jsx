@@ -13,7 +13,8 @@ function isUpper(ch) {
 }
 
 // Splits text into consecutive runs of upper / not-upper characters.
-function upperRuns(text) {
+// Shared with proseCode.jsx so the reading-aid underline covers inline chips too.
+export function upperRuns(text) {
   const runs = [];
   let current = "";
   let currentUp = null;

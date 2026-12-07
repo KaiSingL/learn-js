@@ -1,5 +1,43 @@
 import { describe, expect, test } from "bun:test";
+import { LESSONS } from "../src/data/lessons.js";
+import { CHEATSHEET } from "../src/data/cheatsheet.js";
+import { CHECK_RULE } from "../src/data/rules.js";
+import { PROJECT_STEPS } from "../src/data/project.js";
 import { splitProse } from "../src/lib/proseCode.js";
+
+// Every prose surface the Prose component renders. When a new field joins
+// the course data, add it here so the splitter is gated against real text.
+function allProseFields() {
+  const fields = [];
+  for (const lesson of LESSONS) {
+    if (lesson.intro) fields.push(lesson.intro);
+    if (lesson.goal) fields.push(lesson.goal);
+    if (lesson.realTalk) fields.push(lesson.realTalk);
+    if (lesson.exercise) fields.push(lesson.exercise);
+    for (const concept of lesson.concepts || []) {
+      fields.push(concept.heading);
+      fields.push(concept.text);
+      if (concept.check) {
+        fields.push(concept.check.q, concept.check.why);
+        fields.push(...concept.check.options);
+      }
+    }
+    for (const quiz of lesson.quiz || []) {
+      fields.push(quiz.q, quiz.why);
+      fields.push(...quiz.options);
+    }
+    for (const solution of lesson.solutions || []) fields.push(solution.note);
+  }
+  for (const row of CHEATSHEET) {
+    fields.push(row.why);
+    if (row.defaults) fields.push(row.defaults);
+  }
+  fields.push(CHECK_RULE);
+  for (const step of PROJECT_STEPS) {
+    fields.push(step.goal, step.note);
+  }
+  return fields;
+}
 
 function codes(text) {
   return splitProse(text)
@@ -103,10 +141,9 @@ describe("splitProse", function () {
     expect(codes("leaves this without a home")).toEqual(["this"]);
     expect(codes("A promise is an object with a state machine inside")).toEqual(["promise"]);
     expect(codes("then returns a new promise, so calls chain")).toEqual([
-      "then",
       "new",
       "promise",
-    ]);
+    ]); // English then stays plain; code use (dot- or call-form) still chips
     expect(codes("found on the prototype, shared by every instance")).toEqual(["prototype"]);
     expect(codes("TypeError in strict mode")).toEqual(["TypeError", "strict mode"]);
     expect(codes("queued for when the event loop frees the call stack")).toEqual([
@@ -132,5 +169,31 @@ describe("splitProse", function () {
     expect(splitProse("nothing here at all")).toEqual([
       { text: "nothing here at all", code: false },
     ]);
+  });
+
+  test("every real prose field round-trips exactly", function () {
+    const fields = allProseFields();
+    expect(fields.length).toBeGreaterThan(400);
+    for (const field of fields) {
+      const rebuilt = splitProse(field)
+        .map(function (run) {
+          return run.text;
+        })
+        .join("");
+      expect(rebuilt).toBe(field);
+    }
+  });
+
+  test("no real prose field produces a runaway chip", function () {
+    // A chip longer than this means an unpaired quote or backtick swallowed
+    // prose. The longest legitimate chip in the course data is ~105 chars
+    // (the full defineProperty call in L6's intro).
+    let longest = "";
+    for (const field of allProseFields()) {
+      for (const run of splitProse(field)) {
+        if (run.code && run.text.length > longest.length) longest = run.text;
+      }
+    }
+    expect(longest.length).toBeLessThanOrEqual(160);
   });
 });

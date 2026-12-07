@@ -170,7 +170,9 @@ export default function Overview({ progress }) {
               <div className="mono mb-2 text-[10px] uppercase tracking-[0.12em] opacity-60">
                 Rule #0
               </div>
-              <div className="text-[14px] font-semibold leading-[1.35]">{CHECK_RULE}</div>
+              <div className="text-[14px] font-semibold leading-[1.35]">
+                <Prose text={CHECK_RULE} />
+              </div>
             </div>
           </div>
         </div>

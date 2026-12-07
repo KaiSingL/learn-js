@@ -26,7 +26,7 @@ export default function Concepts({ concepts, lessonId, onPlayground }) {
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h3 className="text-[13.5px] font-semibold leading-[1.3] text-paper">
-                  {concept.heading}
+                  <Prose text={concept.heading} />
                 </h3>
               </div>
               <p className="text-[12.5px] leading-[1.65] text-paper/80">

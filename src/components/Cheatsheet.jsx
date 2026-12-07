@@ -7,6 +7,7 @@ import {
 } from "../data/cheatsheet.js";
 import Icon from "./Icon.jsx";
 import Tooltip from "./Tooltip.jsx";
+import { Prose } from "../lib/proseCode.jsx";
 import { PageHeader, Pill } from "./PageHeader.jsx";
 
 export default function Cheatsheet({ onPlayground }) {
@@ -101,9 +102,11 @@ export default function Cheatsheet({ onPlayground }) {
                 <div className="mono break-all pr-4 text-[12px] leading-[1.55] text-paper/80">
                   {row.real}
                 </div>
-                <div className="pr-3 text-[12px] leading-[1.55] text-muted">{row.why}</div>
+                <div className="pr-3 text-[12px] leading-[1.55] text-muted">
+                  <Prose text={row.why} />
+                </div>
                 <div className="pr-3 text-[12px] leading-[1.55] text-muted/70">
-                  {row.defaults ? row.defaults : "—"}
+                  {row.defaults ? <Prose text={row.defaults} /> : "—"}
                 </div>
                 <Tooltip label="Open this real code in the playground">
                   <button
@@ -159,10 +162,14 @@ export default function Cheatsheet({ onPlayground }) {
               {row.defaults ? (
                 <>
                   <div className="mono mb-1 text-[10px] uppercase tracking-wide text-muted">Hidden default</div>
-                  <div className="mb-3 text-[11.5px] leading-[1.5] text-muted">{row.defaults}</div>
+                  <div className="mb-3 text-[11.5px] leading-[1.5] text-muted">
+                    <Prose text={row.defaults} />
+                  </div>
                 </>
               ) : null}
-              <div className="text-[12px] leading-[1.5] text-muted">{row.why}</div>
+              <div className="text-[12px] leading-[1.5] text-muted">
+                <Prose text={row.why} />
+              </div>
               <button
                 type="button"
                 onClick={function () {
