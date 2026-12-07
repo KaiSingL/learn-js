@@ -155,7 +155,9 @@ export default function Project({ progress, onPlayground }) {
 
               {open ? (
                 <div id={"project-body-" + step.id} className="anim-fade-in border-t border-line bg-card2/40 p-5">
-                  <p className="mb-4 text-[12.5px] leading-[1.65] text-muted">{step.note}</p>
+                  <p className="mb-4 text-[12.5px] leading-[1.65] text-muted">
+                    <Prose text={step.note} />
+                  </p>
 
                   <CodeBlock
                     label={"Step " + step.id + " — " + step.title}

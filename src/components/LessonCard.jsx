@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Prose } from "../lib/proseCode.jsx";
 import CodeBlock from "./CodeBlock.jsx";
 import Concepts from "./Concepts.jsx";
 import Icon from "./Icon.jsx";
@@ -69,7 +70,9 @@ export default function LessonCard({
                 </span>
               ) : null}
             </span>
-            <span className="mt-1.5 block text-[12.5px] leading-[1.5] text-muted">{lesson.goal}</span>
+            <span className="mt-1.5 block text-[12.5px] leading-[1.5] text-muted">
+              <Prose text={lesson.goal} />
+            </span>
           </span>
         </div>
         <span className="hidden shrink-0 items-center gap-3 lg:flex">
@@ -102,7 +105,7 @@ export default function LessonCard({
             <div>
               <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">Goal</div>
               <p className="text-[13px] leading-[1.7] text-paper/80">
-                {lesson.concepts ? lesson.intro : lesson.longDesc}
+                <Prose text={lesson.concepts ? lesson.intro : lesson.longDesc} />
               </p>
             </div>
 
@@ -190,7 +193,9 @@ export default function LessonCard({
                             {solution.title}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11.5px] leading-[1.6] text-muted">{solution.note}</p>
+                        <p className="mt-1 text-[11.5px] leading-[1.6] text-muted">
+                          <Prose text={solution.note} />
+                        </p>
                         <CodeBlock
                           code={solution.code}
                           label={"lesson " + lesson.id + " · solution " + (index + 1)}

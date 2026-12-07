@@ -1,3 +1,5 @@
+import { Prose } from "../lib/proseCode.jsx";
+
 export function PageHeader({ eyebrow, title, subtitle, aside, compact = false }) {
   return (
     <header className={compact ? "mb-6" : "mb-8 lg:mb-10"}>
@@ -16,7 +18,9 @@ export function PageHeader({ eyebrow, title, subtitle, aside, compact = false })
             {title}
           </h1>
           {subtitle ? (
-            <p className="mt-3 max-w-prose text-[14px] leading-[1.65] text-muted">{subtitle}</p>
+            <p className="mt-3 max-w-prose text-[14px] leading-[1.65] text-muted">
+              <Prose text={subtitle} />
+            </p>
           ) : null}
         </div>
         {aside ? <div className="shrink-0">{aside}</div> : null}

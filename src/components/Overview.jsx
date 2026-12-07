@@ -204,7 +204,9 @@ export default function Overview({ progress }) {
                   <Icon name={card.icon} size={15} />
                 </div>
                 <div className="text-[13px] font-semibold">{card.title}</div>
-                <p className="mt-1.5 text-[12px] leading-[1.6] text-muted">{card.body}</p>
+                <p className="mt-1.5 text-[12px] leading-[1.6] text-muted">
+                  <Prose text={card.body} />
+                </p>
               </div>
             );
           })}

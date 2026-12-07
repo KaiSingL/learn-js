@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { QUIZ_RESET_EVENT, readQuizStorage, writeQuizStorage } from "../lib/quizStorage.js";
+import { Prose } from "../lib/proseCode.jsx";
 import CodeBlock from "./CodeBlock.jsx";
 import Icon from "./Icon.jsx";
 
@@ -83,7 +84,7 @@ export default function Quiz({ items, id, label = "Knowledge check" }) {
             <div key={questionIndex} role="group" aria-label={"Question " + (questionIndex + 1)}>
               <p className="text-[12.5px] leading-[1.55] text-paper/85">
                 <span className="mono mr-1.5 text-muted">{questionIndex + 1}.</span>
-                {item.q}
+                <Prose text={item.q} />
               </p>
               {item.code ? <CodeBlock code={item.code} className="mt-2" /> : null}
               <div className="mt-2 space-y-1.5">

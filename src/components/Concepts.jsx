@@ -1,5 +1,6 @@
 import CodeBlock from "./CodeBlock.jsx";
 import MemoryDiagram from "./MemoryDiagram.jsx";
+import { Prose } from "../lib/proseCode.jsx";
 import Quiz from "./Quiz.jsx";
 
 // The migrated lesson body: numbered concept segments, one idea each.
@@ -28,7 +29,9 @@ export default function Concepts({ concepts, lessonId, onPlayground }) {
                   {concept.heading}
                 </h3>
               </div>
-              <p className="text-[12.5px] leading-[1.65] text-paper/80">{concept.text}</p>
+              <p className="text-[12.5px] leading-[1.65] text-paper/80">
+                <Prose text={concept.text} />
+              </p>
               <CodeBlock
                 label={concept.purpose}
                 code={concept.code}
