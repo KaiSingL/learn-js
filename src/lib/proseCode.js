@@ -10,14 +10,16 @@
 //   - an assignment to a plain name needs a trailing ; ("var alias = rex;"
 //     matches, "does = actually copy" stays plain prose),
 //   - arithmetic right-hand sides ("i = i + 1") stay plain,
-//   - "return" is not a term: "early return" reads as English.
+//   - "return" is not a term: "early return" reads as English,
+//   - "then" IS a term: the promise method dominates course prose, so the
+//     rare English "then" (order narration) renders mono too — accepted.
 
 // Course vocabulary that is always rendered as code. Single words first,
 // then phrases; extend both lists when a new term joins the course.
 export const PROSE_CODE_TERMS = [
   "var", "typeof", "undefined", "null", "true", "false", "new", "delete",
   "globalThis", "NaN", "TypeError", "ReferenceError", "SyntaxError",
-  "setTimeout", "Symbol", "arguments", "this", "promise", "prototype",
+  "setTimeout", "Symbol", "arguments", "this", "promise", "then", "prototype",
   "closure", "hoisting", "generator", "iterator", "executor", "microtask",
   "accumulator", "callback",
 ];
