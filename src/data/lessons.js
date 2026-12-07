@@ -2867,7 +2867,7 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
         tests: "Closures keep the binding alive",
       },
       {
-        q: "var twin = it; (it is an iterator). twin.next() — what happens to it's position?",
+        q: "var twin = it; (it is an iterator). twin.next() — what happens to its position?",
         options: [
           "It advances too — = copied the reference; one iterator, two names",
           "Nothing — twin got a copy",

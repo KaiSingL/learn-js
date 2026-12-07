@@ -34,11 +34,15 @@ export const PROSE_CODE_RUN = new RegExp(
     "`([^`]+)`", // 1: explicit inline code
     '"(?:[^"\\\\]|\\\\.)*"', // quoted string
     // assignment whose value is code-shaped; a plain name needs a trailing ;
-    // (before the dotted rule, so "alias.name = \"Ace\"" is one run, not two)
-    "\\b[\\w$]+(?:\\.[\\w$]+)* = (?:\\{[^}]*\\}|\"(?:[^\"\\\\]|\\\\.)*\"|\\d+|null|undefined|true|false|[\\w$]+(?:\\.[\\w$]+)*(?=\\s*;)\\s*;)",
+    // (before the dotted rule, so "alias.name = \"Ace\"" is one run, not two;
+    // an optional var prefix keeps "var x = \"hi\";" one chip; string and
+    // object values keep their trailing ;)
+    "(?:\\bvar\\s+)?\\b[\\w$]+(?:\\.[\\w$]+)* = (?:\\{[^}]*\\}|\"(?:[^\"\\\\]|\\\\.)*\"(?:\\s*;)?|\\d+|null|undefined|true|false|[\\w$]+(?:\\.[\\w$]+)*(?=\\s*;)\\s*;)",
     // dotted path / element access, optionally called (one nesting level),
-    // or a bare call: safeSet("target", 42), whoami()
-    "\\b[A-Za-z_$][\\w$]*(?:(?:\\.[\\w$]+|\\[[^\\]]*\\])+(?:\\((?:[^()]|\\([^()]*\\))*\\))?|\\((?:[^()]|\\([^()]*\\))*\\))",
+    // or a bare call: safeSet("target", 42), whoami(), .next()
+    "\\.?[A-Za-z_$][\\w$]*(?:(?:\\.[\\w$]+|\\[[^\\]]*\\])+(?:\\((?:[^()]|\\([^()]*\\))*\\))?|\\((?:[^()]|\\([^()]*\\))*\\))",
+    // descriptor keys with a literal value: enumerable: true, done: false
+    "\\b(?:enumerable|writable|configurable|value|get|set|done)\\s*:\\s*(?:true|false|\\d+)",
     // multi-word course terms
     "\\b(?:" + PROSE_CODE_PHRASES.join("|") + ")\\b",
     // bare built-ins and course terms

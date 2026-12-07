@@ -63,17 +63,32 @@ describe("splitProse", function () {
     expect(codes("greetign = {} (misspelled) runs")).toEqual(["greetign = {}"]);
     expect(codes("y = 10 creates a global")).toEqual(["y = 10"]);
     expect(codes("alias.name = \"Ace\"; What is rex.name?")).toEqual([
-      "alias.name = \"Ace\"",
+      "alias.name = \"Ace\";",
       "rex.name",
     ]);
   });
 
   test("an assignment to a plain name needs the trailing semicolon", function () {
     expect(codes("var alias = rex; alias.name = \"Ace\"")).toEqual([
-      "var",
-      "alias = rex;",
+      "var alias = rex;",
       "alias.name = \"Ace\"",
     ]);
+  });
+
+  test("a var-prefixed assignment with a string value is one chip", function () {
+    expect(codes("var x = \"hi\"; nothing else")).toEqual(["var x = \"hi\";"]);
+  });
+
+  test("a leading dot stays attached to the chain", function () {
+    expect(codes("advances it, and .next() moves both")).toEqual([".next()"]);
+  });
+
+  test("descriptor keys chip together with their literal value", function () {
+    expect(codes("with enumerable: true, Object.keys lists it")).toEqual([
+      "enumerable: true",
+      "Object.keys",
+    ]);
+    expect(codes("the rule: true wisdom")).toEqual(["true"]); // bare keyword
   });
 
   test("prose with = as its subject stays plain", function () {

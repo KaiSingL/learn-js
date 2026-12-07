@@ -2,6 +2,7 @@ import { CHEATSHEET } from "../data/cheatsheet.js";
 import { LESSONS } from "../data/lessons.js";
 import { CHECK_RULE } from "../data/rules.js";
 import { countDone } from "../lib/progress.js";
+import { Prose } from "../lib/proseCode.jsx";
 import { navigate } from "../lib/router.js";
 import Icon from "./Icon.jsx";
 import { Pill, ProgressBar } from "./PageHeader.jsx";

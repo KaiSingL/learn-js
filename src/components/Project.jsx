@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PROJECT_STEPS } from "../data/project.js";
+import { Prose } from "../lib/proseCode.jsx";
 import { navigate } from "../lib/router.js";
 import CodeBlock from "./CodeBlock.jsx";
 import Icon from "./Icon.jsx";
@@ -141,7 +142,9 @@ export default function Project({ progress, onPlayground }) {
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[14px] font-semibold">{step.title}</span>
-                    <span className="mt-1 block text-[12px] leading-[1.5] text-muted">{step.goal}</span>
+                    <span className="mt-1 block text-[12px] leading-[1.5] text-muted">
+                      <Prose text={step.goal} />
+                    </span>
                   </span>
                 </span>
                 <Icon
