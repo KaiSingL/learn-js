@@ -49,6 +49,7 @@ describe("splitProse", function () {
     expect(codes("Object.keys lists enumerable own properties")).toEqual(["Object.keys"]);
     expect(codes("JSON.parse(JSON.stringify) is not a deep copy")).toEqual([
       "JSON.parse(JSON.stringify)",
+      "deep copy",
     ]);
     expect(codes("safeSet(\"target\", 42) returns 42")).toEqual(['safeSet("target", 42)']);
     expect(codes("arr[copy.length] grows")).toEqual(["arr[copy.length]"]);
@@ -81,11 +82,22 @@ describe("splitProse", function () {
     expect(codes("what does = actually copy")).toEqual([]);
   });
 
-  test("bare built-ins become code; this and return stay plain", function () {
+  test("bare built-ins and course terms become code; return stays plain", function () {
     expect(codes("typeof null returns \"object\"")).toEqual(["typeof", "null", "\"object\""]);
     expect(codes("var never left the function")).toEqual(["var"]);
-    expect(codes("leaves this without a home")).toEqual([]);
+    expect(codes("leaves this without a home")).toEqual(["this"]);
+    expect(codes("A promise is an object with a state machine inside")).toEqual(["promise"]);
+    expect(codes("found on the prototype, shared by every instance")).toEqual(["prototype"]);
+    expect(codes("TypeError in strict mode")).toEqual(["TypeError", "strict mode"]);
+    expect(codes("queued for when the event loop frees the call stack")).toEqual([
+      "event loop",
+      "call stack",
+    ]);
     expect(codes("early return is the exit")).toEqual([]);
+  });
+
+  test("matching is case-insensitive, so sentence-start This is mono too", function () {
+    expect(codes("This sharing should already feel familiar")).toEqual(["This"]);
   });
 
   test("explicit backtick markup wins and backticks are removed", function () {

@@ -1,14 +1,31 @@
 // Splits lesson prose into plain and code runs, so components can render
 // code-looking fragments in the mono font. Heuristic by design — no parsing:
 // a run qualifies when it is an explicit `backtick` span (data markup wins),
-// a quoted string, a dotted path or call, a bare built-in keyword, or an
-// assignment whose value is code-shaped.
+// a quoted string, a dotted path or call, a bare built-in keyword or course
+// term, a multi-word course term, or an assignment whose value is
+// code-shaped. Matching is case-insensitive so sentence-start "This" reads
+// the same as mid-sentence "this".
 //
 // Known limits, accepted on purpose:
 //   - an assignment to a plain name needs a trailing ; ("var alias = rex;"
 //     matches, "does = actually copy" stays plain prose),
 //   - arithmetic right-hand sides ("i = i + 1") stay plain,
-//   - "this", "return" and other overloading English words are not keywords.
+//   - "return" is not a term: "early return" reads as English.
+
+// Course vocabulary that is always rendered as code. Single words first,
+// then phrases; extend both lists when a new term joins the course.
+export const PROSE_CODE_TERMS = [
+  "var", "typeof", "undefined", "null", "true", "false", "new", "delete",
+  "globalThis", "NaN", "TypeError", "ReferenceError", "SyntaxError",
+  "setTimeout", "Symbol", "arguments", "this", "promise", "prototype",
+  "closure", "hoisting", "generator", "iterator", "executor", "microtask",
+  "accumulator", "callback",
+];
+
+export const PROSE_CODE_PHRASES = [
+  "strict mode", "event loop", "call stack", "call site", "prototype chain",
+  "garbage collector", "deep copy",
+];
 
 export const PROSE_CODE_RUN = new RegExp(
   [
@@ -20,10 +37,12 @@ export const PROSE_CODE_RUN = new RegExp(
     // dotted path / element access, optionally called (one nesting level),
     // or a bare call: safeSet("target", 42), whoami()
     "\\b[A-Za-z_$][\\w$]*(?:(?:\\.[\\w$]+|\\[[^\\]]*\\])+(?:\\((?:[^()]|\\([^()]*\\))*\\))?|\\((?:[^()]|\\([^()]*\\))*\\))",
-    // bare built-ins that never read as English words
-    "\\b(?:var|typeof|undefined|null|true|false|new|delete|globalThis)\\b",
+    // multi-word course terms
+    "\\b(?:" + PROSE_CODE_PHRASES.join("|") + ")\\b",
+    // bare built-ins and course terms
+    "\\b(?:" + PROSE_CODE_TERMS.join("|") + ")\\b",
   ].join("|"),
-  "g"
+  "gi"
 );
 
 export function splitProse(text) {
