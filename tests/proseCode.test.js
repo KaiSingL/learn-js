@@ -87,7 +87,11 @@ describe("splitProse", function () {
     expect(codes("var never left the function")).toEqual(["var"]);
     expect(codes("leaves this without a home")).toEqual(["this"]);
     expect(codes("A promise is an object with a state machine inside")).toEqual(["promise"]);
-    expect(codes("then returns a new promise, so calls chain")).toEqual(["then", "promise"]);
+    expect(codes("then returns a new promise, so calls chain")).toEqual([
+      "then",
+      "new",
+      "promise",
+    ]);
     expect(codes("found on the prototype, shared by every instance")).toEqual(["prototype"]);
     expect(codes("TypeError in strict mode")).toEqual(["TypeError", "strict mode"]);
     expect(codes("queued for when the event loop frees the call stack")).toEqual([
