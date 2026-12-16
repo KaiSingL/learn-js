@@ -16,8 +16,11 @@
 //     matches, "does = actually copy" stays plain prose),
 //   - arithmetic right-hand sides ("i = i + 1") stay plain,
 //   - "return" is not a term: "early return" reads as English,
-//   - "then" is code-use only: ".then(" and "then(...)" chip via the dotted
-//     and call rules; English "then" (order narration) stays plain.
+//   - "then" chips in method contexts only: ".then(" and "then(...)" via the
+//     dotted/call rules, and bare "then" after a determiner/verb that takes
+//     the method name ("a then callback", "the next then", "What does then
+//     return?") or sentence-initial lowercase ("then returns..."). English
+//     narration ("first, then...", "Then build...") stays plain.
 
 // Words that chip only in exact lowercase. Their capitalized form is prose:
 // "This" (demonstrative), "new"/"let"/"catch"/"finally" at sentence starts,
@@ -75,6 +78,14 @@ export const PROSE_CODE_RUN = new RegExp(
     "\\.?[A-Za-z_$][\\w$]*(?:(?:\\.[\\w$]+|\\[[^\\]]*\\])+(?:\\((?:[^()]|\\([^()]*\\))*\\))?|\\((?:[^()]|\\([^()]*\\))*\\))",
     // descriptor keys with a literal value: enumerable: true, done: false
     "\\b(?:enumerable|writable|configurable|value|get|set|done)\\s*:\\s*(?:true|false|\\d+)",
+    // bare "then" only in method contexts, never as English narration:
+    // sentence-initial lowercase ("then returns a new promise"), after a
+    // determiner/verb that takes the method name ("a then callback", "the
+    // next then", "the second then", "When then is called", "What does then
+    // return?", "awaits then callbacks", "built on then", "in then",
+    // "from then"), and "catch is then with ...". Comma/"and then"/
+    // "Then build..." stay plain.
+    "(?:(?<=^|[.!?]\\s)then\\b|(?<=\\b(?:[Aa]|an|next|second|[Ww]hen|does|awaits|on|from|in)\\s)then\\b|(?<=\\bis\\s)then(?=\\s+with\\b))",
     // multi-word course terms
     "\\b(?:" + PROSE_CODE_PHRASES.map(termPattern).join("|") + ")\\b",
     // bare built-ins and course terms

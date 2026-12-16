@@ -141,9 +141,10 @@ describe("splitProse", function () {
     expect(codes("leaves this without a home")).toEqual(["this"]);
     expect(codes("A promise is an object with a state machine inside")).toEqual(["promise"]);
     expect(codes("then returns a new promise, so calls chain")).toEqual([
+      "then",
       "new",
       "promise",
-    ]); // English then stays plain; code use (dot- or call-form) still chips
+    ]); // sentence-start lowercase then is the method name
     expect(codes("found on the prototype, shared by every instance")).toEqual(["prototype"]);
     expect(codes("TypeError in strict mode")).toEqual(["TypeError", "strict mode"]);
     expect(codes("queued for when the event loop frees the call stack")).toEqual([
@@ -151,6 +152,22 @@ describe("splitProse", function () {
       "call stack",
     ]);
     expect(codes("early return is the exit")).toEqual([]);
+  });
+
+  test("bare then chips only in method contexts", function () {
+    expect(
+      codes("If a then callback returns a promise, the waiting job goes to the next then.")
+    ).toEqual(["then", "callback", "promise", "then"]);
+    expect(codes("catch is then with only a failure handler")).toEqual(["catch", "then"]);
+    expect(codes("What does then return?")).toEqual(["then"]);
+    expect(codes("the second then polls the first promise")).toEqual([
+      "then",
+      "promise",
+    ]);
+    expect(codes("Use callbacks first, then raw Promises")).toEqual([]);
+    expect(codes("the constructor property is then repaired")).toEqual([]);
+    expect(codes("yielding 0, 1, 2 then done")).toEqual([]);
+    expect(codes("Then borrow a method from another object")).toEqual([]);
   });
 
   test("sentence-start English This stays plain; capitalized terms still chip", function () {
