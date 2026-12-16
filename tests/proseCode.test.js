@@ -153,8 +153,12 @@ describe("splitProse", function () {
     expect(codes("early return is the exit")).toEqual([]);
   });
 
-  test("matching is case-insensitive, so sentence-start This is mono too", function () {
-    expect(codes("This sharing should already feel familiar")).toEqual(["This"]);
+  test("sentence-start English This stays plain; capitalized terms still chip", function () {
+    expect(codes("This is how sequential async steps are built without async/await")).toEqual([]);
+    expect(codes("Strict mode hands back undefined instead")).toEqual(["Strict mode", "undefined"]);
+    expect(codes("Promise is an object with a state machine inside")).toEqual(["Promise"]);
+    expect(codes("Finally, the chain settles")).toEqual([]);
+    expect(codes("returns a NEW promise")).toEqual(["promise"]); // prose emphasis NEW stays plain
   });
 
   test("explicit backtick markup wins and backticks are removed", function () {

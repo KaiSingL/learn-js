@@ -3,8 +3,13 @@
 // a run qualifies when it is an explicit `backtick` span (data markup wins),
 // a quoted string, a dotted path or call, a bare built-in keyword or course
 // term, a multi-word course term, or an assignment whose value is
-// code-shaped. Matching is case-insensitive so sentence-start "This" reads
-// the same as mid-sentence "this".
+// code-shaped.
+//
+// Term matching: the first letter may be capitalized so sentence-start term
+// mentions still chip ("Strict mode hands back...", "Promise is an object"),
+// EXCEPT for words in LOWERCASE_ONLY whose capitalized form is ordinary
+// English ("This is how sequential steps...", "Let the engine...", "Finally,
+// the chain settles").
 //
 // Known limits, accepted on purpose:
 //   - an assignment to a plain name needs a trailing ; ("var alias = rex;"
@@ -13,6 +18,15 @@
 //   - "return" is not a term: "early return" reads as English,
 //   - "then" is code-use only: ".then(" and "then(...)" chip via the dotted
 //     and call rules; English "then" (order narration) stays plain.
+
+// Words that chip only in exact lowercase. Their capitalized form is prose:
+// "This" (demonstrative), "new"/"let"/"catch"/"finally" at sentence starts,
+// "true"/"false" as answers, "delete" as the English verb.
+export const PROSE_CODE_LOWERCASE_ONLY = [
+  "this", "new", "let", "catch", "finally", "true", "false", "null",
+  "undefined", "delete", "var", "typeof", "yield", "instanceof", "getter",
+  "setter",
+];
 
 // Course vocabulary that is always rendered as code. Single words first,
 // then phrases; extend both lists when a new term joins the course.
@@ -38,6 +52,15 @@ function escapeRegex(entry) {
   return entry.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// A lowercase first letter becomes [xX]; anything else stays exact.
+function termPattern(entry) {
+  const escaped = escapeRegex(entry);
+  if (PROSE_CODE_LOWERCASE_ONLY.indexOf(entry) !== -1) return escaped;
+  const first = escaped[0];
+  if (first < "a" || first > "z") return escaped;
+  return "[" + first + first.toUpperCase() + "]" + escaped.slice(1);
+}
+
 export const PROSE_CODE_RUN = new RegExp(
   [
     "`([^`]+)`", // 1: explicit inline code
@@ -53,11 +76,11 @@ export const PROSE_CODE_RUN = new RegExp(
     // descriptor keys with a literal value: enumerable: true, done: false
     "\\b(?:enumerable|writable|configurable|value|get|set|done)\\s*:\\s*(?:true|false|\\d+)",
     // multi-word course terms
-    "\\b(?:" + PROSE_CODE_PHRASES.map(escapeRegex).join("|") + ")\\b",
+    "\\b(?:" + PROSE_CODE_PHRASES.map(termPattern).join("|") + ")\\b",
     // bare built-ins and course terms
-    "\\b(?:" + PROSE_CODE_TERMS.map(escapeRegex).join("|") + ")\\b",
+    "\\b(?:" + PROSE_CODE_TERMS.map(termPattern).join("|") + ")\\b",
   ].join("|"),
-  "gi"
+  "g"
 );
 
 export function splitProse(text) {
