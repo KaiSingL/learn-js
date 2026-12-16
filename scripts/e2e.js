@@ -24,6 +24,25 @@ const shots = join(root, "screenshots");
 mkdirSync(shots, { recursive: true });
 
 const results = [];
+async function waitForScrollSettle(page, timeoutMs, initialDelayMs) {
+  // Smooth scrolls from the current position can cross a whole expanded
+  // lesson (seconds on long distances); wait until scrollY stops moving.
+  // The initial delay lets the route timer (120ms) start the scroll first,
+  // otherwise the first two samples match before anything moved.
+  const limit = timeoutMs || 8000;
+  const start = Date.now();
+  await page.waitForTimeout(initialDelayMs || 450);
+  let last = -1;
+  while (Date.now() - start < limit) {
+    const y = await page.evaluate(function () {
+      return Math.round(window.scrollY);
+    });
+    if (y === last) return y;
+    last = y;
+    await page.waitForTimeout(220);
+  }
+  return last;
+}
 function check(condition, label, detail) {
   if (condition) {
     results.push({ ok: true, label });
@@ -230,13 +249,43 @@ try {
   );
   // In-app navigation must not yank the reader back to the stored spot.
   await page.locator("#lesson-1").getByRole("button", { name: "Next" }).click();
-  await page.waitForTimeout(800);
+  await waitForScrollSettle(page);
   await page.locator("#lesson-2").getByRole("button", { name: "Previous", exact: true }).click();
-  await page.waitForTimeout(800);
+  await waitForScrollSettle(page);
   const navTop = await page.locator("#lesson-1-concept-3").evaluate(function (node) {
     return node.getBoundingClientRect().top;
   });
   check(navTop > 200, "in-app navigation does not restore the stored position", "top=" + navTop);
+
+  console.log("\nLesson open scrolls from the current position");
+  await goto("#/lessons");
+  await page.waitForTimeout(400);
+  await page.locator("#lesson-12").evaluate(function (node) {
+    node.scrollIntoView({ block: "center" });
+  });
+  await page.waitForTimeout(300);
+  const scrollBefore = await page.evaluate(function () {
+    return window.scrollY;
+  });
+  await page.locator("#lesson-12 > button").click();
+  await page.waitForTimeout(40);
+  const scrollEarly = await page.evaluate(function () {
+    return window.scrollY;
+  });
+  check(
+    scrollBefore > 100 && scrollEarly > scrollBefore * 0.5,
+    "opening a lesson does not jump to the top first",
+    "before=" + scrollBefore + " early=" + scrollEarly
+  );
+  await page.waitForTimeout(900);
+  const openedTop = await page.locator("#lesson-12").evaluate(function (node) {
+    return node.getBoundingClientRect().top;
+  });
+  check(
+    openedTop > -160 && openedTop < 260,
+    "the opened lesson card lands near the viewport top",
+    "top=" + openedTop
+  );
 
   console.log("\nSearch");
   await goto("");

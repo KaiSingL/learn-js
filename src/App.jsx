@@ -68,11 +68,15 @@ export default function App() {
 
   useEffect(
     function () {
-      window.scrollTo({ top: 0, behavior: "auto" });
-      if (route.path === "/lesson" && route.param) {
+      // A lesson route owns its own scroll: Lessons.jsx scrolls smoothly to
+      // the lesson card or saved reading anchor FROM the current position.
+      // Resetting to top here first is what made that scroll start at 0.
+      const lessonRoute = route.path === "/lesson" && route.param;
+      if (lessonRoute) {
         const lesson = getLesson(route.param);
         document.title = lesson ? lesson.title + " · Learn JS" : "Lesson · Learn JS";
       } else {
+        window.scrollTo({ top: 0, behavior: "auto" });
         document.title = TITLES[route.path] || TITLES["/"];
       }
     },
