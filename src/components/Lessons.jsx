@@ -1,66 +1,85 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { LESSONS } from "../data/lessons.js";
 import { countDone } from "../lib/progress.js";
 import { canRestore, readReadingStorage, writeReadingStorage } from "../lib/readingPosition.js";
 import LessonCard from "./LessonCard.jsx";
 import { PageHeader, ProgressBar } from "./PageHeader.jsx";
 
-// Scrolls to an anchor once it exists in the DOM. Concepts render with the
-// expansion, but give the commit a few frames via retries just in case.
-function scrollToAnchor(anchorId, instant, attempt) {
-  const tries = attempt || 0;
-  const node = document.getElementById(anchorId);
-  if (node) {
-    node.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "start" });
-    return;
-  }
-  if (tries < 14) {
-    window.setTimeout(function () {
-      scrollToAnchor(anchorId, instant, tries + 1);
-    }, 100);
-  }
-}
+const LESSON_PATH = /^\/lesson\/(\d+)$/;
 
 export default function Lessons({ route, progress, onPlayground, onNavigate }) {
-  const [open, setOpen] = useState(function () {
-    if (route.path === "/lesson" && route.param) return Number(route.param);
-    return null;
-  });
+  // The open card IS the route's lesson: collapse and expand happen in the
+  // same commit as the navigation, not in a follow-up effect.
+  const lessonId = route.path === "/lesson" && route.param ? Number(route.param) : null;
+  const pendingRef = useRef(null);
 
-  useEffect(
+  // Remember where the target card sat on screen before the layout change
+  // (list click, Next/Previous), so the scroll can continue from there.
+  function rememberTarget(id) {
+    const node = document.getElementById("lesson-" + id);
+    pendingRef.current = node ? { id, top: node.getBoundingClientRect().top } : null;
+  }
+
+  // LessonCard navigates with onNavigate(path) for Next/Previous.
+  function navigate(path) {
+    const match = LESSON_PATH.exec(path);
+    if (match) rememberTarget(Number(match[1]));
+    onNavigate(path);
+  }
+
+  // Runs after the collapse/expand commit but BEFORE paint, so the layout
+  // swap and the scroll never fight:
+  //   - a saved reading spot restores instantly (a reload lands there with
+  //     no flash of the top and no animation),
+  //   - a card the reader could see keeps its on-screen spot through the
+  //     swap, then glides the remaining distance to the top (short),
+  //   - any other jump (sidebar, palette) scrolls smoothly from where the
+  //     reader is.
+  useLayoutEffect(
     function () {
-      if (route.path === "/lesson" && route.param) {
-        const id = Number(route.param);
-        setOpen(id);
-        const routePath = "/lesson/" + id;
-        const timer = window.setTimeout(function () {
-          // A real page load restores the stored reading spot; in-app
-          // navigation (router.navigate already marked the session) falls
-          // back to the top of the lesson card.
-          const stored = canRestore() ? readReadingStorage(window.localStorage) : null;
-          const anchorId =
-            stored && stored.path === routePath && stored.anchorId
-              ? stored.anchorId
-              : "lesson-" + id;
-          scrollToAnchor(anchorId, anchorId !== "lesson-" + id);
-        }, 120);
-        return function () {
-          window.clearTimeout(timer);
-        };
+      if (lessonId === null) {
+        pendingRef.current = null;
+        return;
       }
-      if (route.path === "/lessons") {
-        setOpen(null);
+      const routePath = "/lesson/" + lessonId;
+      const stored = canRestore() ? readReadingStorage(window.localStorage) : null;
+      const restoredId =
+        stored && stored.path === routePath && stored.anchorId ? stored.anchorId : null;
+      const anchorId = restoredId || "lesson-" + lessonId;
+      const pending = pendingRef.current;
+      pendingRef.current = null;
+      const node = document.getElementById(anchorId);
+      if (!node) return;
+
+      if (restoredId) {
+        node.scrollIntoView({ behavior: "auto", block: "start" });
+        return;
       }
-      return undefined;
+
+      if (pending && pending.id === lessonId) {
+        // Keep the target at the screen position the reader just saw it in.
+        const absTop = node.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.max(0, absTop - pending.top), behavior: "auto" });
+      }
+      // Glide only short distances; a far jump (Previous from the bottom of a
+      // long lesson, a sidebar jump) snaps in this same pre-paint frame like
+      // a page turn instead of rewinding the whole document on screen.
+      const remaining = Math.abs(node.getBoundingClientRect().top);
+      if (remaining < 1) return;
+      const snapDistance = (window.innerHeight || 800) * 2;
+      node.scrollIntoView({
+        behavior: remaining > snapDistance ? "auto" : "smooth",
+        block: "start",
+      });
     },
-    [route.path, route.param]
+    [lessonId]
   );
 
   // While reading, remember the topmost visible section so a reload can
   // restore it. Saves only when the anchor changes, throttled via rAF.
   useEffect(
     function () {
-      if (!open) return undefined;
+      if (lessonId === null) return undefined;
       let frame = 0;
       let lastAnchor = null;
       function onScroll() {
@@ -75,7 +94,7 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
           if (current && current !== lastAnchor) {
             lastAnchor = current;
             writeReadingStorage(window.localStorage, {
-              path: "/lesson/" + open,
+              path: "/lesson/" + lessonId,
               anchorId: current,
             });
           }
@@ -88,7 +107,7 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
         window.removeEventListener("scroll", onScroll);
       };
     },
-    [open]
+    [lessonId]
   );
 
   const ids = LESSONS.map(function (lesson) {
@@ -97,12 +116,11 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
   const done = countDone(progress.completed, ids);
 
   function toggle(lesson) {
-    if (open === lesson.id) {
-      setOpen(null);
+    if (lessonId === lesson.id) {
       onNavigate("/lessons");
       return;
     }
-    setOpen(lesson.id);
+    rememberTarget(lesson.id);
     onNavigate("/lesson/" + lesson.id);
   }
 
@@ -134,13 +152,13 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
             <LessonCard
               key={lesson.id}
               lesson={lesson}
-              expanded={open === lesson.id}
+              expanded={lessonId === lesson.id}
               onToggle={function () {
                 toggle(lesson);
               }}
               progress={progress}
               onPlayground={onPlayground}
-              onNavigate={onNavigate}
+              onNavigate={navigate}
               isFirst={index === 0}
               isLast={index === LESSONS.length - 1}
             />
