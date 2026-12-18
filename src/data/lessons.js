@@ -2600,10 +2600,15 @@ delay(30).then(function (ms) {
         tests: "catch is then with only a failure handler",
       },
       {
-        q: "What does async/await actually do?",
-        options: ["Runs code on another thread", "Wraps a promise and awaits then callbacks", "Removes callbacks from the engine", "Creates a callback queue"],
-        answer: 1,
-        why: "async makes the function return a promise; await pauses that async function until the promise settles.",
+        q: "promise.then(function () { return delay(50); }).then(function () { console.log(\"next\"); }); — when does \"next\" log?",
+        options: [
+          "After the delay's promise settles",
+          "Immediately — then never waits for a return value",
+          "Before the delay starts",
+          "Only if the delay rejects",
+        ],
+        answer: 0,
+        why: "Returning a promise from a then callback hands the waiting job to the next then: the chain waits for that promise to settle before the next step runs.",
         tests: "Returning a promise from then makes the chain wait",
       },
       {
