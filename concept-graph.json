@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T08:10:49.240Z",
+  "updatedAt": "2026-12-18T08:31:23.188Z",
   "nodes": {
     "L1:0": {
       "newNames": [
@@ -610,56 +610,35 @@
     "L12:0": {
       "newNames": [
         {
-          "name": "iterator protocol",
+          "name": "async (promise-wrapping)",
           "glossed": false
-        },
-        {
-          "name": "next / done pair",
-          "glossed": true
         }
       ]
     },
     "L12:1": {
-      "newNames": []
+      "newNames": [
+        {
+          "name": "await (reaction queueing)",
+          "glossed": false
+        }
+      ]
     },
     "L12:2": {
-      "newNames": [
-        {
-          "name": "generator",
-          "glossed": false
-        },
-        {
-          "name": "function* / yield (sugar, translated)",
-          "glossed": true
-        }
-      ]
+      "newNames": []
     },
     "L12:3": {
-      "newNames": [
-        {
-          "name": "Symbol.iterator key",
-          "glossed": false
-        },
-        {
-          "name": "Symbol (the primitive, never taught)",
-          "glossed": true
-        },
-        {
-          "name": "for...of",
-          "glossed": true
-        }
-      ]
+      "newNames": []
     },
     "L12:4": {
       "newNames": []
     },
-    "L13:0": {
+    "L14:0": {
       "newNames": []
     },
-    "L13:1": {
+    "L14:1": {
       "newNames": []
     },
-    "L13:2": {
+    "L14:2": {
       "newNames": [
         {
           "name": "splice (named, not taught)",
@@ -667,7 +646,7 @@
         }
       ]
     },
-    "L13:3": {
+    "L14:3": {
       "newNames": [
         {
           "name": "once",
@@ -679,10 +658,10 @@
         }
       ]
     },
-    "L13:4": {
+    "L14:4": {
       "newNames": []
     },
-    "L13:5": {
+    "L14:5": {
       "newNames": [
         {
           "name": "try / catch / finally",
@@ -698,7 +677,7 @@
         }
       ]
     },
-    "L14:0": {
+    "L15:0": {
       "newNames": [
         {
           "name": "shell (the shared reference)",
@@ -706,7 +685,7 @@
         }
       ]
     },
-    "L14:1": {
+    "L15:1": {
       "newNames": [
         {
           "name": "shallow copy",
@@ -714,7 +693,7 @@
         }
       ]
     },
-    "L14:2": {
+    "L15:2": {
       "newNames": [
         {
           "name": "deep copy",
@@ -730,7 +709,7 @@
         }
       ]
     },
-    "L14:3": {
+    "L15:3": {
       "newNames": [
         {
           "name": "JSON round-trip copy",
@@ -838,13 +817,6 @@
       "to": "L5:1",
       "names": [
         "prototype"
-      ]
-    },
-    {
-      "from": "L9:1",
-      "to": "L13:5",
-      "names": [
-        "try/catch"
       ]
     },
     {

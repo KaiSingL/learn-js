@@ -6,7 +6,11 @@ import { lintSource } from "../src/lib/lint.js";
 import { PRESETS } from "../src/lib/presets.js";
 
 function expectClean(label, code) {
-  const violations = lintSource(code);
+  // Match the playground gate: only error-severity violations block. Tier 1
+  // notes (let/const, async/await) are allowed where the lesson teaches them.
+  const violations = lintSource(code).filter(function (item) {
+    return item.severity === "error";
+  });
   if (violations.length > 0) {
     const details = violations
       .map(function (item) {
@@ -18,12 +22,12 @@ function expectClean(label, code) {
 }
 
 describe("curriculum shape", function () {
-  test("has fourteen lessons numbered 1 to 14", function () {
-    expect(LESSONS.length).toBe(14);
+  test("has fifteen lessons numbered 1 to 15", function () {
+    expect(LESSONS.length).toBe(15);
     const ids = LESSONS.map(function (lesson) {
       return lesson.id;
     });
-    expect(ids).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    expect(ids).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
   });
 
   function expectOptionItem(label, item) {
@@ -131,6 +135,8 @@ describe("lesson code obeys the course rules", function () {
         // Concepts may use Tier 1 features explicitly (let/const notes),
         // matching the playground gate where only errors block Run.
         const errors = lintSource(concept.code).filter(function (violation) {
+          // Lesson 12 teaches async/await itself; its snippets carry the
+          // construct under discussion (same carve-out as let/const notes).
           return violation.severity === "error";
         });
         if (errors.length > 0) {

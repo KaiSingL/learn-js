@@ -18,11 +18,11 @@ describe("identity", function () {
 
   test("flatten counts all concepts in order", function () {
     const flat = flatten(LESSONS);
-    expect(flat.length).toBe(80);
+    expect(flat.length).toBe(82);
     expect(flat[0].id).toBe("L1:0");
     expect(flat[0].order).toBe(0);
-    expect(flat[79].id).toBe("L14:3");
-    expect(flat[79].order).toBe(79);
+    expect(flat[81].id).toBe("L15:3");
+    expect(flat[81].order).toBe(81);
   });
 });
 
@@ -117,7 +117,7 @@ describe("edgeErrors / forward references", function () {
       [
         { from: "L3:4", to: "L4:1", names: ["call"] },
         { from: "L3:4", to: "L5:1", names: ["prototype"] },
-        { from: "L9:1", to: "L13:5", names: ["try/catch"] },
+        { from: "L9:1", to: "L14:5", names: ["try/catch"] },
       ],
       flat
     );
@@ -140,8 +140,8 @@ describe("quizTagErrors", function () {
   });
 
   test("catches a tag whose concept moved to a later lesson", function () {
-    // "var self = this…" is taught in lesson 4 and tested by lesson 13's quiz.
-    // Move it into lesson 14: the lesson-13 quiz tag must then fail.
+    // "var self = this…" is taught in lesson 4 and tested by lesson 14's quiz.
+    // Move it into lesson 15: the lesson-14 quiz tag must then fail.
     const moved = LESSONS.map(function (lesson) {
       return { ...lesson, concepts: lesson.concepts.slice() };
     });
@@ -150,9 +150,9 @@ describe("quizTagErrors", function () {
     });
     expect(idx).toBeGreaterThan(-1);
     const [concept] = moved[3].concepts.splice(idx, 1);
-    moved[13].concepts.splice(0, 0, concept);
+    moved[14].concepts.splice(0, 0, concept);
     const errors = quizTagErrors(moved);
     expect(errors.length).toBeGreaterThan(0);
-    expect(errors.some((e) => e.lessonId === 13)).toBe(true);
+    expect(errors.some((e) => e.lessonId === 14)).toBe(true);
   });
 });
