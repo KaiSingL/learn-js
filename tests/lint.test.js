@@ -79,8 +79,10 @@ describe("lintSource: forbidden syntax", function () {
     expect(has("for (var i = 0; i < 3; i = i + 1) {}", "for-of-in")).toBe(false);
   });
 
-  test("detects async, await, import and export", function () {
-    expect(has("async function f() {}", "async")).toBe(true);
+  test("detects async, await as a note, and import/export as errors", function () {
+    const asyncViolations = lintSource("async function f() {}");
+    expect(asyncViolations.some((v) => v.ruleId === "async")).toBe(true);
+    expect(asyncViolations.find((v) => v.ruleId === "async").severity).toBe("note");
     expect(has("function f() { await x; }", "async")).toBe(true);
     expect(has('import x from "y";', "modules")).toBe(true);
     expect(has("export var x = 1;", "modules")).toBe(true);

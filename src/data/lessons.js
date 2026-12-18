@@ -2377,11 +2377,11 @@ console.log("done"); // -> done
   {
     id: 11,
     title: "Async Without Sugar",
-    goal: "Use callbacks first, then raw Promises, with no async or await.",
+    goal: "Use callbacks first, then raw Promises, then the async/await spelling of the same chain.",
     tier: 0,
     sugarReplaces: "async/await, implicit promise wrapping",
     intro:
-      "Asynchronous code is a function you hand to code that runs later. A promise makes that hand-off composable: an object holding a state and a list of waiting functions — the state calls them reactions — built once by the function you hand to new Promise, the executor, which runs immediately. then chains those reactions — and async/await is a different spelling of exactly that.",
+      "Asynchronous code is a function you hand to code that runs later. A promise makes that hand-off composable: an object holding a state and a list of waiting functions — the state calls them reactions — built once by the function you hand to new Promise, the executor, which runs immediately. then chains those reactions — and async/await is a different spelling of exactly that, taught at the end of this lesson.",
     concepts: [
       {
         heading: "A callback is the function you hand to later code",
@@ -2511,6 +2511,62 @@ setTimeout(function () {
 // -> microtask
 // -> timer`,
       },
+      {
+        heading: "async marks a function whose return value is a promise",
+        text: "Writing async before function changes one thing: whatever the function returns comes back wrapped in a promise — return \"value\" resolves with \"value\", throw rejects. Inside, the body runs synchronously exactly as written; async alone adds no waiting and no pausing. The caller reacts with then exactly as with any promise built by hand.",
+        purpose: "Watch an async function's return arrive through then, like a hand-built promise.",
+        code: `async function load() {
+  return "value";
+}
+
+load().then(function (v) {
+  console.log("got: " + v);
+});
+// -> got: value
+
+var plain = load();
+console.log(plain instanceof Promise); // -> true — the return was wrapped`,
+      },
+      {
+        heading: "await pauses one async function, not the page",
+        text: "await p can only appear inside an async function. When it runs, the rest of that function is stored as a reaction on p — the same microtask queue a then callback uses — and the function returns a pending promise to its caller. The page keeps running; when p settles, the queued rest resumes with the settled value. await is then with a pause that reads top to bottom: sequential steps look like plain lines again.",
+        purpose: "Watch await order two delays top to bottom while the page never blocks.",
+        code: `function delay(ms, label) {
+  return new Promise(function (resolve) {
+    setTimeout(function () { resolve(label); }, ms);
+  });
+}
+
+async function run() {
+  console.log("start");
+  var first = await delay(20, "first");
+  console.log(first + " done");
+  var second = await delay(10, "second");
+  console.log(second + " done");
+  return "all settled";
+}
+
+run().then(function (summary) {
+  console.log(summary);
+});
+console.log("sync end");
+// -> start
+// -> sync end
+// -> first done
+// -> second done
+// -> all settled`,
+        check: {
+          q: "While await waits for its promise, what can the page do?",
+          options: [
+            "Nothing — the whole page is paused until the promise settles",
+            "Everything else — only this one async function is suspended",
+            "Only code inside other async functions",
+            "It depends on the promise's delay",
+          ],
+          answer: 1,
+          why: "await suspends only the async function it appears in: the rest of the function is queued as a reaction on the promise, and the page keeps running until the microtask queue delivers.",
+        },
+      },
     ],
 
     starter: `// Exercise: promisify a callback-style function.
@@ -2538,7 +2594,7 @@ readPromise("theme").then(function (value) {
 });`,
 
     exercise:
-      "Build promisify: it takes an (arg, callback) function and returns a function that returns a Promise. Then chain two Promises without async/await.",
+      "Build promisify: it takes an (arg, callback) function and returns a function that returns a Promise. Then chain two Promises without async/await — then rewrite it as one async function with two awaits and confirm the output order is identical.",
     solutions: [
       {
         title: "promisify",
@@ -2600,10 +2656,10 @@ delay(30).then(function (ms) {
       "Construct promises with new Promise(executor)",
       "Return a value from then to keep the chain alive",
       "Use catch instead of a second then handler",
-      "Never use async or await in this course",
+      "async before function wraps the return in a promise; await queues the rest as a reaction",
     ],
     realTalk:
-      "A promise is not magic and it is not a thread. It is an object with a state (pending, fulfilled, rejected) and a list of reactions that run as microtasks — queued jobs the engine runs right after your current code finishes. async/await is just a different spelling of .then chains.",
+      "A promise is not magic and it is not a thread. It is an object with a state (pending, fulfilled, rejected) and a list of reactions that run as microtasks — queued jobs the engine runs right after your current code finishes. async/await is just a different spelling of .then chains: async wraps the return in a promise, await queues the rest of the function as a reaction.",
     quiz: [
       {
         q: "What does then return?",
@@ -2630,6 +2686,18 @@ delay(30).then(function (ms) {
         answer: 0,
         why: "Returning a promise from a then callback hands the waiting job to the next then: the chain waits for that promise to settle before the next step runs.",
         tests: "Returning a promise from then makes the chain wait",
+      },
+      {
+        q: "Inside an async function, what does await p do to the rest of that function?",
+        options: [
+          "Stores it as a reaction on p and returns a pending promise to the caller",
+          "Pauses the whole page until p settles",
+          "Runs the rest immediately, ignoring p",
+          "Cancels p if it takes too long",
+        ],
+        answer: 0,
+        why: "await queues the rest of the async function as a reaction on p — the same microtask queue a then callback uses — and hands the caller a pending promise. The page never blocks.",
+        tests: "await pauses one async function, not the page",
       },
       {
         q: "Sync code queues a promise reaction and a setTimeout callback. Which runs first?",

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T04:54:38.728Z",
+  "updatedAt": "2026-12-18T08:10:49.240Z",
   "nodes": {
     "L1:0": {
       "newNames": [
@@ -785,6 +785,22 @@
       "newNames": [
         {
           "name": "microtask queue",
+          "glossed": false
+        }
+      ]
+    },
+    "L11:6": {
+      "newNames": [
+        {
+          "name": "async (promise-wrapping)",
+          "glossed": false
+        }
+      ]
+    },
+    "L11:7": {
+      "newNames": [
+        {
+          "name": "await (reaction queueing)",
           "glossed": false
         }
       ]

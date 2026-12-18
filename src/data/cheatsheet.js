@@ -169,7 +169,7 @@ export const CHEATSHEET = [
   {
     sugar: "async function f() { await x; }",
     real: "function f() { return new Promise(function (resolve) { resolve(x); }).then(function (value) { return value; }); }",
-    why: "Async is a promise; await is a then callback.",
+    why: "Async wraps the return in a promise; await queues the rest of the function as a reaction.",
     cat: "async",
   },
   {

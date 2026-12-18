@@ -123,12 +123,12 @@ export const RULES = {
   },
   async: {
     id: "async",
-    tier: 2,
+    tier: 1,
     label: "async / await",
     real: "function f() { return new Promise(function (resolve) { resolve(1); }); }",
-    why: "async and await are promise construction and then chains.",
+    why: "async wraps the return value in a promise; await suspends the function as a microtask reaction — new control flow, so write it deliberately.",
     category: "async",
-    severity: "error",
+    severity: "note",
   },
   modules: {
     id: "modules",
@@ -211,6 +211,7 @@ export const TIER1 = [
   { code: "Object.create", label: "Prototype link", note: "Links directly without running a constructor" },
   { code: '"use strict"', label: "Strict mode", note: "Fails fast: undeclared assignment throws instead of creating a global" },
   { code: "arguments", label: "Arguments object", note: "Array-like, not a real Array — no map/filter/forEach" },
+  { code: "async / await", label: "Promise control flow", note: "async wraps the return in a promise; await suspends the function as a microtask reaction" },
 ];
 
 // Tier 2 — sugar. Banned in exercises, shown only in translation.
