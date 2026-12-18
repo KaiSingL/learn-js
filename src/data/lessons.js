@@ -2491,6 +2491,26 @@ delay(20, "first").then(function (value) {
           why: "A then callback that returns a promise hands that promise's outcome to the next then. The chain waits — that is the whole mechanism await was built on.",
         },
       },
+      {
+        heading: "Promise reactions wait in the microtask queue",
+        text: "A promise does not run its reactions the moment it settles, and they do not wait behind timer callbacks either: the reaction is stored in the microtask queue, a holding line of its own. When the current code finishes and the stack empties, the event loop moves the microtask queue onto the stack before any timer callback. That is why a reaction always logs before setTimeout(…, 0).",
+        purpose: "Watch the reaction run after the sync code but ahead of the 0ms timer.",
+        code: `console.log("sync");
+
+var p = new Promise(function (resolve) {
+  resolve("microtask");
+});
+
+p.then(function (value) {
+  console.log(value);
+});
+setTimeout(function () {
+  console.log("timer");
+}, 0);
+// -> sync
+// -> microtask
+// -> timer`,
+      },
     ],
 
     starter: `// Exercise: promisify a callback-style function.
@@ -2620,8 +2640,8 @@ delay(30).then(function (ms) {
           "They run together",
         ],
         answer: 0,
-        why: "Both wait for the stack to empty, but promise reactions are microtasks and run before timer tasks. The stack-first rule stands; the queue has layers.",
-        tests: "setTimeout queues work for when the stack is empty",
+        why: "Both wait for the stack to empty, but promise reactions are stored in the microtask queue and run before timer tasks. The stack-first rule stands; the queue has layers.",
+        tests: "Promise reactions wait in the microtask queue",
       },
     ],
   },
