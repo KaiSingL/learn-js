@@ -28,7 +28,7 @@
 export const PROSE_CODE_LOWERCASE_ONLY = [
   "this", "new", "let", "catch", "finally", "true", "false", "null",
   "undefined", "delete", "var", "typeof", "yield", "instanceof", "getter",
-  "setter",
+  "setter", "await",
 ];
 
 // Course vocabulary that is always rendered as code. Single words first,
@@ -42,7 +42,7 @@ export const PROSE_CODE_TERMS = [
   "this", "promise", "prototype", "closure", "hoisting", "TDZ", "IIFE",
   "generator", "iterator", "executor", "microtask", "accumulator",
   "callback", "catch", "finally", "instanceof", "yield", "getter", "setter",
-  "pending", "fulfilled", "rejected", "settled", "coercion",
+  "pending", "fulfilled", "rejected", "settled", "coercion", "await",
 ];
 
 export const PROSE_CODE_PHRASES = [

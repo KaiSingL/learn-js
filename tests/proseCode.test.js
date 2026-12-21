@@ -170,8 +170,26 @@ describe("splitProse", function () {
     expect(codes("Then borrow a method from another object")).toEqual([]);
   });
 
+  test("await chips everywhere; async ships without false chips", function () {
+    expect(codes("await p can only appear inside an async function")).toEqual([
+      "await",
+    ]);
+    expect(codes("Writing async before function changes one thing")).toEqual([]);
+    expect(codes("Rewrite the chain as one async function with two awaits")).toEqual([]);
+    expect(codes("async wraps returns, await queues the rest of the function")).toEqual([
+      "await",
+    ]);
+    expect(codes("await is then with a pause")).toEqual(["await", "then"]);
+    expect(codes("Await the result")).toEqual([]); // capitalized English stays plain
+  });
+
+  test("course terms chip at sentence start", function () {
+    expect(codes("Prototype methods are shared")).toEqual(["Prototype"]);
+    expect(codes("Hoisting is the visible part")).toEqual(["Hoisting"]);
+  });
+
   test("sentence-start English This stays plain; capitalized terms still chip", function () {
-    expect(codes("This is how sequential async steps are built without async/await")).toEqual([]);
+    expect(codes("This is how sequential async steps are built without sugar")).toEqual([]);
     expect(codes("Strict mode hands back undefined instead")).toEqual(["Strict mode", "undefined"]);
     expect(codes("Promise is an object with a state machine inside")).toEqual(["Promise"]);
     expect(codes("Finally, the chain settles")).toEqual([]);
