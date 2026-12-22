@@ -22,12 +22,12 @@ function expectClean(label, code) {
 }
 
 describe("curriculum shape", function () {
-  test("has fifteen lessons numbered 1 to 15", function () {
-    expect(LESSONS.length).toBe(15);
+  test("has sixteen lessons numbered 1 to 16", function () {
+    expect(LESSONS.length).toBe(16);
     const ids = LESSONS.map(function (lesson) {
       return lesson.id;
     });
-    expect(ids).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
+    expect(ids).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
   });
 
   function expectOptionItem(label, item) {

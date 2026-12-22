@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-18T08:31:23.188Z",
+  "updatedAt": "2026-12-22T09:00:51.885Z",
   "nodes": {
     "L1:0": {
       "newNames": [
@@ -544,7 +544,7 @@
     "L10:3": {
       "newNames": []
     },
-    "L11:0": {
+    "L12:0": {
       "newNames": [
         {
           "name": "callback",
@@ -556,7 +556,7 @@
         }
       ]
     },
-    "L11:1": {
+    "L12:1": {
       "newNames": [
         {
           "name": "promise (object with state machine)",
@@ -580,7 +580,7 @@
         }
       ]
     },
-    "L11:2": {
+    "L12:2": {
       "newNames": [
         {
           "name": "new promise per then",
@@ -592,7 +592,7 @@
         }
       ]
     },
-    "L11:3": {
+    "L12:3": {
       "newNames": [
         {
           "name": "catch",
@@ -604,10 +604,10 @@
         }
       ]
     },
-    "L11:4": {
+    "L12:4": {
       "newNames": []
     },
-    "L12:0": {
+    "L13:0": {
       "newNames": [
         {
           "name": "async (promise-wrapping)",
@@ -615,7 +615,7 @@
         }
       ]
     },
-    "L12:1": {
+    "L13:1": {
       "newNames": [
         {
           "name": "await (reaction queueing)",
@@ -623,22 +623,22 @@
         }
       ]
     },
-    "L12:2": {
+    "L13:2": {
       "newNames": []
     },
-    "L12:3": {
+    "L13:3": {
       "newNames": []
     },
-    "L12:4": {
+    "L13:4": {
       "newNames": []
     },
-    "L14:0": {
+    "L15:0": {
       "newNames": []
     },
-    "L14:1": {
+    "L15:1": {
       "newNames": []
     },
-    "L14:2": {
+    "L15:2": {
       "newNames": [
         {
           "name": "splice (named, not taught)",
@@ -646,7 +646,7 @@
         }
       ]
     },
-    "L14:3": {
+    "L15:3": {
       "newNames": [
         {
           "name": "once",
@@ -658,10 +658,10 @@
         }
       ]
     },
-    "L14:4": {
+    "L15:4": {
       "newNames": []
     },
-    "L14:5": {
+    "L15:5": {
       "newNames": [
         {
           "name": "try / catch / finally",
@@ -677,7 +677,7 @@
         }
       ]
     },
-    "L15:0": {
+    "L16:0": {
       "newNames": [
         {
           "name": "shell (the shared reference)",
@@ -685,7 +685,7 @@
         }
       ]
     },
-    "L15:1": {
+    "L16:1": {
       "newNames": [
         {
           "name": "shallow copy",
@@ -693,7 +693,7 @@
         }
       ]
     },
-    "L15:2": {
+    "L16:2": {
       "newNames": [
         {
           "name": "deep copy",
@@ -709,7 +709,7 @@
         }
       ]
     },
-    "L15:3": {
+    "L16:3": {
       "newNames": [
         {
           "name": "JSON round-trip copy",
@@ -760,7 +760,7 @@
     "L9:3": {
       "newNames": []
     },
-    "L11:5": {
+    "L12:5": {
       "newNames": [
         {
           "name": "microtask queue",
@@ -768,21 +768,47 @@
         }
       ]
     },
-    "L11:6": {
+    "L11:0": {
       "newNames": [
         {
-          "name": "async (promise-wrapping)",
+          "name": "throw / catch (unwinding)",
           "glossed": false
         }
       ]
     },
-    "L11:7": {
+    "L11:1": {
+      "newNames": []
+    },
+    "L11:2": {
       "newNames": [
         {
-          "name": "await (reaction queueing)",
+          "name": "finally",
           "glossed": false
         }
       ]
+    },
+    "L11:3": {
+      "newNames": [
+        {
+          "name": "custom error constructors",
+          "glossed": false
+        }
+      ]
+    },
+    "L14:0": {
+      "newNames": []
+    },
+    "L14:1": {
+      "newNames": []
+    },
+    "L14:2": {
+      "newNames": []
+    },
+    "L14:3": {
+      "newNames": []
+    },
+    "L14:4": {
+      "newNames": []
     }
   },
   "overrides": {
@@ -856,7 +882,7 @@
     },
     {
       "from": "L7:2",
-      "to": "L12:3",
+      "to": "L13:3",
       "names": [
         "Symbol"
       ]

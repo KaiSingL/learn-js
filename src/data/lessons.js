@@ -2376,6 +2376,270 @@ console.log("done"); // -> done
   },
   {
     id: 11,
+    title: "Errors & try/catch — Thrown Values, Caught",
+    goal: "See throw stop the line, catch receive the thrown value, finally always run — and custom errors as plain constructors.",
+    tier: 0,
+    sugarReplaces: "async/await rejection handling (forward), class-syntax custom errors",
+    intro:
+      "A function that cannot keep its promise to return a value has one loud option: throw. A throw stops the current line and unwinds the running call stack until a catch accepts the thrown value — the same call-stack rule lesson 10 taught, running backwards. This lesson builds the full path: throw, catch, finally, and custom error types as ordinary constructors linked to Error.prototype. Lesson 12's promise rejections reuse this exact vocabulary, so it lands here first.",
+    concepts: [
+      {
+        heading: "throw stops the line and unwinds the stack",
+        text: "throw is a value with a detour attached: the current line stops running, and the engine walks the call stack outward looking for a catch. Each function frame it passes is discarded — their local bindings die with it. If no catch exists anywhere, the program itself fails. throw is how a deep function hands a failure to an ancestor that knows what to do, without any of the callers in between passing it along.",
+        purpose: "Watch one throw skip two callers and land in a catch far above.",
+        code: `function deep() {
+  throw new Error("engine trouble");
+  console.log("never reached"); // the line is skipped
+}
+
+function middle() {
+  deep();
+  console.log("also never reached"); // the frame is discarded
+}
+
+function top() {
+  try {
+    middle();
+  } catch (err) {
+    console.log("caught: " + err.message);
+  }
+}
+
+top();
+// -> caught: engine trouble`,
+      },
+      {
+        heading: "catch receives the thrown value and recovers",
+        text: "The catch block runs only if something was thrown inside the try block, and its parameter is the thrown value — usually an Error object, but throw accepts any value. Catching is the recovery point: the stack has already unwound to here, all deeper work is gone, and the program continues after the try/catch as if the call returned normally. Choosing what to do with the failure is program logic, not engine logic.",
+        purpose: "Watch one function take three exits — return, throw, and recover — cleanly.",
+        code: `function parseAge(raw) {
+  var value = Number(raw);
+  if (value !== value) {
+    throw new Error("not a number: " + raw);
+  }
+  return value;
+}
+
+function readAge(raw) {
+  try {
+    console.log("parsed " + parseAge(raw));
+  } catch (err) {
+    console.log("failed: " + err.message);
+  }
+  console.log("done with " + raw);
+}
+
+readAge("42");
+readAge("abc");
+// -> parsed 42
+// -> done with 42
+// -> failed: not a number: abc
+// -> done with abc`,
+        check: {
+          q: "readAge(\"abc\") — which lines run?",
+          options: [
+            "The catch block, then the line after the try/catch",
+            "The catch block only — the function exits there",
+            "The line after the try/catch only",
+            "Nothing — the program stops",
+          ],
+          answer: 0,
+          why: "catch is a recovery point, not an exit: after it runs, execution continues after the try/catch exactly as if the call had returned.",
+        },
+      },
+      {
+        heading: "finally runs no matter which exit was taken",
+        text: "finally runs on every exit path: normal completion, a caught error, an uncaught error passing through, even a return already in flight. That is why cleanup lives there — close the file, release the reference, print the trace line — once, instead of once per path. finally does not swallow anything: a throw that entered finally continues outward after it finishes.",
+        purpose: "Watch finally fire on success, on a caught error, and on a return in flight.",
+        code: `function attempt(raw) {
+  try {
+    var value = Number(raw);
+    if (value !== value) {
+      throw new Error("bad input");
+    }
+    return "ok: " + value; // return in flight
+  } catch (err) {
+    console.log("caught " + err.message);
+  } finally {
+    console.log("finally for " + raw); // every path lands here
+  }
+}
+
+console.log(attempt("7"));
+console.log(attempt("x"));
+// -> finally for 7
+// -> ok: 7
+// -> caught bad input
+// -> finally for x
+// -> undefined`,
+      },
+      {
+        heading: "Custom errors are constructors linked to Error.prototype",
+        text: "A custom error is a plain constructor function whose prototype is an object linked to Error.prototype — the manual inheritance pattern from lesson 5, no class syntax. Set name so err.name reads correctly, message carries the detail. instanceof then recognizes the type through the prototype chain, so a catch can branch: recover this type, rethrow the rest.",
+        purpose: "Watch a catch branch on the error's type through the prototype chain.",
+        code: `function ValidationError(message) {
+  this.name = "ValidationError";
+  this.message = message;
+}
+ValidationError.prototype = Object.create(Error.prototype);
+ValidationError.prototype.constructor = ValidationError;
+
+function parseAge(raw) {
+  var value = Number(raw);
+  if (value !== value) {
+    throw new ValidationError("not a number: " + raw);
+  }
+  if (value < 0) {
+    throw new RangeError("negative: " + value);
+  }
+  return value;
+}
+
+function readAge(raw) {
+  try {
+    console.log("parsed " + parseAge(raw));
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      console.log("bad input: " + err.message);
+    } else {
+      console.log(err.name + ": " + err.message);
+    }
+  }
+}
+
+readAge("42");
+readAge("abc");
+readAge("-3");
+// -> parsed 42
+// -> bad input: not a number: abc
+// -> RangeError: negative: -3`,
+      },
+    ],
+
+    starter: `// Exercise: a safe divider that never crashes the program.
+// divide(a, b) returns a / b, but b = 0 must not blow up the run.
+// Write a DivideByZeroError constructor linked to Error.prototype and
+// throw it from divide; safeDivide catches it and returns null,
+// logging "DivideByZeroError: <message>" in that case.
+
+function DivideByZeroError(message) {
+  // your constructor here
+}
+
+function divide(a, b) {
+  // throw DivideByZeroError when b is 0
+}
+
+function safeDivide(a, b) {
+  // try/catch around divide; return null on the custom error
+}
+
+console.log(safeDivide(10, 2)); // -> 5
+console.log(safeDivide(10, 0)); // -> null`,
+
+    exercise:
+      "Build DivideByZeroError as a constructor linked to Error.prototype, throw it from divide when b is 0, and catch it in safeDivide: log the error's name and message and return null, while a normal division returns the result.",
+
+    solutions: [
+      {
+        title: "Custom error with a branching catch",
+        note: "The constructor follows the manual inheritance pattern from lesson 5; instanceof recognizes the type through the prototype chain, and the catch recovers instead of crashing.",
+        code: `function DivideByZeroError(message) {
+  this.name = "DivideByZeroError";
+  this.message = message;
+}
+DivideByZeroError.prototype = Object.create(Error.prototype);
+DivideByZeroError.prototype.constructor = DivideByZeroError;
+
+function divide(a, b) {
+  if (b === 0) {
+    throw new DivideByZeroError("cannot divide " + a + " by zero");
+  }
+  return a / b;
+}
+
+function safeDivide(a, b) {
+  try {
+    return divide(a, b);
+  } catch (err) {
+    if (err instanceof DivideByZeroError) {
+      console.log(err.name + ": " + err.message);
+      return null;
+    }
+    throw err; // unknown failure: let it keep unwinding
+  }
+}
+
+console.log(safeDivide(10, 2));
+console.log(safeDivide(10, 0));
+// -> 5
+// -> DivideByZeroError: cannot divide 10 by zero
+// -> null`,
+      },
+    ],
+
+    checklist: [
+      "throw stops the line and unwinds the stack looking for a catch",
+      "The catch parameter receives the thrown value",
+      "finally runs on every exit path — success, caught error, return in flight",
+      "Custom errors: constructor + prototype linked to Error.prototype",
+      "instanceof in a catch branches on the error type",
+    ],
+    realTalk:
+      "An uncaught throw is the loudest thing a program can do: the console turns red and the run dies. try/catch is not about hiding that — it is about deciding, at one exact frame of the stack, that this failure is expected and has a recovery. Everything below that frame is already gone; the discipline is choosing the frame that still knows what the program was doing.",
+    quiz: [
+      {
+        q: "A throw happens two function calls deep. What happens to the caller in between?",
+        options: [
+          "Its frame is discarded — the throw unwinds until a catch accepts it",
+          "It receives the error as a return value",
+          "It re-throws automatically",
+          "The program continues from the line after the throw",
+        ],
+        answer: 0,
+        why: "throw unwinds the call stack frame by frame, discarding each one, until a catch accepts the thrown value — or the program dies.",
+        tests: "throw stops the line and unwinds the stack",
+      },
+      {
+        q: "After the catch block runs, where does execution continue?",
+        options: [
+          "After the try/catch, as if the call had returned",
+          "Back inside the try block",
+          "At the throw site",
+          "The function exits immediately",
+        ],
+        answer: 0,
+        why: "catch is a recovery point: once it runs, execution continues after the try/catch normally.",
+        tests: "catch receives the thrown value and recovers",
+      },
+      {
+        q: "Which exit paths run the finally block?",
+        options: [
+          "All of them — success, caught error, and a return in flight",
+          "Only the error paths",
+          "Only successful completion",
+          "Only throws that no catch handled",
+        ],
+        answer: 0,
+        why: "finally is the one block that runs on every exit path, which is why cleanup lives there.",
+        tests: "finally runs no matter which exit was taken",
+      },
+      {
+        q: "How does a catch branch on the error's type?",
+        options: [
+          "err instanceof ValidationError — the prototype chain answers",
+          "err.type === \"ValidationError\"",
+          "err.name is the only way",
+          "throw stores the type in a hidden field",
+        ],
+        answer: 0,
+        why: "A custom error's prototype is linked to Error.prototype, so instanceof recognizes the type through the chain — the same walk instanceof always does.",
+        tests: "Custom errors are constructors linked to Error.prototype",
+      },
+    ],
+  },
+  {
+    id: 12,
     title: "Promises & then — the reaction machine",
     goal: "Build the promise machinery by hand: callbacks, states, reactions, microtask order.",
     tier: 0,
@@ -2646,13 +2910,13 @@ delay(30).then(function (ms) {
     ],
   },
   {
-    id: 12,
+    id: 13,
     title: "Async & Await — the Spelling of the Chain",
     goal: "Read and write the modern spelling of the promise machine: async wraps returns, await queues the rest of the function.",
     tier: 0,
     sugarReplaces: "implicit promise wrapping, .then chains for sequential steps",
     intro:
-      "Lesson 11 built the machine: a promise holds a state, reactions queue as microtasks, and a returned promise hands the waiting job to the next then. This lesson names the spelling modern code uses for that machine. async before function wraps whatever the function returns into a promise. await suspends one function — the rest of it queues as a reaction — while the page keeps running. Neither adds a thread, a new queue, or magic: the same rules lesson 11 built, written top to bottom.",
+      "Lesson 12 built the machine: a promise holds a state, reactions queue as microtasks, and a returned promise hands the waiting job to the next then. This lesson names the spelling modern code uses for that machine. async before function wraps whatever the function returns into a promise. await suspends one function — the rest of it queues as a reaction — while the page keeps running. Neither adds a thread, a new queue, or magic: the same rules lesson 11 built, written top to bottom.",
     concepts: [
       {
         heading: "async marks a function whose return value is a promise",
@@ -2672,7 +2936,7 @@ console.log(plain instanceof Promise); // -> true — the return was wrapped`,
       },
       {
         heading: "await pauses one async function, not the page",
-        text: "await p can only appear inside an async function. When it runs, the rest of that function is stored as a reaction on p — the same microtask queue a then callback uses (lesson 11) — and the function returns a pending promise to its caller. The page keeps running; when p settles, the queued rest resumes with the settled value. await is then with a pause that reads top to bottom: sequential steps look like plain lines again.",
+        text: "await p can only appear inside an async function. When it runs, the rest of that function is stored as a reaction on p — the same microtask queue a then callback uses (lesson 12) — and the function returns a pending promise to its caller. The page keeps running; when p settles, the queued rest resumes with the settled value. await is then with a pause that reads top to bottom: sequential steps look like plain lines again.",
         purpose: "Watch await order two delays top to bottom while the page never blocks.",
         code: `function delay(ms, label) {
   return new Promise(function (resolve) {
@@ -2712,7 +2976,7 @@ console.log("sync end");
       },
       {
         heading: "The two spellings translate line by line",
-        text: "A then chain and an async function with awaits are the same computation: each await is one then, each returned value flows to the next await, and a returned promise makes the translation wait — the chain-wait rule from lesson 11, unchanged. Read old code by converting each .then(function (value) { ... }) step into a var value = await ... line, and new code is read the same way backwards.",
+        text: "A then chain and an async function with awaits are the same computation: each await is one then, each returned value flows to the next await, and a returned promise makes the translation wait — the chain-wait rule from lesson 12, unchanged. Read old code by converting each .then(function (value) { ... }) step into a var value = await ... line, and new code is read the same way backwards.",
         purpose: "Watch the same delays run through both spellings with identical output.",
         code: `function delay(ms, label) {
   return new Promise(function (resolve) {
@@ -2743,7 +3007,7 @@ run();
       },
       {
         heading: "Rejection becomes thrown — try/catch awaits it",
-        text: "In a then chain the rejection reaction was the second argument or catch. Inside an async function, a rejected promise under await resurfaces as a throw at that line, so the ordinary try/catch from lesson 13 catches it — one error path for sync and async code alike. The async function's own promise rejects in that case, and its caller reacts with then or their own try/catch.",
+        text: "In a then chain the rejection reaction was the second argument or catch. Inside an async function, a rejected promise under await resurfaces as a throw at that line, so the ordinary try/catch from lesson 11 catches it — one error path for sync and async code alike. The async function's own promise rejects in that case, and its caller reacts with then or their own try/catch.",
         purpose: "Watch a rejection under await land in the catch of a plain try.",
         code: `var broken = new Promise(function (resolve, reject) {
   reject("boom");
@@ -2776,7 +3040,7 @@ run().then(function (summary) {
     exercise:
       "Rewrite the three-step delay chain as one async function with two awaits, keeping the same console.log lines in the same order. Then make the middle step return a rejected promise and wrap the awaits in try/catch to prove the rejection lands in the catch block.",
     realTalk:
-      "Log an async function's return and open its [[Prototype]]: it is a promise, the same object new Promise built in lesson 11. await is not sleep and not a thread — it is then written infix, with the engine moving the remaining lines into the reaction queue for you. Strip the keywords and the machine from lesson 11 is still the whole story.",
+      "Log an async function's return and open its [[Prototype]]: it is a promise, the same object new Promise built in lesson 12. await is not sleep and not a thread — it is then written infix, with the engine moving the remaining lines into the reaction queue for you. Strip the keywords and the machine from lesson 12 is still the whole story.",
     quiz: [
       {
         q: "What does calling an async function return?",
@@ -2813,7 +3077,7 @@ run().then(function (summary) {
           "Retries the promise",
         ],
         answer: 0,
-        why: "A rejected promise under await resurfaces as a throw at that line — the same try/catch from lesson 13 catches sync and async failures alike.",
+        why: "A rejected promise under await resurfaces as a throw at that line — the same try/catch from lesson 11 catches sync and async failures alike.",
         tests: "Rejection becomes thrown — try/catch awaits it",
       },
     ],
@@ -2867,7 +3131,7 @@ run().then(function (message) {
     ],
   },
   {
-    id: 13,
+    id: 14,
     title: "Generators & Iterators — Manual State Machines",
     goal: "See that function* hides a state machine, yield suspends execution, and .next() returns { value, done }.",
     tier: 0,
@@ -3127,7 +3391,7 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
     ],
   },
   {
-    id: 14,
+    id: 15,
     title: "Building Real Things — EventEmitter, Manual Promise, IIFE Module",
     goal: "Build an EventEmitter with prototype methods, a Promise from scratch, and an IIFE module — all without class or import.",
     tier: 0,
@@ -3283,47 +3547,6 @@ p.then(function (value) {
           answer: 0,
           why: "The guard state !== \"pending\" makes resolve one-way: first call wins. That one-way state is what makes promises predictable.",
         },
-      },
-      {
-        heading: "try marks the risk; catch recovers; finally always runs",
-        text: "try wraps the risky call. catch receives whatever was thrown and turns it into a controlled response. finally runs no matter how the try block exited — success, caught error, even a return in flight. Custom error types are plain constructors with Error.prototype as their prototype.",
-        purpose: "Watch three inputs take three paths — and finally run on all of them.",
-        code: `function ValidationError(message) {
-  this.name = "ValidationError";
-  this.message = message;
-}
-ValidationError.prototype = Object.create(Error.prototype);
-
-function parseAge(raw) {
-  var value = Number(raw);
-  if (value !== value) {
-    throw new ValidationError("not a number: " + raw);
-  }
-  if (value < 0) {
-    throw new RangeError("negative: " + value);
-  }
-  return value;
-}
-
-function readAge(raw) {
-  try {
-    console.log("parsed " + parseAge(raw));
-  } catch (err) {
-    console.log(err.name + ": " + err.message);
-  } finally {
-    console.log("finished with " + raw);
-  }
-}
-
-readAge("42");
-readAge("abc");
-readAge("-3");
-// -> parsed 42
-// -> finished with 42
-// -> ValidationError: not a number: abc
-// -> finished with abc
-// -> RangeError: negative: -3
-// -> finished with -3`,
       },
     ],
 
@@ -3495,45 +3718,7 @@ var p = new ManualPromise(function (resolve) {
 p.then(function (v) { console.log("got " + v); });`,
 
       },
-      {
-        title: "try/catch/finally and custom errors",
-        note: "A constructor inheriting from Error.prototype gives typed errors without class syntax; finally runs no matter what.",
-        code: `function ValidationError(message) {
-  this.name = "ValidationError";
-  this.message = message;
-}
-ValidationError.prototype = Object.create(Error.prototype);
 
-function parseAge(raw) {
-  var value = Number(raw);
-  if (value !== value) {
-    throw new ValidationError("not a number: " + raw);
-  }
-  if (value < 0) {
-    throw new RangeError("age cannot be negative: " + value);
-  }
-  return value;
-}
-
-function readAge(raw) {
-  try {
-    console.log("parsed " + parseAge(raw)); // -> parsed 42
-  } catch (err) {
-    if (err instanceof ValidationError) {
-      console.log("bad input: " + err.message); // -> bad input: not a number: abc
-    } else {
-      console.log(err.name + ": " + err.message); // -> RangeError: age cannot be negative: -3
-    }
-  } finally {
-    console.log("finished with " + raw); // -> finished with 42 / finished with abc / finished with -3
-  }
-}
-
-readAge("42");
-readAge("abc");
-readAge("-3");`,
-
-      },
     ],
     checklist: [
       "Let the constructor own the storage",
@@ -3569,13 +3754,6 @@ readAge("-3");`,
         tests: "once registers a wrapper that removes itself",
       },
       {
-        q: "Which block runs no matter how the try block exits?",
-        options: ["catch", "finally", "throw", "then"],
-        answer: 1,
-        why: "finally always runs — on success, on a caught error, and even while a return is in flight.",
-        tests: "try marks the risk; catch recovers; finally always runs",
-      },
-      {
         q: "Inside bus.once's wrapper, why call self.off(wrapper) instead of this.off(wrapper)?",
         options: [
           "The wrapper runs as a plain call — this would not be the bus; self was captured while it was correct",
@@ -3602,7 +3780,7 @@ readAge("-3");`,
     ],
   },
   {
-    id: 15,
+    id: 16,
     title: "Shallow Copy & Deep Copy — Same Shell vs New Shell",
     goal: "See that = shares the shell, shallow copy copies only the shell, and deep copy clones every branch.",
     tier: 0,
