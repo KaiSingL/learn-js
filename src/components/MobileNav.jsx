@@ -4,6 +4,7 @@ import { PRIMARY_NAV, TAIL_NAV } from "../data/nav.js";
 import { countDone } from "../lib/progress.js";
 import { navigate } from "../lib/router.js";
 import Icon from "./Icon.jsx";
+import { Kbd } from "./Kbd.jsx";
 import { ProgressBar } from "./PageHeader.jsx";
 
 export default function MobileNav({
@@ -98,6 +99,9 @@ export default function MobileNav({
               >
                 <Icon name="search" size={14} />
                 Search the course
+                <span className="ml-auto">
+                  <Kbd mod="K" />
+                </span>
               </button>
             </div>
 

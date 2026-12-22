@@ -10,6 +10,7 @@ import { Prose } from "../lib/proseCode.jsx";
 import { navigate } from "../lib/router.js";
 import CodeBlock from "./CodeBlock.jsx";
 import Icon from "./Icon.jsx";
+import { Kbd } from "./Kbd.jsx";
 import { PageHeader, Pill } from "./PageHeader.jsx";
 
 const SUGAR_SAMPLE = `class Counter {

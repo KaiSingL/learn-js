@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CHEATSHEET } from "../data/cheatsheet.js";
 import { LESSONS } from "../data/lessons.js";
 import { PROJECT_STEPS } from "../data/project.js";
+import { Kbd } from "./Kbd.jsx";
 import Icon from "./Icon.jsx";
 
 const PAGES = [
@@ -207,9 +208,7 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
             aria-activedescendant={results[active] ? "search-result-" + results[active].id : undefined}
             className="mono h-12 min-w-0 flex-1 bg-transparent text-[13px] text-paper placeholder:text-muted/60 focus:outline-none"
           />
-          <kbd className="mono shrink-0 rounded border border-line px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-muted">
-            Esc
-          </kbd>
+          <Kbd>Esc</Kbd>
         </div>
 
         <div id="search-results" role="listbox" className="max-h-[58vh] overflow-y-auto p-2">

@@ -4,6 +4,7 @@ import { countDone } from "../lib/progress.js";
 import { navigate } from "../lib/router.js";
 import Icon from "./Icon.jsx";
 import Tooltip from "./Tooltip.jsx";
+import { Kbd } from "./Kbd.jsx";
 import { ProgressBar } from "./PageHeader.jsx";
 
 function NavItem({ item, active, onClick }) {
@@ -69,9 +70,7 @@ export default function Sidebar({
             <Icon name="search" size={13} />
             Search course
           </span>
-          <kbd className="mono rounded border border-line px-1.5 py-0.5 text-[9px] uppercase tracking-wide">
-            Ctrl K
-          </kbd>
+          <Kbd mod="K" />
         </button>
       </div>
 

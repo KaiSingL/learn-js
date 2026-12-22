@@ -3133,7 +3133,7 @@ run().then(function (message) {
   {
     id: 14,
     title: "Generators & Iterators — Manual State Machines",
-    goal: "See that function* hides a state machine, yield suspends execution, and .next() returns { value, done }.",
+    goal: "Write an iterator by hand, then read function* and yield as the same machine with the state bookkeeping done for you.",
     tier: 0,
     sugarReplaces: "function*, yield, .next(), for...of iterator protocol",
     intro:
