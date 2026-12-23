@@ -3187,18 +3187,22 @@ console.log(b.next().value); // -> 1 — b never touched`,
         },
       },
       {
-        heading: "function* is sugar for the same machine",
-        text: "function* and yield do nothing the hand-written machine cannot: the engine rewrites the body into a state machine, and calling the generator returns exactly such an iterator. .next() runs the body to the next yield, then suspends — the sugar exists so you never write the resume bookkeeping.",
-        purpose: "Watch the generator produce the same result shape, with no hand-written state.",
+        heading: "function* is a factory for iterators",
+        text: "The answer to one question, plainly: yes — a function* is the function that creates the iterator. Calling numbers() does NOT run the body; it builds the machine and returns it, exactly like makeIterator returned its object. The body runs one piece at a time: each .next() runs to the next yield, hands that value out, and suspends. yield is both the pause and the return slot — the value after it becomes the value in { value, done }. The engine writes the resume bookkeeping the hand-written closure did, so the sugar replaces exactly that.",
+        purpose: "Watch calling the generator produce no output at all — then .next() run the body piece by piece.",
         code: `function* numbers() {
+  console.log("body started");
   yield 0;
+  console.log("resumed");
   yield 1;
 }
 
-var it = numbers();
-console.log(it.next()); // -> { value: 0, done: false }
-console.log(it.next()); // -> { value: 1, done: false }
-console.log(it.next()); // -> { value: undefined, done: true }`,
+var it = numbers(); // NOTHING printed — the body has not run yet
+console.log(it.next().value); // -> body started
+                              // -> 0
+console.log(it.next().value); // -> resumed
+                              // -> 1
+console.log(it.next().done);  // -> true — the body finished`,
       },
       {
         heading: "Symbol.iterator makes an object for...of-able",
@@ -3348,7 +3352,7 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
         options: ["When the function is called", "When .next() is first called", "When for...of starts", "Immediately on definition"],
         answer: 1,
         why: "Calling a generator function only creates the iterator. The body runs on the first .next().",
-        tests: "function* is sugar for the same machine",
+        tests: "function* is a factory for iterators",
       },
       {
         q: "What does done: true mean?",
