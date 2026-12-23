@@ -37,6 +37,13 @@ export default function Concepts({ concepts, lessonId, onPlayground }) {
                 code={concept.code}
                 onPlayground={onPlayground}
               />
+              {concept.codeNoSugar ? (
+                <CodeBlock
+                  label="The same machine, no sugar"
+                  code={concept.codeNoSugar}
+                  onPlayground={onPlayground}
+                />
+              ) : null}
               {concept.diagram ? <MemoryDiagram kind={concept.diagram} /> : null}
               {concept.check ? (
                 <div className="mt-2">

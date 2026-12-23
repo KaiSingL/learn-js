@@ -3206,7 +3206,7 @@ console.log(it.next().done);  // -> true — the body finished`,
       },
       {
         heading: "yield is a two-way slot: hands a value out, takes one in",
-        text: "yield does two jobs, and the second is the surprise. Hand out: yield 0 pauses the body and 0 becomes the value in { value, done } — that is the return slot. Take in: when the next .next() call resumes the body, that same yield evaluates to the argument the call carried. .next() with no argument resumes with undefined; .next(99) resumes with 99. Hand-written, the closure's next would need a parameter to do the same — the generator body gets it for free, written as the yield expression's result.",
+        text: "yield does two jobs, and the second is the surprise. Hand out: yield 0 pauses the body and 0 becomes the value in { value, done } — that is the return slot. Take in: when the next .next() call resumes the body, that same yield evaluates to the argument the call carried. .next() with no argument resumes with undefined; .next(99) resumes with 99. Hand-written, the closure's next would need a parameter to do the same — the generator body gets it for free, written as the yield expression's result. The second snippet is that hand-written version: a state machine whose next(arg) feeds arg back to the parked line.",
         purpose: "Watch one .next(99) resume the parked body with 99 as the yield's value.",
         code: `function* echo() {
   var got = yield "first"; // hands "first" out; next resume lands here
@@ -3219,6 +3219,33 @@ console.log(gen.next().value);    // -> first (body parked at the yield)
 console.log(gen.next(99).value);  // -> received: 99 — the yield took 99 in
                                   // -> second
 console.log(gen.next().done);     // -> true`,
+        codeNoSugar: `// echo without yield: the resume point is the "atFirst" state,
+// and the arg of the SECOND next() call — the resume — lands in got.
+function makeEcho() {
+  var state = "atFirst"; // parked at: var got = yield "first";
+  var got = undefined;
+  return {
+    next: function (arg) {
+      if (state === "atFirst") {
+        state = "afterFirst";
+        return { value: "first", done: false }; // hands "first" out
+      }
+      if (state === "afterFirst") {
+        state = "done";
+        got = arg; // the resume: the parked line's value arrives NOW
+        console.log("received: " + got); // same line the body runs
+        return { value: "second", done: false };
+      }
+      return { value: undefined, done: true };
+    }
+  };
+}
+
+var gen = makeEcho();
+console.log(gen.next().value);   // -> first
+console.log(gen.next(99).value); // -> received: 99 — arg fed the resume
+                                 // -> second
+console.log(gen.next().done);    // -> true`,
         check: {
           q: "var got = yield \"first\"; then gen.next(99) is called. What is got?",
           options: [
