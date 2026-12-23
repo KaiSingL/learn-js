@@ -3137,7 +3137,7 @@ run().then(function (message) {
     tier: 0,
     sugarReplaces: "function*, yield, .next(), for...of iterator protocol",
     intro:
-      "An iterator is the smallest possible protocol: an object with a next method returning { value, done }. Everything called iteration — generators, for...of, spread — compiles down to that method being called until done. Writing the machine by hand shows there is nothing hidden: a closure remembers the position, and Symbol.iterator is the door loop syntax knocks on.",
+      "An iterator is the smallest possible protocol: an object with a next method returning { value, done }. Everything called iteration — generators, for...of, spread — compiles down to that method being called until done. A generator is a named kind of iterator: the one a function* call produces, its body waiting between yields. Writing the machine by hand shows there is nothing hidden: a closure remembers the position, and Symbol.iterator is the door loop syntax knocks on.",
     concepts: [
       {
         heading: "An iterator is an object with a next method",
@@ -3188,8 +3188,8 @@ console.log(b.next().value); // -> 1 — b never touched`,
       },
       {
         heading: "function* is a factory for iterators",
-        text: "The answer to one question, plainly: yes — a function* is the function that creates the iterator. Calling numbers() does NOT run the body; it builds the machine and returns it, exactly like makeIterator returned its object. The body runs one piece at a time: each .next() runs to the next yield, hands that value out, and suspends. yield is both the pause and the return slot — the value after it becomes the value in { value, done }. The engine writes the resume bookkeeping the hand-written closure did, so the sugar replaces exactly that.",
-        purpose: "Watch calling the generator produce no output at all — then .next() run the body piece by piece.",
+        text: "The answer to one question, plainly: yes — a function* is the function that creates the iterator. Calling numbers() does NOT run the body; it builds the machine and returns it, exactly like makeIterator returned its object. That produced iterator has a name of its own: a generator. The function* declaration is the generator function, and the object it returns is the generator — colloquially both are called generators, but the object is the one you hold and call .next() on. The body runs one piece at a time: each .next() runs to the next yield, hands that value out, and suspends. yield is both the pause and the return slot — the value after it becomes the value in { value, done }. The engine writes the resume bookkeeping the hand-written closure did, so the sugar replaces exactly that.",
+        purpose: "Watch calling the generator function produce no output at all — then .next() run the generator's body piece by piece.",
         code: `function* numbers() {
   console.log("body started");
   yield 0;
