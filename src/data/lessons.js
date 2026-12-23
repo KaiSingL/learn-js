@@ -3205,6 +3205,33 @@ console.log(it.next().value); // -> resumed
 console.log(it.next().done);  // -> true — the body finished`,
       },
       {
+        heading: "yield is a two-way slot: hands a value out, takes one in",
+        text: "yield does two jobs, and the second is the surprise. Hand out: yield 0 pauses the body and 0 becomes the value in { value, done } — that is the return slot. Take in: when the next .next() call resumes the body, that same yield evaluates to the argument the call carried. .next() with no argument resumes with undefined; .next(99) resumes with 99. Hand-written, the closure's next would need a parameter to do the same — the generator body gets it for free, written as the yield expression's result.",
+        purpose: "Watch one .next(99) resume the parked body with 99 as the yield's value.",
+        code: `function* echo() {
+  var got = yield "first"; // hands "first" out; next resume lands here
+  console.log("received: " + got);
+  yield "second";
+}
+
+var gen = echo();
+console.log(gen.next().value);    // -> first (body parked at the yield)
+console.log(gen.next(99).value);  // -> received: 99 — the yield took 99 in
+                                  // -> second
+console.log(gen.next().done);     // -> true`,
+        check: {
+          q: "var got = yield \"first\"; then gen.next(99) is called. What is got?",
+          options: [
+            "99 — the yield evaluates to the argument the resuming call carried",
+            "\"first\" — the yield evaluates to what it handed out",
+            "undefined — yields never receive values",
+            "A promise of 99",
+          ],
+          answer: 0,
+          why: "A yield hands its value out, then evaluates to the argument of the .next() call that resumes the body. With no argument that value is undefined.",
+        },
+      },
+      {
         heading: "Symbol.iterator makes an object for...of-able",
         text: "for...of asks one question: does the object have a method under the well-known key Symbol.iterator? That method must return an iterator — returning this if the object is one itself. It is the only bridge between your objects and loop syntax.",
         purpose: "Watch for...of's lookup key handed to a hand-built iterator.",
@@ -3333,6 +3360,7 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
       "function* returns an iterator, it does not run the body yet",
       ".next() runs the body up to the next yield, then suspends",
       ".next() always returns { value, done }",
+      "yield hands its value out; the resuming .next(arg) is its result",
       "for...of calls .next() until done is true",
       "All generator state can be written by hand with a closure and a state variable",
       "Symbol.iterator is the well-known key that for...of looks up",
@@ -3346,6 +3374,18 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
         answer: 1,
         why: "The iterator protocol always returns an object { value, done }, never the bare value.",
         tests: "An iterator is an object with a next method",
+      },
+      {
+        q: "var got = yield \"x\"; then gen.next(7) resumes the body. What is got?",
+        options: [
+          "7 — the yield evaluates to the resuming call's argument",
+          "\"x\" — the yield evaluates to what it handed out",
+          "undefined always",
+          "An object { value, done }",
+        ],
+        answer: 0,
+        why: "A yield hands its value out first; when a later .next(arg) resumes the body, the yield expression evaluates to arg.",
+        tests: "yield is a two-way slot: hands a value out, takes one in",
       },
       {
         q: "When does a generator function body start running?",

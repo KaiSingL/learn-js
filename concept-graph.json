@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-22T09:00:51.885Z",
+  "updatedAt": "2026-12-23T08:03:53.073Z",
   "nodes": {
     "L1:0": {
       "newNames": [
@@ -804,11 +804,19 @@
     "L14:2": {
       "newNames": []
     },
-    "L14:3": {
-      "newNames": []
-    },
     "L14:4": {
       "newNames": []
+    },
+    "L14:5": {
+      "newNames": []
+    },
+    "L14:3": {
+      "newNames": [
+        {
+          "name": "yield (two-way handoff)",
+          "glossed": false
+        }
+      ]
     }
   },
   "overrides": {
