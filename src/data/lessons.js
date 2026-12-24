@@ -3137,7 +3137,7 @@ run().then(function (message) {
     tier: 0,
     sugarReplaces: "function*, yield, .next(), for...of iterator protocol",
     intro:
-      "An iterator is the smallest possible protocol: an object with a next method returning { value, done }. Everything called iteration — generators, for...of, spread — compiles down to that method being called until done. A generator is a named kind of iterator: the one a function* call produces, its body waiting between yields. Writing the machine by hand shows there is nothing hidden: a closure remembers the position, and Symbol.iterator is the door loop syntax knocks on.",
+      "Two separate protocols run everything called iteration. An iterator is an object with a next method returning { value, done }; an iterable is an object with a Symbol.iterator method that returns an iterator. A generator is a named kind of iterator: the one a function* call produces, its body waiting between yields. Writing the machine by hand shows there is nothing hidden: a closure remembers the position, and Symbol.iterator is the door loop syntax knocks on to get that machine.",
     concepts: [
       {
         heading: "An iterator is an object with a next method",
@@ -3205,11 +3205,37 @@ console.log(it.next().value); // -> resumed
 console.log(it.next().done);  // -> true — the body finished`,
       },
       {
+        heading: "The returned generator object is the iterator",
+        text: "Keep the factory and the product separate: demo is the generator function, demo() is the call, and the returned generator object is the iterator. The factory has no next method; the product does. That next is not stored on each generator object — it is found through the prototype chain, the shared-method mechanism from lesson 5, so hasOwnProperty(\"next\") is false and Object.keys(it) is empty even though it.next works. Every generator object is an iterator, but not every iterator is a generator object: the hand-written objects above qualify without any function* behind them.",
+        purpose: "Watch next exist on the returned object, not on the factory — and not as an own property.",
+        code: `function* demo() {
+  yield 1;
+}
+
+var it = demo();
+console.log(typeof demo.next);        // -> undefined — factory, not iterator
+console.log(typeof it.next);          // -> function — product is the iterator
+console.log(it.hasOwnProperty("next")); // -> false — found on the prototype
+console.log(Object.keys(it).length);  // -> 0 — no own enumerable properties
+console.log(it.next().value);         // -> 1`,
+        check: {
+          q: "it.hasOwnProperty(\"next\") is false, yet it.next() works. Why?",
+          options: [
+            "next is found through the prototype chain",
+            "next is created by the first call",
+            "hasOwnProperty does not work on generators",
+            "Object.keys deleted it",
+          ],
+          answer: 0,
+          why: "Generator objects share next through their prototype chain. It is callable on the object without being an own property of that object.",
+        },
+      },
+      {
         heading: "yield is a two-way slot: hands a value out, takes one in",
-        text: "yield does two jobs, and the second is the surprise. Hand out: yield 0 pauses the body and 0 becomes the value in { value, done } — that is the return slot. Take in: when the next .next() call resumes the body, that same yield evaluates to the argument the call carried. .next() with no argument resumes with undefined; .next(99) resumes with 99. Hand-written, the closure's next would need a parameter to do the same — the generator body gets it for free, written as the yield expression's result. The second snippet is that hand-written version: a state machine whose next(arg) feeds arg back to the parked line.",
+        text: "yield does two jobs, and the second is the surprise. Hand out: yield 0 pauses the body and 0 becomes the value in { value, done } — that is the return slot. Take in: when the next .next() call resumes the body, that same yield evaluates to the argument the call carried. .next() with no argument resumes with undefined; .next(99) resumes with 99. Nothing says next() writes into a variable directly: yield is an expression, so in var got = yield \"first\" the assignment has not happened while the body is parked. The resuming next(99) first makes the yield expression's result 99, and only then does the ordinary assignment set got = 99. The same next() call also wraps whatever stops the body: yield x becomes { value: x, done: false }, while return x becomes { value: x, done: true } — return does not log or hand x out by itself; it supplies the final value inside next()'s result. That input side is why next may carry an argument at all: the caller can answer whatever the yield handed out and influence what the body does next, instead of the generator only producing values one-way. The first next() argument has nowhere to land — no yield is parked yet — so it is ignored. Hand-written, the closure's next would need a parameter to do the same — the generator body gets it for free, written as the yield expression's result. The second snippet is that hand-written version: a state machine whose next(arg) feeds arg back to the parked line.",
         purpose: "Watch one .next(99) resume the parked body with 99 as the yield's value.",
         code: `function* echo() {
-  var got = yield "first"; // hands "first" out; next resume lands here
+  var got = yield "first"; // hands "first" out; assignment waits for resume
   console.log("received: " + got);
   yield "second";
 }
@@ -3259,32 +3285,37 @@ console.log(gen.next().done);    // -> true`,
         },
       },
       {
-        heading: "Symbol.iterator makes an object for...of-able",
-        text: "for...of asks one question: does the object have a method under the well-known key Symbol.iterator? That method must return an iterator — returning this if the object is one itself. It is the only bridge between your objects and loop syntax.",
-        purpose: "Watch for...of's lookup key handed to a hand-built iterator.",
-        code: `var counter = {
-  count: 0,
-  next: function () {
-    this.count = this.count + 1;
-    if (this.count <= 3) {
-      return { value: this.count, done: false };
-    }
-    return { value: undefined, done: true };
-  }
-};
-counter[Symbol.iterator] = function () {
-  return this; // the object itself is the iterator
-};
+        heading: "Iterable and iterator are two separate protocols",
+        text: "An iterator has next(), which returns { value, done }; an iterable has a method under the well-known key Symbol.iterator, and calling that method returns an iterator. The protocols are independent: an array is iterable but not an iterator, a hand-written object with only next() is an iterator but not iterable, and a generator object is both because its Symbol.iterator method returns itself. for...of therefore starts from an iterable, calls Symbol.iterator once to get the iterator, then calls next() until done is true, without handing the final done: true value to the loop body.",
+        purpose: "Classify three objects by which protocol method each one actually has.",
+        code: `var arr = [10, 20];
+var ids = { next: function () { return { value: 1, done: false }; } };
+function* demo() { yield 1; }
+var gen = demo();
 
-// for...of looks up exactly this key, then calls next until done:
-var iter = counter[Symbol.iterator]();
-console.log(iter.next().value); // -> 1
-console.log(iter.next().value); // -> 2
-// for (var n of counter) would now collect 1, 2, 3`,
+console.log(typeof arr.next, typeof arr[Symbol.iterator]);
+// -> undefined function — iterable only
+console.log(typeof ids.next, typeof ids[Symbol.iterator]);
+// -> function undefined — iterator only
+console.log(typeof gen.next, typeof gen[Symbol.iterator]);
+// -> function function — both protocols
+console.log(gen[Symbol.iterator]() === gen);
+// -> true — a generator object returns itself, so it is one-shot`,
+        check: {
+          q: "An object has next() but no Symbol.iterator method. What is it?",
+          options: [
+            "An iterator, but not an iterable — for...of cannot start from it",
+            "An iterable, but not an iterator",
+            "Both — next() automatically supplies Symbol.iterator",
+            "Neither — an iterator must have both methods",
+          ],
+          answer: 0,
+          why: "next() satisfies the iterator protocol. Symbol.iterator is the separate iterable protocol, and for...of needs that method to obtain an iterator.",
+        },
       },
       {
         heading: "An infinite iterator never reaches done",
-        text: "Nothing in the protocol requires done: an id generator can hand out values forever. The consumer decides when to stop pulling — which is why infinite generators are safe as long as nothing walks them blindly.",
+        text: "Nothing in the iterator protocol requires done: an id generator can hand out values forever. The returned object is an iterator because it has next(), even though it has no Symbol.iterator method — that missing method only means it is not iterable, so for...of cannot start from it until Symbol.iterator is added. The consumer decides when to stop pulling, which is why infinite iterators are safe as long as nothing walks them blindly.",
         purpose: "Watch three pulls from a machine that never says done.",
         code: `function idGenerator() {
   var n = 0;
@@ -3388,7 +3419,11 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
       ".next() runs the body up to the next yield, then suspends",
       ".next() always returns { value, done }",
       "yield hands its value out; the resuming .next(arg) is its result",
-      "for...of calls .next() until done is true",
+      "yield x wraps as { value: x, done: false }; return x wraps as { value: x, done: true }",
+      "The generator function is the factory; the returned generator object is the iterator",
+      "A generator object's next is inherited through the prototype chain, not an own property",
+      "Iterator and iterable are separate protocols: next() makes the first, Symbol.iterator makes the second",
+      "for...of gets an iterator from Symbol.iterator, then calls .next() until done is true",
       "All generator state can be written by hand with a closure and a state variable",
       "Symbol.iterator is the well-known key that for...of looks up",
     ],
@@ -3429,11 +3464,28 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
         tests: "An iterator is an object with a next method",
       },
       {
-        q: "Which property makes an object consumable by for...of?",
-        options: ["next", "done", "Symbol.iterator", "for"],
-        answer: 2,
-        why: "for...of looks up the well-known Symbol.iterator key and calls it to get an iterator — the object with a next method you built by hand.",
-        tests: "Symbol.iterator makes an object for...of-able",
+        q: "An array has Symbol.iterator but no next method. What is it?",
+        options: [
+          "Iterable, but not an iterator",
+          "Iterator, but not iterable",
+          "Both iterator and iterable",
+          "Neither until for...of runs",
+        ],
+        answer: 0,
+        why: "Symbol.iterator satisfies the iterable protocol by returning an iterator. The array itself has no next(), so it is not the iterator.",
+        tests: "Iterable and iterator are two separate protocols",
+      },
+      {
+        q: "function* demo() { yield 1; } var it = demo(); Which one is the iterator?",
+        options: [
+          "it — the generator object returned by the call",
+          "demo — the generator function itself",
+          "Both — each has its own next method",
+          "Neither until for...of runs",
+        ],
+        answer: 0,
+        why: "demo is the factory. Calling it returns the generator object, and that object is the iterator with next().",
+        tests: "The returned generator object is the iterator",
       },
       {
         q: "What lesson 2 mechanism lets the manual iterator remember its position between .next() calls?",
