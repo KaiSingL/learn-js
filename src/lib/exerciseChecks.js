@@ -434,10 +434,21 @@ export function buildExerciseCheckCode(code, lessonId) {
 
 export function parseExerciseCheckResult(payload) {
   if (typeof payload !== "string") return null;
-  const index = payload.indexOf(EXERCISE_CHECK_MARKER);
+  let text = payload.trim();
+  // The sandbox formats a returned string with quotes (formatValue depth 1),
+  // so the marker arrives JSON-escaped inside a quoted string. Unquote first.
+  if (text.charAt(0) === '"') {
+    try {
+      const unquoted = JSON.parse(text);
+      if (typeof unquoted === "string") text = unquoted;
+    } catch (err) {
+      // Fall through and try the raw payload.
+    }
+  }
+  const index = text.indexOf(EXERCISE_CHECK_MARKER);
   if (index === -1) return null;
   try {
-    const results = JSON.parse(payload.slice(index + EXERCISE_CHECK_MARKER.length));
+    const results = JSON.parse(text.slice(index + EXERCISE_CHECK_MARKER.length));
     if (!Array.isArray(results)) return null;
     return results.filter(function (result) {
       return result && typeof result.name === "string" && typeof result.pass === "boolean";

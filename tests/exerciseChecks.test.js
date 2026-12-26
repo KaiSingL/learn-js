@@ -77,6 +77,14 @@ describe("exercise answer checks", function () {
     expect(results[0].detail).toContain("expected true, got false");
   });
 
+  test("result parsing accepts the sandbox-quoted marker string", async function () {
+    const results = await runCheck(passingCode(LESSONS[13]), 14);
+    const quoted = JSON.stringify(
+      "__LEARN_JS_EXERCISE_CHECK__:" + JSON.stringify(results)
+    );
+    expect(parseExerciseCheckResult(quoted)).toEqual(results);
+  });
+
   test("result parsing ignores ordinary completion values", function () {
     expect(parseExerciseCheckResult("42")).toBeNull();
     expect(parseExerciseCheckResult(undefined)).toBeNull();
