@@ -7,6 +7,11 @@ import {
   getPreset,
 } from "../lib/presets.js";
 import { runInIframe, runInWorker } from "../lib/sandbox.js";
+import {
+  buildExerciseCheckCode,
+  getExerciseCheck,
+  parseExerciseCheckResult,
+} from "../lib/exerciseChecks.js";
 import { navigate } from "../lib/router.js";
 import Icon from "./Icon.jsx";
 import Tooltip from "./Tooltip.jsx";
@@ -46,6 +51,9 @@ export default function Playground({ route, request }) {
   const [duration, setDuration] = useState(null);
   const [fallback, setFallback] = useState(false);
   const [previewRun, setPreviewRun] = useState(0);
+  const [checkLessonId, setCheckLessonId] = useState(initial.checkLessonId || null);
+  const [checkResults, setCheckResults] = useState(null);
+  const [checkError, setCheckError] = useState(null);
 
   const editorRef = useRef(null);
   const gutterRef = useRef(null);
@@ -54,6 +62,7 @@ export default function Playground({ route, request }) {
   const runnerRef = useRef(null);
   const startedRef = useRef(0);
   const lastRequestRef = useRef(0);
+  const checkingRef = useRef(false);
 
   const violations = useMemo(function () {
     return lintSource(code);
@@ -65,6 +74,11 @@ export default function Playground({ route, request }) {
   const lineCount = code.split("\n").length;
   const preset = getPreset(presetId);
   const note = preset ? preset.note : label;
+  const exerciseCheck = getExerciseCheck(checkLessonId);
+  const checkPassed =
+    checkResults !== null &&
+    checkResults.length > 0 &&
+    checkResults.every(function (result) { return result.pass; });
 
   useEffect(
     function () {
@@ -73,6 +87,10 @@ export default function Playground({ route, request }) {
       setPresetId(CUSTOM);
       setCode(request.code);
       setLabel(request.label || "Custom code");
+      setCheckLessonId(request.checkLessonId || null);
+      setCheckResults(null);
+      setCheckError(null);
+      checkingRef.current = false;
       setLogs([]);
       setStatus("idle");
       setDuration(null);
@@ -127,6 +145,9 @@ export default function Playground({ route, request }) {
         return prev.concat([{ kind: "warn", text: event.payload }]);
       });
     } else if (event.type === "error") {
+      if (checkingRef.current) {
+        setCheckError(event.payload);
+      }
       setLogs(function (prev) {
         const next = prev.concat([{ kind: "error", text: event.payload }]);
         if (
@@ -143,10 +164,22 @@ export default function Playground({ route, request }) {
         return next;
       });
     } else if (event.type === "result") {
+      const parsedCheck = checkingRef.current
+        ? parseExerciseCheckResult(event.payload)
+        : null;
+      if (parsedCheck) {
+        setCheckResults(parsedCheck);
+        setCheckError(null);
+        return;
+      }
       setLogs(function (prev) {
         return prev.concat([{ kind: "result", text: "=> " + event.payload }]);
       });
     } else if (event.type === "done") {
+      if (checkingRef.current && event.timedOut) {
+        setCheckError("The answer check timed out.");
+      }
+      checkingRef.current = false;
       setStatus(event.timedOut ? "timeout" : "done");
       setFallback(!!event.fallback && mode !== "preview");
       setDuration(Date.now() - startedRef.current);
@@ -159,6 +192,7 @@ export default function Playground({ route, request }) {
   }
 
   function stop() {
+    checkingRef.current = false;
     const runner = runnerRef.current;
     runnerRef.current = null;
     if (!runner) return;
@@ -166,7 +200,7 @@ export default function Playground({ route, request }) {
     if (runner.destroy) runner.destroy();
   }
 
-  function run() {
+  function run(checkAnswer) {
     if (status === "running") {
       stop();
       setStatus("idle");
@@ -192,21 +226,30 @@ export default function Playground({ route, request }) {
     setFallback(false);
     setStatus("running");
     startedRef.current = Date.now();
+    checkingRef.current = !!checkAnswer && !!exerciseCheck;
+    if (checkingRef.current) {
+      setMode("console");
+      setCheckResults(null);
+      setCheckError(null);
+    }
 
-    if (mode === "preview") {
+    if (mode === "preview" && !checkingRef.current) {
       setPreviewRun(function (value) {
         return value + 1;
       });
       return;
     }
 
-    const options = { code, timeout: 2200, onEvent: handleEvent };
+    const codeToRun = checkingRef.current
+      ? buildExerciseCheckCode(code, checkLessonId)
+      : code;
+    const options = { code: codeToRun, timeout: 2200, onEvent: handleEvent };
     try {
       runnerRef.current = runInWorker(options);
     } catch (err) {
       setFallback(true);
       runnerRef.current = runInIframe({
-        code,
+        code: codeToRun,
         html: PREVIEW_HTML,
         container: hiddenHostRef.current,
         onEvent: handleEvent,
@@ -225,6 +268,9 @@ export default function Playground({ route, request }) {
     setPresetId(id);
     setLabel(next.label);
     setCode(next.code);
+    setCheckLessonId(next.checkLessonId || null);
+    setCheckResults(null);
+    setCheckError(null);
     setLogs([]);
     setStatus("idle");
     setDuration(null);
@@ -238,6 +284,9 @@ export default function Playground({ route, request }) {
     stop();
     setCode(target.code);
     setLabel(target.label);
+    setCheckLessonId(target.checkLessonId || null);
+    setCheckResults(null);
+    setCheckError(null);
     setLogs([]);
     setStatus("idle");
     setDuration(null);
@@ -373,7 +422,19 @@ export default function Playground({ route, request }) {
             <Icon name="copy" size={13} />
             Copy
           </button>
-          <button type="button" onClick={run} className={"btn " + (canRun ? "btn-accent" : "") + " h-10 px-4" + (!canRun ? " opacity-50" : "")} aria-label={status === "running" ? "Stop code" : "Run code"} disabled={!canRun}>
+          {exerciseCheck ? (
+            <button
+              type="button"
+              onClick={function () { run(true); }}
+              className={"btn h-10 px-4" + (!canRun ? " opacity-50" : "")}
+              aria-label="Check exercise answer"
+              disabled={!canRun || status === "running"}
+            >
+              <Icon name="check" size={13} />
+              Check answer
+            </button>
+          ) : null}
+          <button type="button" onClick={function () { run(false); }} className={"btn " + (canRun ? "btn-accent" : "") + " h-10 px-4" + (!canRun ? " opacity-50" : "")} aria-label={status === "running" ? "Stop code" : "Run code"} disabled={!canRun}>
             <Icon name={status === "running" ? "close" : "play"} size={13} />
             {status === "running" ? "Stop" : canRun ? "Run" : "Blocked — fix errors"}
           </button>
@@ -412,6 +473,8 @@ export default function Playground({ route, request }) {
                 value={code}
                 onChange={function (event) {
                   setCode(event.target.value);
+                  setCheckResults(null);
+                  setCheckError(null);
                 }}
                 onKeyDown={onKeyDown}
                 onScroll={function (event) {
@@ -505,6 +568,66 @@ export default function Playground({ route, request }) {
               </div>
             ) : null}
           </div>
+
+          {exerciseCheck ? (
+            <div className="mt-3 overflow-hidden rounded-card border border-line bg-card">
+              <div className="flex h-10 items-center justify-between border-b border-line bg-card2 px-4">
+                <span className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  Answer check · Lesson {checkLessonId}
+                </span>
+                {checkResults ? (
+                  <Pill tone={checkPassed ? "good" : "danger"}>
+                    {checkPassed
+                      ? "passed"
+                      : checkResults.filter(function (result) { return result.pass; }).length +
+                        " / " +
+                        checkResults.length +
+                        " passed"}
+                  </Pill>
+                ) : checkError ? (
+                  <Pill tone="danger">failed to run</Pill>
+                ) : (
+                  <Pill>not checked</Pill>
+                )}
+              </div>
+              {checkResults ? (
+                <div>
+                  {checkResults.map(function (result, index) {
+                    return (
+                      <div
+                        key={result.name + ":" + index}
+                        className="flex items-start gap-3 border-b border-line/50 px-4 py-2 last:border-b-0"
+                      >
+                        <Icon
+                          name={result.pass ? "check" : "close"}
+                          size={13}
+                          className={
+                            "mt-0.5 shrink-0 " + (result.pass ? "text-good" : "text-danger")
+                          }
+                        />
+                        <div className="min-w-0">
+                          <div className="mono text-[11px] leading-[1.5] text-paper">
+                            {result.name}
+                          </div>
+                          {result.detail ? (
+                            <div className="mono mt-0.5 text-[10px] leading-[1.5] text-muted">
+                              {result.detail}
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="mono p-4 text-[11px] leading-[1.6] text-muted">
+                  {checkError
+                    ? checkError
+                    : "Press Check answer to run hidden tests against your exercise code."}
+                </p>
+              )}
+            </div>
+          ) : null}
         </div>
 
         <div className="min-w-0">
@@ -604,7 +727,7 @@ export default function Playground({ route, request }) {
                   </span>
                   <Pill tone={statusTone}>{statusLabel}</Pill>
                 </div>
-                <button type="button" onClick={run} className="btn h-7 px-3" aria-label="Run preview">
+                <button type="button" onClick={function () { run(false); }} className="btn h-7 px-3" aria-label="Run preview">
                   <Icon name="play" size={11} />
                   Run
                 </button>

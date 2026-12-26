@@ -2135,13 +2135,11 @@ console.log(strictCall()); // -> true — undefined, not the global object`,
 
 function safeSet(name, value) {
   'use strict';
-  // your code here: assign to a declared variable, not a global
-  return value;
+  // your code here: assign value to a declared local variable and return it
 }
 
-var target;
-safeSet("target", 42);
-console.log(target);`,
+var target = safeSet("target", 42);
+console.log(target); // should be 42`,
 
     exercise:
       "Write safeSet that runs under 'use strict' and only assigns to declared variables. Show that an undeclared assignment would throw a ReferenceError instead of creating window.x.",

@@ -104,8 +104,8 @@ export default function App() {
     };
   }, []);
 
-  function openInPlayground(code, label) {
-    setRequest({ code, label, at: Date.now() });
+  function openInPlayground(code, label, checkLessonId) {
+    setRequest({ code, label, checkLessonId: checkLessonId || null, at: Date.now() });
     navigate("/playground");
   }
 

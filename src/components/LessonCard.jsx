@@ -156,7 +156,7 @@ export default function LessonCard({
                 <button
                   type="button"
                   onClick={function () {
-                    onPlayground(lesson.starter, "Lesson " + lesson.id + " starter");
+                    onPlayground(lesson.starter, "Lesson " + lesson.id + " starter", lesson.id);
                   }}
                   className="btn h-8 px-3"
                 >

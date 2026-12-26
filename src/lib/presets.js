@@ -164,6 +164,7 @@ function buildLessonPresets() {
       label: "Lesson " + lesson.id + " — starter",
       note: lesson.goal,
       code: lesson.starter,
+      checkLessonId: lesson.id,
     };
     for (let s = 0; s < lesson.solutions.length; s += 1) {
       presets[presets.length] = {
