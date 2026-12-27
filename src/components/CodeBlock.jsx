@@ -35,6 +35,7 @@ export default function CodeBlock({
   minimal = false,
   className = "",
   maxHeight,
+  runnable = true,
 }) {
   const [copied, setCopied] = useState(false);
   const output = useInlineRun(code);
@@ -58,13 +59,15 @@ export default function CodeBlock({
 
   const action = (
     <div className="flex items-center gap-1">
-      <Tooltip label="Run this code here">
-        <button type="button" onClick={output.run} className="btn h-7 px-2 gap-1">
-          <Icon name="play" size={11} />
-          <span className="hidden sm:inline">Run</span>
-        </button>
-      </Tooltip>
-      {onPlayground ? (
+      {runnable ? (
+        <Tooltip label="Run this code here">
+          <button type="button" onClick={output.run} className="btn h-7 px-2 gap-1">
+            <Icon name="play" size={11} />
+            <span className="hidden sm:inline">Run</span>
+          </button>
+        </Tooltip>
+      ) : null}
+      {runnable && onPlayground ? (
         <Tooltip label="Copy to playground">
           <button
             type="button"

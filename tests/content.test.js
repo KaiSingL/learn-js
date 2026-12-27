@@ -153,6 +153,23 @@ describe("lesson code obeys the course rules", function () {
     }
   });
 
+  test("sugar contrast concepts pair sugar with a clean real form", function () {
+    // Lessons whose sugar was previously named but never shown: each must
+    // carry a codeSugar snippet (recognition only, never run) beside the
+    // lint-clean real form in code.
+    const required = [3, 4, 11, 15];
+    for (let i = 0; i < required.length; i += 1) {
+      const lesson = LESSONS.find(function (item) { return item.id === required[i]; });
+      const contrasts = lesson.concepts.filter(function (concept) { return concept.codeSugar; });
+      expect(contrasts.length).toBeGreaterThan(0);
+      for (let c = 0; c < contrasts.length; c += 1) {
+        expect(contrasts[c].codeSugar.length).toBeGreaterThan(20);
+        expect(contrasts[c].codeSugar).not.toBe(contrasts[c].code);
+        expect(contrasts[c].check).toBeDefined();
+      }
+    }
+  });
+
   test("starter samples are clean", function () {
     for (let i = 0; i < LESSONS.length; i += 1) {
       expectClean("Lesson " + LESSONS[i].id + " starter", LESSONS[i].starter);

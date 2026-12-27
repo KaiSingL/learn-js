@@ -802,6 +802,39 @@ console.log(next()); // -> 101 — the state is public property, not a secret`,
           why: "Properties on a function are as public as on any object. Nothing hides them — which is why closures (lesson 2) are the privacy mechanism when you need one.",
         },
       },
+      {
+        heading: "The sugar you'll meet: arrow, rest, defaults",
+        text: "Three modern spellings map onto this lesson's machine. An arrow (n) => n * 2 is a function value like function (n) { return n * 2; } — with one real difference lesson 4 names: it has no this or arguments of its own. Rest ...nums collects the actual arguments into a true array, doing the slice.call(arguments) conversion for you. A default name = \"friend\" fills the parameter only when the caller passed undefined, exactly like the manual check below.",
+        purpose: "Watch the real form do the same three jobs the sugar above spells shorter.",
+        codeSugar: `const double = (n) => n * 2;
+function sum(...nums) {
+  return nums[0] + nums[1] + nums[2];
+}
+function greet(name = "friend") {
+  return "hi " + name;
+}
+console.log(double(21)); // -> 42
+console.log(sum(1, 2, 3)); // -> 6
+console.log(greet()); // -> hi friend`,
+        code: `var double = function (n) { return n * 2; };
+function sum() {
+  var nums = Array.prototype.slice.call(arguments);
+  return nums[0] + nums[1] + nums[2];
+}
+function greet(name) {
+  if (typeof name === "undefined") { name = "friend"; }
+  return "hi " + name;
+}
+console.log(double(21)); // -> 42
+console.log(sum(1, 2, 3)); // -> 6
+console.log(greet()); // -> hi friend`,
+        check: {
+          q: "You meet function total(...nums) { return nums.length; } in real code. What is nums?",
+          options: ["A true array of the actual arguments — rest did the slice.call(arguments) conversion","The arguments object itself, still array-like","Only the first argument","A string of the arguments joined"],
+          answer: 0,
+          why: "Rest collects whatever actually arrived into a real array. It is this lesson's arguments plus borrowed slice, spelled as one parameter.",
+        },
+      },
     ],
 
     starter: `// Exercise: makeCounter
@@ -1023,6 +1056,38 @@ console.log(counter.count); // -> 2 — self carried this through the plain call
           options: ["An inner plain call would not inherit this from the method call","this is undefined inside every function body","self becomes a private property of the object","It copies the whole object for safety"],
           answer: 0,
           why: "this is decided per call. Inside the method it still points at the object, but the inner plain call would not — self freezes the value while it is correct.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: arrow keeps this",
+        text: "An arrow function has no this of its own, so this inside it means the this of the code around it — the capture var self = this did by hand. When you meet () => { this.count = this.count + 1; } inside a method, read it as the self version below: the inner call cannot lose the object, because the arrow never asked the call site for a this.",
+        purpose: "Watch the self capture do by hand what the arrow above does automatically.",
+        codeSugar: `const counter = {
+  count: 0,
+  bump() {
+    const step = () => { this.count = this.count + 1; };
+    step();
+  },
+};
+counter.bump();
+counter.bump();
+console.log(counter.count); // -> 2`,
+        code: `var counter = {
+  count: 0,
+  bump: function () {
+    var self = this;
+    var step = function () { self.count = self.count + 1; };
+    step();
+  },
+};
+counter.bump();
+counter.bump();
+console.log(counter.count); // -> 2`,
+        check: {
+          q: "Inside a method you meet setTimeout(() => { this.done = true; }, 0). Whose done gets set?",
+          options: ["The method's object's — the arrow borrows the surrounding this, like var self = this","The timer's — the call site decides, as with a plain function","Nobody — arrows cannot use this","A copy of the object"],
+          answer: 0,
+          why: "The arrow has no this of its own, so this is read from the enclosing method — the automatic version of capturing self before the inner call.",
         },
       },
     ],
@@ -2512,6 +2577,43 @@ readAge("-3");
 // -> bad input: not a number: abc
 // -> RangeError: negative: -3`,
       },
+      {
+        heading: "The sugar you'll meet: class extends Error",
+        text: "The class spelling maps line by line onto the constructor above: extends Error links the prototype chain to Error.prototype, super(message) runs the Error constructor work that stores the message, and the class name becomes the error's name. When you meet class ValidationError extends Error, read it as the manual constructor below — same instanceof behaviour, shorter spelling.",
+        purpose: "Watch the manual constructor produce the same error the class above spells shorter.",
+        codeSugar: `class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}
+try {
+  throw new ValidationError("not a number: abc");
+} catch (err) {
+  console.log(err instanceof Error); // -> true
+  console.log(err.name + ": " + err.message);
+  // -> ValidationError: not a number: abc
+}`,
+        code: `function ValidationError(message) {
+  this.message = message;
+  this.name = "ValidationError";
+}
+ValidationError.prototype = Object.create(Error.prototype);
+ValidationError.prototype.constructor = ValidationError;
+try {
+  throw new ValidationError("not a number: abc");
+} catch (err) {
+  console.log(err instanceof Error); // -> true
+  console.log(err.name + ": " + err.message);
+  // -> ValidationError: not a number: abc
+}`,
+        check: {
+          q: "You meet class NotFoundError extends Error { constructor(id) { super(\"no \" + id); } }. What does extends do?",
+          options: ["Links NotFoundError's prototype chain to Error.prototype, so instanceof Error works","Copies Error's properties into every instance","Makes the error uncatchable","Registers the error with try/catch"],
+          answer: 0,
+          why: "extends is the prototype link from this lesson, spelled once. super(message) is the parent constructor storing the message.",
+        },
+      },
     ],
 
     starter: `// Exercise: a safe divider that never crashes the program.
@@ -3522,7 +3624,7 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
     concepts: [
       {
         heading: "The constructor owns storage; the prototype owns methods",
-        text: "EventEmitter starts with the split every prototype lesson teaches: this.events = {} in the constructor gives each emitter its own listener map (an object of arrays, each row a function waiting for its event), while on, off and emit live on the prototype — one shared copy for all emitters.",
+        text: "EventEmitter starts with the split every prototype lesson teaches: this.events = {} in the constructor gives each emitter its own listener map — the event name is the key, and the array of waiting functions is the value — while on, off and emit live on the prototype, one shared copy for all emitters. A listener is just a callback registered to be called when its event happens; it does not check anything itself. on registers it, and emit is the trigger that calls it.",
         purpose: "Watch two emitters keep separate listener maps through shared methods.",
         code: `function Emitter() {
   this.events = {};
@@ -3545,7 +3647,7 @@ console.log(b.events.ping); // -> undefined — b has its own map`,
       },
       {
         heading: "emit forwards arguments with apply",
-        text: "emit receives the extra arguments inside arguments — the array-like from lesson 3. slice.call grabs everything after the event name, and apply spreads it into each listener. apply exists for exactly this job.",
+        text: "emit declares only event, yet callers pass more — JavaScript allows that: fewer arguments leave parameters undefined, extra ones are still kept. Every ordinary function call automatically receives arguments, the array-like from lesson 3 holding everything that actually arrived, declared or not. slice.call grabs everything after the event name, and apply spreads it into each listener. apply exists for exactly this job.",
         purpose: "Watch three extra arguments reach a listener intact.",
         code: `function Emitter() {
   this.events = {};
@@ -3667,6 +3769,84 @@ p.then(function (value) {
           options: ["Nothing — the state already left pending, and resolve wins once","Overwrites the value with \"ignored\"","Throws an error","Re-runs all reactions"],
           answer: 0,
           why: "The guard state !== \"pending\" makes resolve one-way: first call wins. That one-way state is what makes promises predictable.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: class, rest, spread",
+        text: "The modern spelling maps onto this lesson's machine line by line: class puts on and emit on the prototype, the constructor body is the storage owner, ...args collects emit's extra arguments into a true array, and listener(...args) spreads that array back into the call — the arguments, slice.call and apply steps, spelled shorter. A subclass written class MyEmitter extends EventEmitter is the prototype link from lesson 5.",
+        purpose: "Watch the prototype form do the same jobs the class above spells shorter.",
+        codeSugar: `class Emitter {
+  constructor() { this.events = {}; }
+  on(event, listener) {
+    if (!this.events[event]) { this.events[event] = []; }
+    this.events[event].push(listener);
+  }
+  emit(event, ...args) {
+    for (const listener of this.events[event] || []) {
+      listener(...args);
+    }
+  }
+}
+const ee = new Emitter();
+ee.on("order", (item, count) => console.log(item + " x" + count));
+ee.emit("order", "coffee", 2); // -> coffee x2`,
+        code: `function Emitter() { this.events = {}; }
+Emitter.prototype.on = function (event, listener) {
+  var list = this.events[event];
+  if (typeof list !== "object") { list = []; this.events[event] = list; }
+  list[list.length] = listener;
+};
+Emitter.prototype.emit = function (event) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  var listeners = this.events[event];
+  if (typeof listeners !== "object") { return; }
+  for (var i = 0; i < listeners.length; i = i + 1) {
+    listeners[i].apply(this, args);
+  }
+};
+var ee = new Emitter();
+ee.on("order", function (item, count) {
+  console.log(item + " x" + count);
+});
+ee.emit("order", "coffee", 2); // -> coffee x2`,
+        check: {
+          q: "You meet emit(event, ...args) { listener(...args); } in real code. What machine is that?",
+          options: ["arguments minus the event name, forwarded into the listener — slice.call plus apply, spelled shorter","A new kind of event that only classes can emit","The listener receiving one array argument","apply with this locked by bind"],
+          answer: 0,
+          why: "Rest collects the extra arguments into an array and spread passes them back out one by one: concept 2's arguments, slice.call and apply in modern spelling.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: import and export",
+        text: "A module exports names and another file imports them; the IIFE below is the same shape built by hand — a function runs once, its locals stay private inside the closure, and the returned object is the export list. When you meet export function on(...) in one file and import { on } in another, read it as: someone built this object of functions and handed it over, with everything not returned kept hidden.",
+        purpose: "Watch an IIFE return only its public names and keep the rest private.",
+        codeSugar: `// bus.js — the file that owns the state
+const listeners = [];
+export function on(fn) { listeners.push(fn); }
+export function emit() {
+  for (const fn of listeners) { fn(); }
+}
+
+// main.js — the file that uses it
+import { on, emit } from "./bus.js";
+on(() => console.log("ping"));
+emit(); // -> ping`,
+        code: `var bus = (function () {
+  var listeners = []; // private: only the returned functions can reach it
+  function on(fn) { listeners[listeners.length] = fn; }
+  function emit() {
+    for (var i = 0; i < listeners.length; i = i + 1) { listeners[i](); }
+  }
+  return { on: on, emit: emit }; // the export list
+})();
+bus.on(function () { console.log("ping"); });
+bus.emit(); // -> ping
+console.log(typeof bus.listeners); // -> undefined — not exported, not reachable`,
+        check: {
+          q: "In the IIFE version, why can outside code not touch listeners?",
+          options: ["It lives in the closure and was never returned — only on and emit were exported","Arrays are private by default","The parentheses hide it from the parser","emit deletes it after running"],
+          answer: 0,
+          why: "The returned object is the whole public surface. Everything else stays in the closure, exactly like a module's unexported locals.",
         },
       },
     ],

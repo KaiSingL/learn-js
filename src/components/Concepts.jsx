@@ -32,6 +32,13 @@ export default function Concepts({ concepts, lessonId, onPlayground }) {
               <p className="text-[12.5px] leading-[1.65] text-paper/80">
                 <Prose text={concept.text} />
               </p>
+              {concept.codeSugar ? (
+                <CodeBlock
+                  label="The sugar you'll meet — recognize it, then read the real form below"
+                  code={concept.codeSugar}
+                  runnable={false}
+                />
+              ) : null}
               <CodeBlock
                 label={concept.purpose}
                 code={concept.code}
