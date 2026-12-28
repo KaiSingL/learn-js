@@ -254,6 +254,29 @@ console.log(obj1.x === obj2.x); // -> true — the values inside DO compare by v
 var alias = obj1;
 console.log(alias === obj1);    // -> true — the same single reference`,
       },
+      {
+        heading: "The sugar you'll meet: let and const",
+        text: "Modern code declares names with let and const instead of var. The binding machine is this lesson's: a name bound to a value, = re-pointing it, objects reached through a reference. const only locks the name — it cannot be re-pointed — while the object it points at can still change. Lesson 2 teaches where let and const bindings live; here, just recognize the spelling.",
+        purpose: "Watch var do the same binding job, including the reference const cannot lock.",
+        codeSugar: `let count = 1;
+count = 2;
+const box = { n: 1 };
+box.n = 7;
+console.log(count); // -> 2
+console.log(box.n); // -> 7 — const locked the name, not the object`,
+        code: `var count = 1;
+count = 2;
+var box = { n: 1 };
+box.n = 7;
+console.log(count); // -> 2
+console.log(box.n); // -> 7 — = copied the reference, so the object still changes`,
+        check: {
+          q: "You meet const user = { name: \"Ada\" }; user.name = \"Grace\"; in real code. Does it throw?",
+          options: ["No — const locks the binding, not the object it references","Yes — const makes the object immutable","Yes — name is a reserved property","No — but name stays Ada"],
+          answer: 0,
+          why: "const prevents re-pointing the name. The object behind the reference is still an ordinary mutable object, exactly as this lesson's reference model says.",
+        },
+      },
     ],
 
     starter: `// Exercise: isFalsy(value)
@@ -541,6 +564,31 @@ console.log(fns[0](), fns[1](), fns[2]()); // -> 0 1 2`,
 }
 
 demo();`,
+      },
+      {
+        heading: "The sugar you'll meet: const and for (let i)",
+        text: "const is let with the re-pointing removed: same block scope, same TDZ, but the binding cannot be assigned again. And for (let i = 0; ...) gives every iteration its own i binding automatically — the fresh-binding-per-iteration the IIFE built by hand earlier in this lesson. When a loop with let prints 0 1 2 from callbacks, that is the IIFE capture, spelled into the loop.",
+        purpose: "Watch the IIFE capture do by hand what for (let i) does automatically.",
+        codeSugar: `const limit = 3;
+const fns = [];
+for (let i = 0; i < limit; i++) {
+  fns.push(() => i);
+}
+console.log(fns[0](), fns[1](), fns[2]()); // -> 0 1 2`,
+        code: `var limit = 3;
+var fns = [];
+for (var i = 0; i < limit; i = i + 1) {
+  (function (j) {
+    fns[fns.length] = function () { return j; };
+  })(i);
+}
+console.log(fns[0](), fns[1](), fns[2]()); // -> 0 1 2`,
+        check: {
+          q: "Callbacks created in for (let i = 0; i < 3; i++) each print their own i. Why?",
+          options: ["let makes a fresh binding per iteration — the IIFE capture, built into the loop","let copies the callbacks","The loop finishes before the callbacks are created","i is a const"],
+          answer: 0,
+          why: "Each iteration gets its own i binding, so each callback closes over a different one. That is exactly what passing i into an IIFE achieved by hand.",
+        },
       },
     ],
 
@@ -1328,6 +1376,41 @@ Dog.prototype.learn = function (trick) {
 var rex = new Dog("Rex");
 console.log(rex.learn("sit").learn("roll").tricks.length); // -> 2`,
       },
+      {
+        heading: "The sugar you'll meet: class, extends, super",
+        text: "The class spelling maps onto this lesson's machine: constructor is the constructor function, methods written inside the class body land on the prototype, extends links the child's prototype to the parent's, and super(name) runs the parent constructor on the new instance — Person.call(this, name) by hand. When you meet class Student extends Person, read it as the prototype wiring below.",
+        purpose: "Watch the prototype wiring do the same jobs the class above spells shorter.",
+        codeSugar: `class Person {
+  constructor(name) { this.name = name; }
+  greet() { return "hi " + this.name; }
+}
+class Student extends Person {
+  constructor(name, grade) {
+    super(name);
+    this.grade = grade;
+  }
+}
+const s = new Student("Ada", "A");
+console.log(s.greet()); // -> hi Ada
+console.log(s instanceof Person); // -> true`,
+        code: `function Person(name) { this.name = name; }
+Person.prototype.greet = function () { return "hi " + this.name; };
+function Student(name, grade) {
+  Person.call(this, name);
+  this.grade = grade;
+}
+Student.prototype = Object.create(Person.prototype);
+Student.prototype.constructor = Student;
+var s = new Student("Ada", "A");
+console.log(s.greet()); // -> hi Ada
+console.log(s instanceof Person); // -> true`,
+        check: {
+          q: "You meet class Dog extends Animal { speak() { return \"woof\"; } }. Where does speak live?",
+          options: ["On Dog.prototype, shared by all dogs — class methods are prototype methods","Copied onto every dog instance","On Animal.prototype","Inside the constructor"],
+          answer: 0,
+          why: "Class body methods are prototype methods. extends only links Dog.prototype up to Animal.prototype; speak itself sits on Dog.prototype.",
+        },
+      },
     ],
 
     starter: `// Exercise: build Cat with a meow method on the prototype.
@@ -1537,6 +1620,33 @@ account.cents = 250;
 console.log(account.balance); // -> 2.5 — set ran
 console.log(account.cents); // -> 250 — get ran`,
       },
+      {
+        heading: "The sugar you'll meet: get and set syntax",
+        text: "Writing get cents() {} and set cents(value) {} inside an object literal defines the same accessor descriptor this lesson built with defineProperty — reading runs the getter, writing runs the setter, nothing is stored under cents itself. Plain assignment account.age = 21 is the other spelling to recognize: defineProperty with value, writable, enumerable and configurable all true.",
+        purpose: "Watch defineProperty build the same accessor the syntax above spells shorter.",
+        codeSugar: `const account = {
+  balance: 100,
+  get cents() { return Math.round(this.balance * 100); },
+  set cents(value) { this.balance = value / 100; },
+};
+account.cents = 250;
+console.log(account.balance); // -> 2.5 — set ran
+console.log(account.cents); // -> 250 — get ran`,
+        code: `var account = { balance: 100 };
+Object.defineProperty(account, "cents", {
+  get: function () { return Math.round(this.balance * 100); },
+  set: function (value) { this.balance = value / 100; },
+});
+account.cents = 250;
+console.log(account.balance); // -> 2.5 — set ran
+console.log(account.cents); // -> 250 — get ran`,
+        check: {
+          q: "You meet get fullName() { return this.first + \" \" + this.last; } in an object. What is stored under fullName?",
+          options: ["Nothing — reading fullName runs the getter each time","The joined string, updated on every write","A descriptor with writable true","A copy of first"],
+          answer: 0,
+          why: "An accessor property stores get and set functions, not a value. Every read runs the getter, exactly like the defineProperty version.",
+        },
+      },
     ],
 
     starter: `// Exercise: Make Object.keys return both properties.
@@ -1729,6 +1839,31 @@ console.log(String(wallet)); // -> 2 dollars — string hint: toString ran`,
 console.log("" == wrapped); // -> true — == unwrapped it to ""
 console.log("" === wrapped); // -> false — === never converts
 console.log(wrapped == new String("")); // -> false — two objects, references compared`,
+      },
+      {
+        heading: "The sugar you'll meet: template literals",
+        text: "A template literal with an embedded value converts that value to a string — the string hint from this lesson, so an object's toString runs, exactly like String(wallet) or wallet + \"\" after valueOf. When you meet the backtick spelling in real code, read each embedded slot as: convert this to string, then glue the pieces together.",
+        purpose: "Watch concatenation and String() do the same conversion the template above spells shorter.",
+        codeSugar: `const wallet = {
+  dollars: 2,
+  toString() { return this.dollars + " dollars"; },
+};
+const name = "Ada";
+console.log(\`hi \${name}, you have \${wallet}\`);
+// -> hi Ada, you have 2 dollars`,
+        code: `var wallet = {
+  dollars: 2,
+  toString: function () { return this.dollars + " dollars"; }
+};
+var name = "Ada";
+console.log("hi " + name + ", you have " + String(wallet));
+// -> hi Ada, you have 2 dollars`,
+        check: {
+          q: "An object with toString returning \"2 dollars\" is embedded in a template literal. What appears?",
+          options: ["2 dollars — the slot converts with the string hint, running toString","[object Object] — templates never convert","The valueOf result, always","An error — objects cannot be embedded"],
+          answer: 0,
+          why: "Template slots stringify their value. For an object that means the string hint: toString first, the same conversion String(obj) performs.",
+        },
       },
     ],
 
@@ -1958,6 +2093,83 @@ console.log(indexOf(["a", "b", "c"], "z")); // -> -1 — the loop finished`,
           options: ["Two — the loop exits at the first match","Three — the array is always fully walked","One — strings compare instantly","Zero — indexOf is built in"],
           answer: 0,
           why: "The early return fires when i is 1, after two comparisons. A full walk would run three — writing the loop makes the exit visible and controllable.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: arr.map, arr.filter, arr.reduce",
+        text: "In real code these methods hang off the array itself: the array is the receiver before the dot, and the callback is the argument — names.map(fn) is this lesson's map(names, fn) with the array moved in front. The contracts are unchanged: map builds a new array, filter keeps what passes, reduce carries the accumulator. Recognize the receiver spelling and you already know the loop inside.",
+        purpose: "Watch the standalone loops do the same jobs the receiver spelling above hides.",
+        codeSugar: `const names = ["ada", "grace", "edsger"];
+const upper = names.map((n) => n.toUpperCase());
+const long = names.filter((n) => n.length > 3);
+const total = [1, 2, 3].reduce((sum, n) => sum + n, 0);
+console.log(upper); // -> ["ADA", "GRACE", "EDSGER"]
+console.log(long); // -> ["grace", "edsger"]
+console.log(total); // -> 6`,
+        code: `function map(array, fn) {
+  var out = [];
+  for (var i = 0; i < array.length; i = i + 1) {
+    out[out.length] = fn(array[i]);
+  }
+  return out;
+}
+function filter(array, fn) {
+  var out = [];
+  for (var i = 0; i < array.length; i = i + 1) {
+    if (fn(array[i])) { out[out.length] = array[i]; }
+  }
+  return out;
+}
+function reduce(array, fn, initial) {
+  var acc = initial;
+  for (var i = 0; i < array.length; i = i + 1) {
+    acc = fn(acc, array[i]);
+  }
+  return acc;
+}
+var names = ["ada", "grace", "edsger"];
+console.log(map(names, function (n) { return n.toUpperCase(); }));
+// -> ["ADA", "GRACE", "EDSGER"]
+console.log(filter(names, function (n) { return n.length > 3; }));
+// -> ["grace", "edsger"]
+console.log(reduce([1, 2, 3], function (sum, n) { return sum + n; }, 0));
+// -> 6`,
+        check: {
+          q: "You meet users.filter((u) => u.active) in real code. What loop is that?",
+          options: ["Walk users, keep each element the callback accepts, return a new array","Remove inactive users from users in place","Walk users and stop at the first active one","Convert users into an object"],
+          answer: 0,
+          why: "The receiver spelling hides the same loop: every element is tested, passing elements are collected into a new array, the original is untouched.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: find, spread, push",
+        text: "Three more receiver spellings: arr.find(fn) is the early-exit loop returning the element itself (or undefined), where indexOf returned the index. Spread [...arr] builds a new array holding the same elements — a shallow copy, lesson 16's shell. And arr.push(value) is arr[arr.length] = value with the index arithmetic hidden.",
+        purpose: "Watch the early-exit loop, the manual copy and the length write do the same jobs.",
+        codeSugar: `const nums = [5, 12, 8];
+const big = nums.find((n) => n > 10);
+const copy = [...nums];
+copy.push(99);
+console.log(big); // -> 12 — the element, not the index
+console.log(nums.length); // -> 3 — spread copied, push hit the copy
+console.log(copy.length); // -> 4`,
+        code: `var nums = [5, 12, 8];
+var big = undefined;
+for (var i = 0; i < nums.length; i = i + 1) {
+  if (nums[i] > 10) { big = nums[i]; break; }
+}
+var copy = [];
+for (var j = 0; j < nums.length; j = j + 1) {
+  copy[copy.length] = nums[j];
+}
+copy[copy.length] = 99;
+console.log(big); // -> 12 — the element, not the index
+console.log(nums.length); // -> 3 — the copy is a separate array
+console.log(copy.length); // -> 4`,
+        check: {
+          q: "You meet const copy = [...items]; copy.push(x); — what happens to items?",
+          options: ["Nothing — spread built a new array and push wrote into the copy","items gains x too — spread copies the reference","items is emptied into copy","An error — arrays cannot be spread"],
+          answer: 0,
+          why: "Spread allocates a new array and copies the elements across. push then writes at copy[copy.length], a different array from items.",
         },
       },
     ],
@@ -2345,6 +2557,37 @@ console.log("done");
           options: ["Each iteration froze its own j while the loop was still running","The timers fire in value order by luck","j re-reads i when the callback runs","setTimeout copies the closure"],
           answer: 0,
           why: "The IIFE runs during the loop, creating a fresh j per iteration. By queue time each callback has its own binding — the lesson 2 capture, applied to timers.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: for (let i) with timers",
+        text: "Modern loop code writes for (let i = 0; ...) and the timers just work: let creates a fresh i binding per iteration (lesson 2), so each queued callback closes over its own number — the IIFE freeze, spelled into the loop. The queueing is unchanged: sync code first, timer callbacks after, in the order they were queued.",
+        purpose: "Watch the IIFE freeze do by hand what for (let i) does automatically.",
+        codeSugar: `for (let i = 0; i < 3; i++) {
+  setTimeout(() => console.log("i = " + i), 0);
+}
+console.log("done");
+// -> done
+// -> i = 0
+// -> i = 1
+// -> i = 2`,
+        code: `for (var i = 0; i < 3; i = i + 1) {
+  (function (j) {
+    setTimeout(function () {
+      console.log("i = " + j);
+    }, 0);
+  })(i);
+}
+console.log("done");
+// -> done
+// -> i = 0
+// -> i = 1
+// -> i = 2`,
+        check: {
+          q: "Timers queued in for (let i = 0; i < 3; i++) print 0, 1, 2. Timers queued in the var version print 3, 3, 3. Why?",
+          options: ["let gives each iteration its own binding; var shares one binding the loop leaves at 3","let timers run faster","var callbacks run before the loop ends","let copies the timer queue"],
+          answer: 0,
+          why: "The queue delivers callbacks after the loop. With var they all read the one shared binding, now 3; with let each reads its own frozen binding.",
         },
       },
     ],
@@ -2874,6 +3117,42 @@ setTimeout(function () {
 // -> sync
 // -> microtask
 // -> timer`,
+      },
+      {
+        heading: "The sugar you'll meet: async and await",
+        text: "Lesson 13 teaches this spelling in full; recognize it now: async marks a function that returns a promise, and await p pauses that function until p settles, then continues with the value — the rest of the function is the then reaction. Each await line is one then in this lesson's chain, and a return inside async resolves the returned promise, the implicit wrapping this lesson showed by hand.",
+        purpose: "Watch the then chain do the same waiting the await above spells shorter.",
+        codeSugar: `function delay(ms, label) {
+  return new Promise((resolve) => setTimeout(() => resolve(label), ms));
+}
+async function run() {
+  const first = await delay(20, "first");
+  console.log(first + " finished");
+  const second = await delay(10, "second");
+  console.log(second + " finished");
+}
+run();
+// -> first finished
+// -> second finished`,
+        code: `function delay(ms, label) {
+  return new Promise(function (resolve) {
+    setTimeout(function () { resolve(label); }, ms);
+  });
+}
+delay(20, "first").then(function (first) {
+  console.log(first + " finished");
+  return delay(10, "second");
+}).then(function (second) {
+  console.log(second + " finished");
+});
+// -> first finished
+// -> second finished`,
+        check: {
+          q: "You meet const user = await fetchUser(); inside an async function. What is the then version?",
+          options: ["fetchUser().then(function (user) { /* the rest of the function */ })","fetchUser(user)","await runs fetchUser synchronously","user is a promise"],
+          answer: 0,
+          why: "await registers the remainder of the async function as the reaction. The value arrives as the reaction's argument, exactly like a then callback parameter.",
+        },
       },
     ],
 
@@ -3431,6 +3710,40 @@ var ids = idGenerator();
 console.log(ids.next().value); // -> 1
 console.log(ids.next().value); // -> 2
 console.log(ids.next().value); // -> 3`,
+      },
+      {
+        heading: "The sugar you'll meet: for...of",
+        text: "for (const value of iterable) is the two protocols spelled as a loop: it calls iterable[Symbol.iterator]() once to get an iterator, then calls next() until done is true, binding each value. The return value of a generator never appears as a loop value — it arrives with done: true, and the loop stops. Recognize the loop and you can write the protocol calls by hand.",
+        purpose: "Watch the protocol calls by hand do the same walk the loop above spells shorter.",
+        codeSugar: `function* demo() {
+  yield 10;
+  yield 20;
+  return 99;
+}
+for (const value of demo()) {
+  console.log(value);
+}
+// -> 10
+// -> 20 — 99 never appears: it arrived with done: true`,
+        code: `function* demo() {
+  yield 10;
+  yield 20;
+  return 99;
+}
+var iterator = demo()[Symbol.iterator]();
+var step = iterator.next();
+while (!step.done) {
+  console.log(step.value);
+  step = iterator.next();
+}
+// -> 10
+// -> 20 — the step with value 99 has done: true, so the loop stopped`,
+        check: {
+          q: "for (const x of gen()) never logs the generator's return value. Why?",
+          options: ["The return value arrives in the step where done is true, and the loop stops before binding it","return values are deleted by yield","for...of only reads the first yield","The generator must yield its return value twice"],
+          answer: 0,
+          why: "for...of binds value only while done is false. The final step carries the return value with done: true, so the loop ends without showing it.",
+        },
       },
     ],
 
@@ -4172,6 +4485,47 @@ console.log(typeof jsonCopy.when); // -> string`,
           options: ["JSON.stringify only writes what JSON can represent — functions are not","Functions are private","JSON runs the function first","run was not enumerable"],
           answer: 0,
           why: "JSON has no way to represent a function or undefined, so stringify skips them. A deep copy keeps every key — the JSON shortcut is a format conversion, not a copy.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: spread and structuredClone",
+        text: "Two modern spellings map onto this lesson's shells: { ...original } builds the new shell and copies each top-level property across — a shallow copy, branches still shared. structuredClone(original) is the deep copy: every branch cloned, nothing shared, and unlike the JSON shortcut it keeps Dates as Dates. Recognize which shell each spelling builds and the behaviour follows.",
+        purpose: "Watch the manual shell-building do the same jobs the spellings above hide.",
+        codeSugar: `const original = { name: "Ada", tags: ["dev"] };
+const shallow = { ...original };
+const deep = structuredClone(original);
+shallow.tags.push("shallow");
+deep.tags.push("deep");
+console.log(original.tags); // -> ["dev", "shallow"] — branch shared
+console.log(deep.tags); // -> ["dev", "deep"] — branch cloned`,
+        code: `var original = { name: "Ada", tags: ["dev"] };
+var shallow = { name: original.name, tags: original.tags };
+function deepCopy(value) {
+  if (typeof value !== "object" || value === null) { return value; }
+  if (Array.isArray(value)) {
+    var arr = [];
+    for (var i = 0; i < value.length; i = i + 1) {
+      arr[arr.length] = deepCopy(value[i]);
+    }
+    return arr;
+  }
+  var out = {};
+  var keys = Object.keys(value);
+  for (var k = 0; k < keys.length; k = k + 1) {
+    out[keys[k]] = deepCopy(value[keys[k]]);
+  }
+  return out;
+}
+var deep = deepCopy(original);
+shallow.tags[shallow.tags.length] = "shallow";
+deep.tags[deep.tags.length] = "deep";
+console.log(original.tags); // -> ["dev", "shallow"] — branch shared
+console.log(deep.tags); // -> ["dev", "deep"] — branch cloned`,
+        check: {
+          q: "You meet const copy = { ...settings }; copy.theme.dark = true; — what happens to settings.theme.dark?",
+          options: ["It becomes true — spread copied the top level, the theme branch is still shared","Nothing — spread is a deep copy","settings is replaced by copy","An error — spread cannot copy nested objects"],
+          answer: 0,
+          why: "Spread builds a new shell but copies nested objects by reference. Writing through the shared branch is visible from both names.",
         },
       },
     ],

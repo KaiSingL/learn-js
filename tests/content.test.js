@@ -157,7 +157,7 @@ describe("lesson code obeys the course rules", function () {
     // Lessons whose sugar was previously named but never shown: each must
     // carry a codeSugar snippet (recognition only, never run) beside the
     // lint-clean real form in code.
-    const required = [3, 4, 11, 15];
+    const required = [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 15, 16];
     for (let i = 0; i < required.length; i += 1) {
       const lesson = LESSONS.find(function (item) { return item.id === required[i]; });
       const contrasts = lesson.concepts.filter(function (concept) { return concept.codeSugar; });
