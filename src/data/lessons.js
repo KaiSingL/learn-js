@@ -4006,8 +4006,8 @@ console.log(listeners); // -> [1, 2, 3] — rebuilt, not mutated`,
       },
       {
         heading: "once registers a wrapper that removes itself",
-        text: "once cannot know the future — so it registers a wrapper instead of the listener. The wrapper runs, calls off with its own reference to remove itself, then invokes the real listener. Self-removal needs a reference to itself: the wrapper has one.",
-        purpose: "Watch the listener fire exactly once, then the list drain to empty.",
+        text: "Defining the wrapper does not run its body: var wrapper = function () { ... } only creates the function and assigns it to wrapper, then this.on(wrapper) registers it now, so listeners holds [wrapper] while originalListener stays outside the list, remembered by the wrapper's closure. Only when run() later calls the wrapper does its body execute — by then the wrapper binding already points at the wrapper itself, so self.off(wrapper) removes it before originalListener() runs. The on happens at registration time; the off happens at call time.",
+        purpose: "Watch registration put only the wrapper in the list, then the first run remove it and fire the listener exactly once.",
         code: `var bus = {
   listeners: [],
   run: function () {
@@ -4023,21 +4023,22 @@ console.log(listeners); // -> [1, 2, 3] — rebuilt, not mutated`,
   },
   once: function (originalListener) {
     var self = this;
+    // definition only — this body does not run yet
     var wrapper = function () { self.off(wrapper); originalListener(); };
-    this.on(wrapper); // register the wrapper, not the listener
+    this.on(wrapper); // runs now: listeners becomes [wrapper]
   }
 };
 
 bus.once(function () { console.log("only once"); });
-bus.run();
-bus.run();
+bus.run(); // calls wrapper: off runs now, then the listener
+bus.run(); // list is empty, nothing happens
 console.log(bus.listeners.length); // -> 0 — the wrapper removed itself
 // -> only once`,
         check: {
           q: "Why does once register wrapper instead of originalListener?",
           options: ["The wrapper can remove itself by name before calling originalListener — self-removal needs a reference to itself","Wrappers run faster","originalListener cannot be stored in arrays","To prevent other listeners from being called"],
           answer: 0,
-          why: "off needs the exact reference to remove. Since the wrapper holds its own reference, it can take itself off the list and then invoke the real listener — exactly once.",
+          why: "off needs the exact reference to remove. Defining the wrapper only assigns it to the wrapper binding; this.on(wrapper) registers it immediately, and when run() later calls it, the body finally executes and can off(wrapper) itself before invoking the real listener — exactly once.",
         },
       },
       {
