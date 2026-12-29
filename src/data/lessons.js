@@ -4019,39 +4019,68 @@ console.log(listeners); // -> [1, 2, 3] — rebuilt, not mutated`,
       },
       {
         heading: "once registers a wrapper that removes itself",
-        text: "Defining the wrapper does not run its body: var wrapper = function () { ... } only creates the function and assigns it to wrapper, then this.on(wrapper) registers it now, so listeners holds [wrapper] while originalListener stays outside the list, remembered by the wrapper's closure. Only when run() later calls the wrapper does its body execute — by then the wrapper binding already points at the wrapper itself, so self.off(wrapper) removes it before originalListener() runs. The on happens at registration time; the off happens at call time.",
-        purpose: "Watch registration put only the wrapper in the list, then the first run remove it and fire the listener exactly once.",
-        code: `var bus = {
-  listeners: [],
-  run: function () {
-    for (var i = 0; i < this.listeners.length; i = i + 1) { this.listeners[i](); }
-  },
-  on: function (fn) { this.listeners[this.listeners.length] = fn; },
-  off: function (listenerToRemove) {
-    var remainingListeners = [];
-    for (var i = 0; i < this.listeners.length; i = i + 1) {
-      if (this.listeners[i] !== listenerToRemove) { remainingListeners[remainingListeners.length] = this.listeners[i]; }
+        text: "once(event, originalListener) registers now and waits: it does not run originalListener, and it does not watch for a state — a later emit(event) is the trigger, with event selecting which listener list to call. Defining var wrapper = function () { ... } only creates that function and assigns it to the wrapper binding, then this.on(event, wrapper) puts the wrapper — not originalListener — in the list, while the wrapper's closure remembers originalListener. On the first emit, the wrapper body finally runs; by then wrapper points at the wrapper itself, so self.off(event, wrapper) removes it before originalListener() runs, and the second emit finds an empty list.",
+        purpose: "Follow the timeline: registration stores only the wrapper, the first emit removes it and runs the listener, the second emit does nothing.",
+        code: `var emitter = {
+  events: {},
+  on: function (event, listenerToRegister) {
+    var listenersForEvent = this.events[event];
+    if (typeof listenersForEvent !== "object") {
+      listenersForEvent = [];
+      this.events[event] = listenersForEvent;
     }
-    this.listeners = remainingListeners;
+    listenersForEvent[listenersForEvent.length] = listenerToRegister;
   },
-  once: function (originalListener) {
+  off: function (event, listenerToRemove) {
+    var currentListeners = this.events[event] || [];
+    var remainingListeners = [];
+    for (var i = 0; i < currentListeners.length; i = i + 1) {
+      if (currentListeners[i] !== listenerToRemove) {
+        remainingListeners[remainingListeners.length] = currentListeners[i];
+      }
+    }
+    this.events[event] = remainingListeners;
+  },
+  emit: function (event) {
+    var listenersToCall = this.events[event] || [];
+    for (var i = 0; i < listenersToCall.length; i = i + 1) {
+      listenersToCall[i]();
+    }
+  },
+  once: function (event, originalListener) {
     var self = this;
-    // definition only — this body does not run yet
-    var wrapper = function () { self.off(wrapper); originalListener(); };
-    this.on(wrapper); // runs now: listeners becomes [wrapper]
+    // 1. Define the wrapper. Its body does not run yet.
+    var wrapper = function () {
+      // 3. First emit reaches here: remove wrapper, then run listener.
+      self.off(event, wrapper);
+      originalListener();
+    };
+    // 2. Register the wrapper now. originalListener is not in the list.
+    this.on(event, wrapper);
   }
 };
 
-bus.once(function () { console.log("only once"); });
-bus.run(); // calls wrapper: off runs now, then the listener
-bus.run(); // list is empty, nothing happens
-console.log(bus.listeners.length); // -> 0 — the wrapper removed itself
-// -> only once`,
+console.log("registering");
+emitter.once("ready", function () {
+  console.log("ready listener ran");
+});
+console.log(emitter.events.ready.length); // -> 1 wrapper waiting
+console.log("first emit");
+emitter.emit("ready");
+console.log("second emit");
+emitter.emit("ready");
+console.log(emitter.events.ready.length); // -> 0 wrapper removed
+// -> registering
+// -> 1
+// -> first emit
+// -> ready listener ran
+// -> second emit
+// -> 0`,
         check: {
-          q: "Why does once register wrapper instead of originalListener?",
-          options: ["The wrapper can remove itself by name before calling originalListener — self-removal needs a reference to itself","Wrappers run faster","originalListener cannot be stored in arrays","To prevent other listeners from being called"],
+          q: "Immediately after emitter.once(\"ready\", originalListener), before any emit, what has happened?",
+          options: ["The wrapper is stored in events.ready; originalListener has not run","originalListener has already run once","originalListener is stored in events.ready","once is watching for the ready state by itself"],
           answer: 0,
-          why: "off needs the exact reference to remove. Defining the wrapper only assigns it to the wrapper binding; this.on(wrapper) registers it immediately, and when run() later calls it, the body finally executes and can off(wrapper) itself before invoking the real listener — exactly once.",
+          why: "once only registers. Defining the wrapper does not run its body, and this.on(event, wrapper) stores the wrapper while its closure remembers originalListener. The first emit(event) triggers the wrapper, which removes itself before calling originalListener.",
         },
       },
       {
@@ -4382,15 +4411,15 @@ p.then(function (v) { console.log("got " + v); });`,
         tests: "once registers a wrapper that removes itself",
       },
       {
-        q: "Inside bus.once's wrapper, why call self.off(wrapper) instead of this.off(wrapper)?",
+        q: "Inside emitter.once's wrapper, why call self.off(event, wrapper) instead of this.off(event, wrapper)?",
         options: [
-          "The wrapper runs as a plain call — this would not be the bus; self was captured while it was correct",
+          "The wrapper runs as a plain call — this would not be the emitter; self was captured while it was correct",
           "this is undefined inside object methods",
           "off only accepts captured references",
           "self is faster than this",
         ],
         answer: 0,
-        why: "The wrapper is invoked as a plain function, so its this would have no home. var self = this froze the bus reference while the method call was still active — the lesson 4 capture pattern.",
+        why: "The wrapper is invoked as a plain function, so its this would have no home. var self = this froze the emitter reference while the method call was still active — the lesson 4 capture pattern.",
         tests: "var self = this keeps the call site's this",
       },
       {
