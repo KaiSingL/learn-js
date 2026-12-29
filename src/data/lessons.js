@@ -2143,15 +2143,20 @@ console.log(reduce([1, 2, 3], function (sum, number) { return sum + number; }, 0
       },
       {
         heading: "The sugar you'll meet: find, spread, push",
-        text: "Three more receiver spellings: arr.find(fn) is the early-exit loop returning the element itself (or undefined), where indexOf returned the index. Spread [...arr] builds a new array holding the same elements — a shallow copy, lesson 16's shell. And arr.push(value) is arr[arr.length] = value with the index arithmetic hidden.",
-        purpose: "Watch the early-exit loop, the manual copy and the length write do the same jobs.",
+        text: "Three more receiver spellings: arr.find(fn) is the early-exit loop returning the element itself (or undefined), where indexOf returned the index. Spread [...arr] builds a new array holding the same elements — a shallow copy, lesson 16's shell: the shell is new, but an element that is itself an object is the same branch in both arrays, so writing through the copy is visible in the original. And arr.push(value) is arr[arr.length] = value with the index arithmetic hidden.",
+        purpose: "Watch the early-exit loop, the manual copy and the length write do the same jobs — and the nested branch stay shared across the copy.",
         codeSugar: `const nums = [5, 12, 8];
 const firstNumberOverTen = nums.find((n) => n > 10);
 const copy = [...nums];
 copy.push(99);
 console.log(firstNumberOverTen); // -> 12 — the element, not the index
 console.log(nums.length); // -> 3 — spread copied, push hit the copy
-console.log(copy.length); // -> 4`,
+console.log(copy.length); // -> 4
+const sharedBranch = { count: 1 };
+const originalList = [sharedBranch];
+const copiedList = [...originalList];
+copiedList[0].count = 2;
+console.log(sharedBranch.count); // -> 2 — new shell, same branch`,
         code: `var nums = [5, 12, 8];
 var firstNumberOverTen = undefined;
 for (var i = 0; i < nums.length; i = i + 1) {
@@ -2164,12 +2169,20 @@ for (var j = 0; j < nums.length; j = j + 1) {
 copy[copy.length] = 99;
 console.log(firstNumberOverTen); // -> 12 — the element, not the index
 console.log(nums.length); // -> 3 — the copy is a separate array
-console.log(copy.length); // -> 4`,
+console.log(copy.length); // -> 4
+var sharedBranch = { count: 1 };
+var originalList = [sharedBranch];
+var copiedList = [];
+for (var k = 0; k < originalList.length; k = k + 1) {
+  copiedList[copiedList.length] = originalList[k];
+}
+copiedList[0].count = 2;
+console.log(sharedBranch.count); // -> 2 — new shell, same branch`,
         check: {
           q: "You meet const copy = [...items]; copy.push(x); — what happens to items?",
           options: ["Nothing — spread built a new array and push wrote into the copy","items gains x too — spread copies the reference","items is emptied into copy","An error — arrays cannot be spread"],
           answer: 0,
-          why: "Spread allocates a new array and copies the elements across. push then writes at copy[copy.length], a different array from items.",
+          why: "Spread allocates a new array and copies the elements across. push then writes at copy[copy.length], a different array from items. But the shell is all that is new: an element that is an object is copied by reference, so copy[0].count = 2 would be visible through items[0] too — the shallow-copy branch lesson 16 names.",
         },
       },
     ],
