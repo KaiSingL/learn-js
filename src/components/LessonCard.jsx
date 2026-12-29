@@ -109,6 +109,22 @@ export default function LessonCard({
               </p>
             </div>
 
+            {lesson.sugarPreview ? (
+              <div>
+                <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">
+                  Sugar first — how you'll use it
+                </div>
+                <p className="mb-3 text-[13px] leading-[1.7] text-paper/80">
+                  <Prose text={lesson.sugarPreview.text} />
+                </p>
+                <CodeBlock
+                  label="Everyday spelling — preview only; the concepts below take it apart"
+                  code={lesson.sugarPreview.code}
+                  runnable={false}
+                />
+              </div>
+            ) : null}
+
             {lesson.concepts ? (
               <Concepts concepts={lesson.concepts} lessonId={lesson.id} onPlayground={onPlayground} />
             ) : (

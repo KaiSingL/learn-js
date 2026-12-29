@@ -20,6 +20,15 @@ export const LESSONS = [
     sugarReplaces: "types, typeof, assignment semantics",
     intro:
       "A variable is a name bound to a value. Primitives — numbers, strings, booleans, null, undefined — are carried by the binding itself. Objects and arrays are reached through a reference. Every surprise in this course traces back to two questions: what does = actually copy — the value, or the reference — and where does the binding live — this function, or the global object? Syntax is the small part; these two questions are the lesson.",
+    sugarPreview: {
+      text: "In everyday code let declares a binding you plan to reassign and const declares one you will not re-point, and the lesson below takes apart what assignment copies for primitives versus objects.",
+      code: `let itemsInCart = 1;
+itemsInCart = 2;
+const cartOwner = { name: "Ada" };
+cartOwner.name = "Grace";
+console.log(itemsInCart); // -> 2
+console.log(cartOwner.name); // -> Grace — const locked the name, not the object`,
+    },
     concepts: [
       {
         heading: "var gives a name, = gives it a value",
@@ -424,6 +433,15 @@ console.log(describe("hi")); // -> string`,
     sugarReplaces: "var vs let — function scope, TDZ",
     intro:
       "A binding lives inside the function that declares it, and it exists from the moment the function starts — not from the line where it is written. Only functions create that home; blocks do nothing for var. let draws the same boundary around any block and punishes reads that come too early.",
+    sugarPreview: {
+      text: "In everyday code const holds the collection while for (let i ...) gives each callback its own i to remember, and the lesson below takes apart scope, hoisting and the TDZ underneath.",
+      code: `const callbacksToRunLater = [];
+for (let scheduledIndex = 0; scheduledIndex < 3; scheduledIndex++) {
+  callbacksToRunLater.push(() => scheduledIndex);
+}
+console.log(callbacksToRunLater[0]()); // -> 0
+console.log(callbacksToRunLater[2]()); // -> 2 — each callback kept its own index`,
+    },
     concepts: [
       {
         heading: "A hoisted var exists before its line",
@@ -740,6 +758,19 @@ console.log(typeof a.count); // -> undefined`,
     sugarReplaces: "arrow functions, rest parameters, default parameters",
     intro:
       "A function is an object with one extra ability: it can be called. The object half explains why functions can carry properties, live in variables and travel as values — everything { a: 1 } does too. The callable half explains the () — and why every real function carries an arguments object holding the values that actually arrived.",
+    sugarPreview: {
+      text: "In everyday code arrow functions, rest parameters and default parameters shorten function writing, and the lesson below takes apart the function object and arguments they replace.",
+      code: `const doublePrice = (priceToDouble) => priceToDouble * 2;
+function totalPrices(...pricesToAdd) {
+  return pricesToAdd.reduce((runningTotal, priceToAdd) => runningTotal + priceToAdd, 0);
+}
+function greetCustomer(customerName = "friend") {
+  return "hi " + customerName;
+}
+console.log(doublePrice(21)); // -> 42
+console.log(totalPrices(10, 20, 12)); // -> 42
+console.log(greetCustomer()); // -> hi friend`,
+    },
     concepts: [
       {
         heading: "A function is a callable object",
@@ -1009,6 +1040,19 @@ console.log(toArray("a", "b").length); // -> 2`,
     sugarReplaces: "arrow lexical this, hidden receiver tricks",
     intro:
       "A real function does not own this — every call supplies it. The object before the dot, call, apply or bind: four ways to set it, each with a different way of passing the rest of the arguments. And when a nested call would lose the right this, an ordinary variable holds onto it. None of these are new syntax: call, apply and bind come with every function, found on one shared object rather than written onto each one.",
+    sugarPreview: {
+      text: "In everyday code an arrow callback inside a method keeps the method's this, and the lesson below takes apart how this is decided by the call site.",
+      code: `const counterToIncrement = {
+  countSoFar: 0,
+  scheduleIncrement() {
+    setTimeout(() => {
+      this.countSoFar = this.countSoFar + 1;
+      console.log(this.countSoFar); // -> 1 — arrow kept the counter as this
+    }, 0);
+  },
+};
+counterToIncrement.scheduleIncrement();`,
+    },
     concepts: [
       {
         heading: "this is decided by the call site",
@@ -1264,6 +1308,19 @@ console.log(detached.call({ name: "Borrowed" }, "works")); // -> Borrowed: works
     sugarReplaces: "class, extends, constructor, super",
     intro:
       "A class is syntax sugar for two plain moves: a constructor function that fills this, and methods assigned to its prototype so every instance shares one copy. new runs those moves; the prototype chain lets one constructor reuse another's. None of it is hidden — all of it can be written by hand.",
+    sugarPreview: {
+      text: "In everyday code class, extends and super spell constructors and inheritance, and the lesson below takes apart the prototype links they build.",
+      code: `class Person {
+  constructor(personName) { this.name = personName; }
+  greet() { return "hi " + this.name; }
+}
+class Student extends Person {
+  constructor(personName, gradeReceived) { super(personName); this.grade = gradeReceived; }
+}
+const studentToGreet = new Student("Ada", "A");
+console.log(studentToGreet.greet()); // -> hi Ada
+console.log(studentToGreet instanceof Person); // -> true`,
+    },
     concepts: [
       {
         heading: "new builds the object in four steps",
@@ -1545,6 +1602,17 @@ console.log(s instanceof Person); // -> true`,
     sugarReplaces: "obj.age = 21 (sugar for defineProperty with all flags true)",
     intro:
       "Writing obj.age = 21 defines a property with three flags silently set to true. Object.defineProperty is the long form that makes those flags explicit — and every flag you leave out defaults to false. The flags decide who can write, list, or delete the property; accessors swap value for a get/set pair.",
+    sugarPreview: {
+      text: "In everyday code plain assignment stores a property while get and set syntax runs code on read and write, and the lesson below takes apart the descriptors behind both.",
+      code: `const accountToUpdate = {
+  balanceInDollars: 100,
+  get balanceInCents() { return Math.round(this.balanceInDollars * 100); },
+  set balanceInCents(centsToSet) { this.balanceInDollars = centsToSet / 100; },
+};
+accountToUpdate.balanceInCents = 250;
+console.log(accountToUpdate.balanceInDollars); // -> 2.5 — set ran
+console.log(accountToUpdate.balanceInCents); // -> 250 — get ran`,
+    },
     concepts: [
       {
         heading: "Normal assignment is defineProperty with every flag true",
@@ -1766,6 +1834,13 @@ console.log(config.version); // -> 2`,
     sugarReplaces: "== vs ===, implicit coercion, template coercion",
     intro:
       "JavaScript converts types in more places than you notice. + flips between adding and joining, == converts before comparing while === refuses to, and object keys are always strings — so the object you used as a key became \"[object Object]\". The mechanism has a name, ToPrimitive, and objects can control it.",
+    sugarPreview: {
+      text: "In everyday code template literals build strings with embedded values and === compares without converting types, and the lesson below takes apart the coercion rules behind both.",
+      code: `const enteredCodeAsText = "42";
+console.log(\`entered code: \${enteredCodeAsText}\`); // -> entered code: 42
+console.log(enteredCodeAsText === 42); // -> false — string is not number
+console.log(Number(enteredCodeAsText) === 42); // -> true — converted first`,
+    },
     concepts: [
       {
         heading: "+ adds numbers, concatenates strings",
@@ -2000,6 +2075,21 @@ console.log(obj2["42"]); // "answer" — number keys become strings too`,
     sugarReplaces: ".map .filter .find .reduce, spread [...]",
     intro:
       "Every array method you have used is a loop plus a callback. Writing the loop by hand shows the allocation, the index, the early exit and the accumulator that the method hides — and appending is just one honest move: arr[arr.length] = value.",
+    sugarPreview: {
+      text: "In everyday code map, filter, reduce, find and spread transform arrays without hand-written loops, and the lesson below takes apart the loop inside each one.",
+      code: `const usersToCheck = [{ name: "Ada", isActive: true }, { name: "Grace", isActive: false }, { name: "Edsger", isActive: true }];
+const activeUserNames = usersToCheck.filter((userToCheck) => userToCheck.isActive).map((activeUser) => activeUser.name);
+const firstActiveUser = usersToCheck.find((userToCheck) => userToCheck.isActive);
+const activeUserCount = usersToCheck.reduce(
+  (countSoFar, userToCheck) => countSoFar + (userToCheck.isActive ? 1 : 0),
+  0
+);
+const copiedUsers = [...usersToCheck];
+console.log(activeUserNames); // -> ["Ada", "Edsger"]
+console.log(firstActiveUser.name); // -> Ada
+console.log(activeUserCount); // -> 2
+console.log(copiedUsers.length); // -> 3 — new array, same user objects`,
+    },
     concepts: [
       {
         heading: "A new array starts empty and grows by index",
@@ -2338,6 +2428,19 @@ console.log(indexOf(["a", "b", "c"], "z")); // -> -1`,
     sugarReplaces: "implicit global assignment",
     intro:
       "In sloppy mode — the default — assigning to a name that was never declared creates a property on the global object. A typo becomes a working global and nothing points at the mistake. \"use strict\" changes that trade: the same assignment throws at its own line, per file or per function.",
+    sugarPreview: {
+      text: "In everyday code modules and classes are automatically strict, so assigning to an undeclared name throws instead of creating a global, and the lesson below takes apart that silent-global bug.",
+      code: `class StrictExample {
+  run() {
+    try {
+      nameThatWasNeverDeclared = "oops";
+    } catch (errorCaught) {
+      console.log(errorCaught.name); // -> ReferenceError — no silent global
+    }
+  }
+}
+new StrictExample().run();`,
+    },
     concepts: [
       {
         heading: "The typo becomes a real global",
@@ -2499,6 +2602,18 @@ console.log(result); // -> 42
     sugarReplaces: "setTimeout, promise microtasks (concept only)",
     intro:
       "JavaScript executes one stack at a time. Statements run in order, functions push and pop — and setTimeout never jumps the line: its callback is queued and waits until the stack is empty. The loop-and-timer surprises are all one rule plus one shared var binding.",
+    sugarPreview: {
+      text: "In everyday code for (let i ...) with setTimeout schedules one callback per index while Promise reactions run before timers, and the lesson below takes apart the stack and queues that order them.",
+      code: `for (let scheduledIndex = 0; scheduledIndex < 2; scheduledIndex++) {
+  setTimeout(() => console.log("timer " + scheduledIndex), 0);
+}
+Promise.resolve().then(() => console.log("microtask"));
+console.log("sync");
+// -> sync
+// -> microtask
+// -> timer 0
+// -> timer 1`,
+    },
     concepts: [
       {
         heading: "JavaScript runs one stack at a time",
@@ -2701,6 +2816,19 @@ console.log("done"); // -> done
     sugarReplaces: "async/await rejection handling (forward), class-syntax custom errors",
     intro:
       "A function that cannot keep its promise to return a value has one loud option: throw. A throw stops the current line and unwinds the running call stack until a catch accepts the thrown value — the same call-stack rule lesson 10 taught, running backwards. This lesson builds the full path: throw, catch, finally, and custom error types as ordinary constructors linked to Error.prototype. Lesson 12's promise rejections reuse this exact vocabulary, so it lands here first.",
+    sugarPreview: {
+      text: "In everyday code a class extending Error gives failures a name you can catch and report, and the lesson below takes apart throw, catch and finally underneath.",
+      code: `class ValidationError extends Error {
+  constructor(messageToReport) { super(messageToReport); this.name = "ValidationError"; }
+}
+function parseAge(ageTextToParse) {
+  const parsedAge = Number(ageTextToParse);
+  if (Number.isNaN(parsedAge)) throw new ValidationError("not a number: " + ageTextToParse);
+  return parsedAge;
+}
+try { parseAge("abc"); } catch (errorCaught) { console.log(errorCaught.name + ": " + errorCaught.message); }
+// -> ValidationError: not a number: abc`,
+    },
     concepts: [
       {
         heading: "throw stops the line and unwinds the stack",
@@ -3002,6 +3130,17 @@ console.log(safeDivide(10, 0));
     sugarReplaces: "async/await, implicit promise wrapping",
     intro:
       "Asynchronous code is a function you hand to code that runs later. A promise makes that hand-off composable: an object holding a state and a list of waiting functions — the state calls them reactions — built once by the function you hand to new Promise, the executor, which runs immediately. then chains those reactions. The next lesson names the spelling modern code uses for exactly this machine.",
+    sugarPreview: {
+      text: "In everyday code async and await let you write promise-based steps in order, and the lesson below takes apart the promise state machine and then reactions underneath.",
+      code: `function loadUserName() {
+  return Promise.resolve("Ada");
+}
+async function showLoadedUser() {
+  const loadedUserName = await loadUserName();
+  console.log("loaded " + loadedUserName); // -> loaded Ada
+}
+showLoadedUser();`,
+    },
     concepts: [
       {
         heading: "A callback is the function you hand to later code",
@@ -3309,6 +3448,17 @@ delay(30).then(function (ms) {
     sugarReplaces: "implicit promise wrapping, .then chains for sequential steps",
     intro:
       "Lesson 12 built the machine: a promise holds a state, reactions queue as microtasks, and a returned promise hands the waiting job to the next then. This lesson names the spelling modern code uses for that machine. async before function wraps whatever the function returns into a promise. await suspends one function — the rest of it queues as a reaction — while the page keeps running. Neither adds a thread, a new queue, or magic: the same rules lesson 11 built, written top to bottom.",
+    sugarPreview: {
+      text: "In everyday code async and await sequence dependent steps and return a promise for the final value, and the lesson below takes apart how that spelling translates to then chains.",
+      code: `async function loadProfileSummary() {
+  const loadedUserName = await Promise.resolve("Ada");
+  const loadedRole = await Promise.resolve("admin");
+  return loadedUserName + " (" + loadedRole + ")";
+}
+loadProfileSummary().then((profileSummary) => {
+  console.log(profileSummary); // -> Ada (admin)
+});`,
+    },
     concepts: [
       {
         heading: "async marks a function whose return value is a promise",
@@ -3530,6 +3680,18 @@ run().then(function (message) {
     sugarReplaces: "function*, yield, .next(), for...of iterator protocol",
     intro:
       "Two separate protocols run everything called iteration. An iterator is an object with a next method returning { value, done }; an iterable is an object with a Symbol.iterator method that returns an iterator. A generator is a named kind of iterator: the one a function* call produces, its body waiting between yields. Writing the machine by hand shows there is nothing hidden: a closure remembers the position, and Symbol.iterator is the door loop syntax knocks on to get that machine.",
+    sugarPreview: {
+      text: "In everyday code a generator function yields values one at a time and for...of consumes them, and the lesson below takes apart the iterator protocol underneath.",
+      code: `function* idSequence() {
+  yield 101;
+  yield 102;
+  yield 103;
+}
+for (const nextId of idSequence()) console.log(nextId);
+// -> 101
+// -> 102
+// -> 103`,
+    },
     concepts: [
       {
         heading: "An iterator is an object with a next method",
@@ -3947,6 +4109,41 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
     sugarReplaces: "class EventEmitter, extends, async/await, import/export",
     intro:
       "The capstone: an EventEmitter and a promise built from the primitives the whole course taught. The constructor owns storage, the prototype owns methods, apply forwards arguments, closures remember state, and a promise is just a one-way state machine with a reaction list. Nothing here is new — it is everything, assembled.",
+    sugarPreview: {
+      text: "In everyday code a class-based emitter registers listeners with once and triggers them with emit, and the lesson below takes apart the storage, wrapper and closure that make it work.",
+      code: `class Emitter {
+  constructor() {
+    this.listenersByEvent = {};
+  }
+  on(eventName, listenerToRegister) {
+    if (!this.listenersByEvent[eventName]) {
+      this.listenersByEvent[eventName] = [];
+    }
+    this.listenersByEvent[eventName].push(listenerToRegister);
+  }
+  off(eventName, listenerToRemove) {
+    const currentListeners = this.listenersByEvent[eventName] || [];
+    this.listenersByEvent[eventName] = currentListeners.filter(
+      (registeredListener) => registeredListener !== listenerToRemove
+    );
+  }
+  emit(eventName) {
+    const listenersToCall = this.listenersByEvent[eventName] || [];
+    listenersToCall.slice().forEach((listenerToCall) => listenerToCall());
+  }
+  once(eventName, originalListener) {
+    const wrapper = () => {
+      this.off(eventName, wrapper);
+      originalListener();
+    };
+    this.on(eventName, wrapper);
+  }
+}
+const readyEmitter = new Emitter();
+readyEmitter.once("ready", () => console.log("ready listener ran"));
+readyEmitter.emit("ready"); // -> ready listener ran
+readyEmitter.emit("ready"); // -> nothing: wrapper removed itself`,
+    },
     concepts: [
       {
         heading: "The constructor owns storage; the prototype owns methods",
@@ -4444,6 +4641,16 @@ p.then(function (v) { console.log("got " + v); });`,
     sugarReplaces: "let b = a, {...a}, structuredClone(a)",
     intro:
       "Assigning an object never copies it — it copies the reference, so both names hold one shell. A shallow copy builds a new shell but shares every branch inside. A deep copy recurses until nothing is shared. The shell analogy makes all three permanent: two names on one shell, a new shell with old branches, or a new shell with new branches.",
+    sugarPreview: {
+      text: "In everyday code spread makes a shallow copy and structuredClone makes a deep copy, and the lesson below takes apart which branches each one shares or clones.",
+      code: `const originalSettings = { theme: { isDark: false }, tags: ["dev"] };
+const shallowCopy = { ...originalSettings };
+const deepCopyResult = structuredClone(originalSettings);
+shallowCopy.theme.isDark = true;
+deepCopyResult.tags.push("deep");
+console.log(originalSettings.theme.isDark); // -> true — branch shared
+console.log(originalSettings.tags); // -> ["dev"] — deep branch cloned`,
+    },
     concepts: [
       {
         heading: "= shares the shell",

@@ -153,6 +153,15 @@ describe("lesson code obeys the course rules", function () {
     }
   });
 
+  test("every lesson opens with a sugar preview", function () {
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      const preview = LESSONS[i].sugarPreview;
+      expect(preview).toBeDefined();
+      expect(preview.text.length).toBeGreaterThan(20);
+      expect(preview.code.length).toBeGreaterThan(20);
+    }
+  });
+
   test("sugar contrast concepts pair sugar with a clean real form", function () {
     // Lessons whose sugar was previously named but never shown: each must
     // carry a codeSugar snippet (recognition only, never run) beside the
