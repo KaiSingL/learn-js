@@ -4018,9 +4018,9 @@ console.log(keepNot(listeners, 2)); // -> [1, 3]
 console.log(listeners); // -> [1, 2, 3] — rebuilt, not mutated`,
       },
       {
-        heading: "once registers a wrapper that removes itself",
-        text: "once(event, originalListener) registers now and waits: it does not run originalListener, and it does not watch for a state — a later emit(event) is the trigger, with event selecting which listener list to call. Defining var wrapper = function () { ... } only creates that function and assigns it to the wrapper binding, then this.on(event, wrapper) puts the wrapper — not originalListener — in the list, while the wrapper's closure remembers originalListener. On the first emit, the wrapper body finally runs; by then wrapper points at the wrapper itself, so self.off(event, wrapper) removes it before originalListener() runs, and the second emit finds an empty list.",
-        purpose: "Follow the timeline: registration stores only the wrapper, the first emit removes it and runs the listener, the second emit does nothing.",
+        heading: "once: react to the first emit only",
+        text: "The goal of once is to react to the first occurrence of an event and ignore every later occurrence — for example, run setup when a connection first becomes ready, even if ready is emitted again. once(event, originalListener) registers now and waits: it does not run originalListener, and it does not watch for a state — a later emit(event) is the trigger, with event selecting which listener list to call. Defining var wrapper = function () { ... } only creates that function and assigns it to the wrapper binding, then this.on(event, wrapper) puts the wrapper — not originalListener — in the list, while the wrapper's closure remembers originalListener. On the first emit, the wrapper body finally runs; by then wrapper points at the wrapper itself, so self.off(event, wrapper) removes it before originalListener() runs, and the second emit finds an empty list.",
+        purpose: "See the goal first — react to the first ready emit and ignore the second — then follow how the wrapper makes that happen.",
         code: `var emitter = {
   events: {},
   on: function (event, listenerToRegister) {
@@ -4408,7 +4408,7 @@ p.then(function (v) { console.log("got " + v); });`,
         options: ["The original listener", "A wrapper that removes itself then calls the listener", "A copy of the emitter", "A promise"],
         answer: 1,
         why: "The wrapper has a reference to the emitter and to itself, so it can off(event, wrapper) before the real call.",
-        tests: "once registers a wrapper that removes itself",
+        tests: "once: react to the first emit only",
       },
       {
         q: "Inside emitter.once's wrapper, why call self.off(event, wrapper) instead of this.off(event, wrapper)?",
