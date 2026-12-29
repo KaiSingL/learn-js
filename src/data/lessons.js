@@ -3941,7 +3941,7 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
   },
   {
     id: 15,
-    title: "Building Real Things — EventEmitter, Manual Promise, IIFE Module",
+    title: "Capstone — Build EventEmitter, Promise and Module from Primitives",
     goal: "Build an EventEmitter with prototype methods, a Promise from scratch, and an IIFE module — all without class or import.",
     tier: 0,
     sugarReplaces: "class EventEmitter, extends, async/await, import/export",
