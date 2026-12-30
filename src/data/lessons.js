@@ -3271,6 +3271,75 @@ setTimeout(function () {
 // -> timer`,
       },
       {
+        heading: "Build the promise engine by hand",
+        text: "Now assemble the machine this lesson used: state remembers whether the result arrived, settledValue remembers the result for a late then, and reactions remembers callbacks that arrived early — both stores are needed because producer and consumer can arrive in either order. resolve and reject settle the state once, then queueMicrotask puts each reaction in the microtask queue instead of running it synchronously. This engine deliberately leaves out then chaining, which the real Promise adds on top.",
+        purpose: "Watch a late then read the stored value from the microtask queue, while the second resolve is ignored.",
+        code: `function ManualPromise(executor) {
+  var state = "pending";
+  var settledValue = null;
+  var reactions = [];
+
+  function queueReaction(reactionToQueue) {
+    queueMicrotask(function () {
+      if (state === "fulfilled") {
+        reactionToQueue.onFulfilled(settledValue);
+      } else if (typeof reactionToQueue.onRejected === "function") {
+        reactionToQueue.onRejected(settledValue);
+      }
+    });
+  }
+
+  function settle(nextState, valueToStore) {
+    if (state !== "pending") { return; }
+    state = nextState;
+    settledValue = valueToStore;
+    for (var i = 0; i < reactions.length; i = i + 1) {
+      queueReaction(reactions[i]);
+    }
+  }
+
+  function resolve(fulfilledValue) {
+    settle("fulfilled", fulfilledValue);
+  }
+
+  function reject(rejectionReason) {
+    settle("rejected", rejectionReason);
+  }
+
+  this.then = function (onFulfilled, onRejected) {
+    var reactionToRegister = {
+      onFulfilled: onFulfilled,
+      onRejected: onRejected,
+    };
+    if (state === "pending") {
+      reactions[reactions.length] = reactionToRegister;
+    } else {
+      queueReaction(reactionToRegister);
+    }
+  };
+
+  executor(resolve, reject);
+}
+
+var manualPromise = new ManualPromise(function (resolve) {
+  resolve("manual");
+  resolve("ignored");
+});
+
+manualPromise.then(function (settledValue) {
+  console.log(settledValue);
+});
+console.log("sync");
+// -> sync
+// -> manual`,
+        check: {
+          q: "Why does ManualPromise need both settledValue and reactions?",
+          options: ["The result and the callback can arrive in either order, so each side needs somewhere to wait","settledValue is a backup copy of reactions","reactions stores resolved values","queueMicrotask requires two arrays"],
+          answer: 0,
+          why: "If the callback arrives first, reactions stores it until settle. If the result arrives first, settledValue stores it until then. State records which side is still waiting.",
+        },
+      },
+      {
         heading: "The sugar you'll meet: async and await",
         text: "Lesson 13 teaches this spelling in full; recognize it now: async marks a function that returns a promise, and await p pauses that function until p settles, then continues with the value — the rest of the function is the then reaction. Each await line is one then in this lesson's chain, and a return inside async resolves the returned promise, the implicit wrapping this lesson showed by hand.",
         purpose: "Watch the then chain do the same waiting the await above spells shorter.",
@@ -3396,6 +3465,7 @@ delay(30).then(function (ms) {
       "Return a value from then to keep the chain alive",
       "Use catch instead of a second then handler",
       "Promise reactions are stored in the microtask queue and run before timer callbacks",
+      "Build the engine from state, settled value, reactions and one-way settle",
     ],
     realTalk:
       "A promise is not magic and it is not a thread. It is an object with a state (pending, fulfilled, rejected) and a list of reactions that run as microtasks — queued jobs the engine runs right after your current code finishes. The async/await spelling of this exact machine is the next lesson's subject.",
