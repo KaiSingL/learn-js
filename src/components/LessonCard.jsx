@@ -70,7 +70,7 @@ export default function LessonCard({
                 </span>
               ) : null}
             </span>
-            <span className="mt-1.5 block text-[12.5px] leading-[1.5] text-muted">
+            <span className="mt-1.5 block text-[12.5px] leading-[1.65] text-muted">
               <Prose text={lesson.goal} />
             </span>
           </span>
@@ -104,7 +104,7 @@ export default function LessonCard({
           <div className="min-w-0 space-y-5 p-5 lg:p-6">
             <div>
               <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">Goal</div>
-              <p className="text-[13px] leading-[1.7] text-paper/80">
+              <p className="text-[13px] leading-[1.85] text-paper/80">
                 <Prose text={lesson.concepts ? lesson.intro : lesson.longDesc} />
               </p>
             </div>
@@ -114,7 +114,7 @@ export default function LessonCard({
                 <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">
                   Sugar first — how you'll use it
                 </div>
-                <p className="mb-3 text-[13px] leading-[1.7] text-paper/80">
+                <p className="mb-3 text-[13px] leading-[1.85] text-paper/80">
                   <Prose text={lesson.sugarPreview.text} />
                 </p>
                 <CodeBlock
@@ -167,7 +167,7 @@ export default function LessonCard({
                   {showSolutions ? "Hide solution" : "Show solution"}
                 </button>
               </div>
-              <p className="mono text-[12px] leading-[1.65] text-paper/80">{lesson.exercise}</p>
+              <p className="mono text-[12px] leading-[1.8] text-paper/80">{lesson.exercise}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
                   type="button"
@@ -209,7 +209,7 @@ export default function LessonCard({
                             {solution.title}
                           </span>
                         </div>
-                        <p className="mt-1 text-[11.5px] leading-[1.6] text-muted">
+                        <p className="mt-1 text-[11.5px] leading-[1.75] text-muted">
                           <Prose text={solution.note} />
                         </p>
                         <CodeBlock
@@ -233,7 +233,7 @@ export default function LessonCard({
                   return (
                     <div
                       key={item}
-                      className="mono flex gap-2 text-[11px] leading-[1.45] text-muted"
+                      className="mono flex gap-2 text-[11px] leading-[1.7] text-muted"
                     >
                       <span className="text-good">✓</span>
                       <span>{item}</span>
@@ -247,7 +247,7 @@ export default function LessonCard({
               <div className="mono mb-1 text-[10px] font-bold uppercase tracking-wide opacity-60">
                 Real talk
               </div>
-              <p className="mono text-[11px] leading-[1.5]">{lesson.realTalk}</p>
+              <p className="mono text-[11px] leading-[1.75]">{lesson.realTalk}</p>
             </div>
 
             <Quiz items={lesson.quiz} id={"lesson-" + lesson.id + "-quiz"} label={"Lesson " + lesson.id + " check"} />

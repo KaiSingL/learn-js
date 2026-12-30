@@ -462,7 +462,7 @@ export default function Playground({ route, request }) {
               <div
                 ref={gutterRef}
                 aria-hidden="true"
-                className="mono h-full w-10 shrink-0 overflow-hidden border-r border-line/60 bg-card2/60 px-2 py-3 text-right text-[11px] leading-[21px] text-muted/40"
+                className="mono h-full w-10 shrink-0 overflow-hidden border-r border-line/60 bg-card2/60 px-2 py-3 text-right text-[11px] leading-[24px] text-muted/40"
               >
                 {Array.from({ length: lineCount }, function (_, index) {
                   return <div key={index}>{index + 1}</div>;
@@ -485,7 +485,7 @@ export default function Playground({ route, request }) {
                 autoCorrect="off"
                 wrap="off"
                 aria-label="Code editor"
-                className="mono h-full min-w-0 flex-1 resize-none bg-ink p-3 text-[12.5px] leading-[21px] text-paper focus:outline-none"
+                className="mono h-full min-w-0 flex-1 resize-none bg-ink p-3 text-[12.5px] leading-[24px] text-paper focus:outline-none"
               />
             </div>
 

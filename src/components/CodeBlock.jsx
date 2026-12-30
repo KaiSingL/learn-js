@@ -116,7 +116,7 @@ export default function CodeBlock({
         </div>
       )}
       <pre
-        className="code overflow-x-auto p-3 text-[12.5px] leading-[1.65] text-paper lg:p-4"
+        className="code overflow-x-auto p-3 text-[12.5px] leading-[1.8] text-paper lg:p-4"
         style={maxHeight ? { maxHeight, overflowY: "auto" } : undefined}
       >
         <code className="mono">{highlight(code)}</code>
@@ -153,14 +153,14 @@ export default function CodeBlock({
               return (
                 <div
                   key={index}
-                  className={"mono text-[11px] leading-[1.6] whitespace-pre-wrap break-words " + tone}
+                  className={"mono text-[11px] leading-[1.75] whitespace-pre-wrap break-words " + tone}
                 >
                   {line.text}
                 </div>
               );
             })}
             {output.status === "running" ? (
-              <div className="mono text-[11px] leading-[1.6] text-muted">running…</div>
+              <div className="mono text-[11px] leading-[1.75] text-muted">running…</div>
             ) : null}
           </div>
         </div>

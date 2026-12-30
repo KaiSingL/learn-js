@@ -29,7 +29,7 @@ export default function Concepts({ concepts, lessonId, onPlayground }) {
                   <Prose text={concept.heading} />
                 </h3>
               </div>
-              <p className="text-[12.5px] leading-[1.65] text-paper/80">
+              <p className="text-[12.5px] leading-[1.85] text-paper/80">
                 <Prose text={concept.text} />
               </p>
               {concept.codeSugar ? (
