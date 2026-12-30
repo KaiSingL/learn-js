@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { QUIZ_RESET_EVENT, readQuizStorage, writeQuizStorage } from "../lib/quizStorage.js";
+import { shuffleQuizItems } from "../lib/quizShuffle.js";
 import { Prose } from "../lib/proseCode.jsx";
 import CodeBlock from "./CodeBlock.jsx";
 import Icon from "./Icon.jsx";
@@ -7,11 +8,18 @@ import Icon from "./Icon.jsx";
 // A quiz or inline check. When `id` is provided the answers persist to
 // localStorage and are restored on reload; the DOM container id becomes
 // "quiz-" + id (sanitized) so tests can target a specific quiz.
-export default function Quiz({ items, id, label = "Knowledge check" }) {
+export default function Quiz({ items: sourceItems, id, label = "Knowledge check" }) {
+  const items = useMemo(
+    function () {
+      return shuffleQuizItems(sourceItems, (id || label) + "");
+    },
+    [sourceItems, id, label]
+  );
+  const storageId = id ? id + "-shuffled-v1" : id;
   const [picked, setPicked] = useState(function () {
-    if (!id || typeof window === "undefined") return {};
+    if (!storageId || typeof window === "undefined") return {};
     const stored = readQuizStorage(window.localStorage);
-    return stored[id] || {};
+    return stored[storageId] || {};
   });
 
   useEffect(
@@ -19,14 +27,14 @@ export default function Quiz({ items, id, label = "Knowledge check" }) {
       if (!id || typeof window === "undefined") return undefined;
       function reread() {
         const stored = readQuizStorage(window.localStorage);
-        setPicked(stored[id] || {});
+        setPicked(stored[storageId] || {});
       }
       window.addEventListener(QUIZ_RESET_EVENT, reread);
       return function () {
         window.removeEventListener(QUIZ_RESET_EVENT, reread);
       };
     },
-    [id]
+    [storageId]
   );
 
   function writeThrough(next) {
@@ -34,9 +42,9 @@ export default function Quiz({ items, id, label = "Knowledge check" }) {
     if (!id || typeof window === "undefined") return;
     const all = readQuizStorage(window.localStorage);
     if (Object.keys(next).length === 0) {
-      delete all[id];
+      delete all[storageId];
     } else {
-      all[id] = next;
+      all[storageId] = next;
     }
     writeQuizStorage(window.localStorage, all);
   }
