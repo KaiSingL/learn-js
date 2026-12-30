@@ -37,7 +37,7 @@ Rule #0: **If you cannot write it with `var` + `function` + `prototype`, you do 
 10. Event Loop — Stack, WebAPI, Queue
 11. Async Without Sugar
 12. Generators & Iterators — Manual State Machines
-13. Capstone — Build EventEmitter, Promise and Module from Primitives
+13. Capstone — Build EventEmitter and Module from Primitives
 14. Shallow Copy & Deep Copy — Same Shell vs New Shell
 
 ## Development

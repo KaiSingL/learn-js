@@ -18,11 +18,11 @@ describe("identity", function () {
 
   test("flatten counts all concepts in order", function () {
     const flat = flatten(LESSONS);
-    expect(flat.length).toBe(103);
+    expect(flat.length).toBe(102);
     expect(flat[0].id).toBe("L1:0");
     expect(flat[0].order).toBe(0);
-    expect(flat[102].id).toBe("L16:4");
-    expect(flat[102].order).toBe(102);
+    expect(flat[101].id).toBe("L16:4");
+    expect(flat[101].order).toBe(101);
   });
 });
 

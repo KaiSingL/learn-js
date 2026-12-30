@@ -4103,12 +4103,12 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
   },
   {
     id: 15,
-    title: "Capstone — Build EventEmitter, Promise and Module from Primitives",
-    goal: "Build an EventEmitter with prototype methods, a Promise from scratch, and an IIFE module — all without class or import.",
+    title: "Capstone — Build EventEmitter and Module from Primitives",
+    goal: "Build an EventEmitter with prototype methods and an IIFE module — all without class or import.",
     tier: 0,
-    sugarReplaces: "class EventEmitter, extends, async/await, import/export",
+    sugarReplaces: "class EventEmitter, extends, import/export",
     intro:
-      "The capstone: an EventEmitter and a promise built from the primitives the whole course taught. The constructor owns storage, the prototype owns methods, apply forwards arguments, closures remember state, and a promise is just a one-way state machine with a reaction list. Nothing here is new — it is everything, assembled.",
+      "The capstone: an EventEmitter and a module built from the primitives the whole course taught. The constructor owns storage, the prototype owns methods, apply forwards arguments, and closures remember private state. Nothing here is new — it is earlier pieces, assembled into two real tools.",
     sugarPreview: {
       text: "In everyday code a class-based emitter registers listeners with once and triggers them with emit, and the lesson below takes apart the storage, wrapper and closure that make it work.",
       code: `class Emitter {
@@ -4278,50 +4278,6 @@ console.log(emitter.events.ready.length); // -> 0 wrapper removed
           options: ["The wrapper is stored in events.ready; originalListener has not run","originalListener has already run once","originalListener is stored in events.ready","once is watching for the ready state by itself"],
           answer: 0,
           why: "once only registers. Defining the wrapper does not run its body, and this.on(event, wrapper) stores the wrapper while its closure remembers originalListener. The first emit(event) triggers the wrapper, which removes itself before calling originalListener.",
-        },
-      },
-      {
-        heading: "A manual promise: state, reactions, resolve",
-        text: "Strip a promise to its engine: a state (\"pending\" or \"fulfilled\"), a stored value, and resolve — a function that flips the state once and remembers the value. then either waits in the reaction list or reads the stored value. Everything else grows from these pieces.",
-        purpose: "Watch the state flip exactly once and the reaction read the stored value.",
-        code: `function TinyPromise(executor) {
-  var state = "pending";
-  var settledValue = null;
-  var reactions = [];
-
-  function resolve(fulfilledValue) {
-    if (state !== "pending") return; // resolve wins once, forever
-    state = "fulfilled";
-    settledValue = fulfilledValue;
-    for (var i = 0; i < reactions.length; i = i + 1) {
-      reactions[i](settledValue);
-    }
-  }
-
-  this.then = function (onFulfilled) {
-    if (state === "fulfilled") {
-      onFulfilled(settledValue);
-    } else {
-      reactions[reactions.length] = onFulfilled;
-    }
-  };
-
-  executor(resolve);
-}
-
-var tinyPromise = new TinyPromise(function (resolve) {
-  resolve("tiny");
-  resolve("ignored"); // second resolve is a no-op
-});
-
-tinyPromise.then(function (settledValue) {
-  console.log(settledValue); // -> tiny
-});`,
-        check: {
-          q: "What does the second resolve(\"ignored\") do?",
-          options: ["Nothing — the state already left pending, and resolve wins once","Overwrites the value with \"ignored\"","Throws an error","Re-runs all reactions"],
-          answer: 0,
-          why: "The guard state !== \"pending\" makes resolve one-way: first call wins. That one-way state is what makes promises predictable.",
         },
       },
       {
@@ -4507,72 +4463,6 @@ ee.emit("ready", 3);
 console.log(ee.events.ready.length); // -> 0`,
 
       },
-      {
-        title: "Manual Promise from scratch",
-        note: "A Promise is an object with a state and a reaction list. The executor runs immediately; resolve/reject change state and queue reactions.",
-        code: `function ManualPromise(executor) {
-  var self = this;
-  self.state = "pending";
-  self.value = undefined;
-  self.reactions = [];
-
-  function resolve(value) {
-    if (self.state !== "pending") return;
-    self.state = "fulfilled";
-    self.value = value;
-    runReactions();
-  }
-
-  function reject(reason) {
-    if (self.state !== "pending") return;
-    self.state = "rejected";
-    self.value = reason;
-    runReactions();
-  }
-
-  function runReactions() {
-    for (var i = 0; i < self.reactions.length; i = i + 1) {
-      var reaction = self.reactions[i];
-      if (self.state === "fulfilled") {
-        reaction.onFulfilled(self.value);
-      } else if (self.state === "rejected") {
-        reaction.onRejected(self.value);
-      }
-    }
-  }
-
-  this.then = function (onFulfilled, onRejected) {
-    return new ManualPromise(function (resolve, reject) {
-      if (self.state === "fulfilled") {
-        setTimeout(function () { runHandler(onFulfilled, resolve, reject, self.value); }, 0);
-      } else if (self.state === "rejected") {
-        setTimeout(function () { runHandler(onRejected, resolve, reject, self.value); }, 0);
-      } else {
-        self.reactions[self.reactions.length] = { onFulfilled: onFulfilled, onRejected: onRejected, resolve: resolve, reject: reject };
-      }
-    });
-  };
-
-  function runHandler(handler, resolve, reject, value) {
-    var result;
-    try {
-      result = handler(value);
-      resolve(result);
-    } catch (err) {
-      reject(err);
-    }
-  }
-
-  executor(resolve, reject);
-}
-
-var p = new ManualPromise(function (resolve) {
-  setTimeout(function () { resolve("manual"); }, 20);
-});
-p.then(function (v) { console.log("got " + v); });`,
-
-      },
-
     ],
     checklist: [
       "Let the constructor own the storage",
@@ -4580,11 +4470,10 @@ p.then(function (v) { console.log("got " + v); });`,
       "Forward emit arguments with apply",
       "Rebuild the listener array in off",
       "Register the wrapper, not the original, in once",
-      "Build a Promise with executor, resolve, reject and reaction list",
-      "throw fails fast, catch recovers, finally always runs",
+      "Keep module state private in a closure and export only the API",
     ],
     realTalk:
-      "Node's EventEmitter has more methods and edge cases, but the core is exactly this lesson: an object of arrays and a loop that applies each listener — the function waiting for its event. A Promise is the same machinery — state, reactions, resolve/reject — without the async keyword.",
+      "Node's EventEmitter has more methods and edge cases, but the core is exactly this lesson: an object of arrays and a loop that applies each listener — the function waiting for its event. A module is the same closure idea at file scale: private state inside, a small public API outside.",
     quiz: [
       {
         q: "How does emit forward extra arguments?",
