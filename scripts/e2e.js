@@ -175,7 +175,10 @@ try {
   check(asideText.indexOf("1 / " + LESSONS.length) !== -1, "sidebar progress updates");
 
   console.log("\nQuiz persistence");
-  const quizOption = page.locator("#quiz-lesson-1-quiz button").nth(1);
+  const quizOption = page
+    .locator("#quiz-lesson-1-quiz button")
+    .filter({ hasText: '"object"' })
+    .first();
   await quizOption.click();
   await page.waitForTimeout(200);
   check(
@@ -185,7 +188,11 @@ try {
   await page.reload({ waitUntil: "load" });
   await page.waitForTimeout(400);
   check(
-    (await page.locator("#quiz-lesson-1-quiz button").nth(1).getAttribute("aria-pressed")) === "true",
+    (await page
+      .locator("#quiz-lesson-1-quiz button")
+      .filter({ hasText: '"object"' })
+      .first()
+      .getAttribute("aria-pressed")) === "true",
     "quiz answer survives reload"
   );
   check(
