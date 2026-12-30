@@ -82,7 +82,7 @@ export default function Quiz({ items, id, label = "Knowledge check" }) {
 
           return (
             <div key={questionIndex} role="group" aria-label={"Question " + (questionIndex + 1)}>
-              <p className="text-[12.5px] leading-[1.75] text-paper/85">
+              <p className="text-[12.5px] leading-[1.75] text-paper/85 [overflow-wrap:anywhere]">
                 <span className="mono mr-1.5 text-muted">{questionIndex + 1}.</span>
                 <Prose text={item.q} />
               </p>
@@ -113,7 +113,9 @@ export default function Quiz({ items, id, label = "Knowledge check" }) {
                       <span className="mono mt-0.5 text-[10px] opacity-60">
                         {String.fromCharCode(65 + optionIndex)}
                       </span>
-                      <span className="mono min-w-0 text-[11.5px] leading-[1.65]">{option}</span>
+                      <span className="mono min-w-0 flex-1 text-[11.5px] leading-[1.65] [overflow-wrap:anywhere]">
+                        {option}
+                      </span>
                       {revealed && isAnswer ? (
                         <Icon name="check" size={12} className="ml-auto mt-0.5 shrink-0" />
                       ) : null}
@@ -124,7 +126,7 @@ export default function Quiz({ items, id, label = "Knowledge check" }) {
               {revealed ? (
                 <p
                   className={
-                    "mono mt-2 text-[10.5px] leading-[1.7] " +
+                    "mono mt-2 text-[10.5px] leading-[1.7] [overflow-wrap:anywhere] " +
                     (correct ? "text-good" : "text-muted")
                   }
                 >
