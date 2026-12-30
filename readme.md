@@ -17,13 +17,13 @@ Rule #0: **If you cannot write it with `var` + `function` + `prototype`, you do 
 | Section | What it does |
 | --- | --- |
 | **Rules** | The three-tier ruleset, with the hidden default each Tier 1 feature carries |
-| **Lessons** | 14 lessons built from concept segments — one idea and one purpose-labelled runnable example each, an exercise with a starter and runnable solutions, a checklist, and a knowledge check. Completed lessons, quiz answers and reading position persist in localStorage |
+| **Lessons** | 16 lessons, each opening with the sugar you will use, then concept segments — one idea and one purpose-labelled runnable example each, an exercise with a starter and runnable solutions, a checklist, and a knowledge check. Completed lessons, quiz answers and reading position persist in localStorage |
 | **Cheatsheet** | Sugar → real mapping, plus a table of hidden defaults that bite |
 | **De-sugar Lab** | Paste modern sugar, get tier-tagged analysis and the Tier 0/1 equivalent |
 | **Playground** | Runs your code in a sandboxed worker/iframe; Tier 2 sugar blocks Run, Tier 1 runs fine with notes |
-| **Final project** | EventEmitter, manual Promise and IIFE module built from primitives |
+| **Final project** | EventEmitter and a DOM helper built from primitives, then wired together |
 
-## Curriculum (14 lessons)
+## Curriculum (16 lessons)
 
 1. Variables, Types & Reference vs Value
 2. Scope, Hoisting & TDZ
@@ -31,14 +31,16 @@ Rule #0: **If you cannot write it with `var` + `function` + `prototype`, you do 
 4. this, call, apply, bind
 5. Objects & Prototype — The Real Class
 6. Property Descriptors — defineProperty
-7. Coercion & Equality — `+`, `==`/`===`, ToPrimitive
+7. Coercion & Equality
 8. Arrays Without Magic
 9. Global Pollution & Strict Mode
 10. Event Loop — Stack, WebAPI, Queue
-11. Async Without Sugar
-12. Generators & Iterators — Manual State Machines
-13. Capstone — Build EventEmitter and Module from Primitives
-14. Shallow Copy & Deep Copy — Same Shell vs New Shell
+11. Errors & try/catch — Thrown Values, Caught
+12. Promises & then — the reaction machine
+13. Async & Await — the Spelling of the Chain
+14. Generators & Iterators — Manual State Machines
+15. Capstone — Build EventEmitter and Module from Primitives
+16. Shallow Copy & Deep Copy — Same Shell vs New Shell
 
 ## Development
 
@@ -47,7 +49,7 @@ Requires [Bun](https://bun.sh):
 ```bash
 bun install
 bun run dev          # dev server on :5180
-bun test             # 96 unit tests — content shape, tier-aware linter, storage, router
+bun test             # unit tests — content shape, tier-aware linter, storage, router
 bun scripts/verify-sandbox.js  # run every lesson snippet in the real sandbox
 bun run build        # single-file bundle in dist/ (vite-plugin-singlefile)
 bun scripts/e2e.js   # Playwright checks (needs: bunx playwright install chromium)

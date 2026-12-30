@@ -1,4 +1,4 @@
-// The final project: build the emitter from lesson 10, then a DOM helper with
+// The final project: build the emitter from lesson 15, then a DOM helper with
 // the same rules, and connect them. Each step is runnable.
 export const PROJECT_STEPS = [
   {

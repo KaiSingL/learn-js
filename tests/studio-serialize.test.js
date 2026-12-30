@@ -15,7 +15,7 @@ import { LESSONS } from "../src/data/lessons.js";
 const SOURCE = readFileSync(new URL("../src/data/lessons.js", import.meta.url), "utf8");
 
 describe("lessons.js scanner", function () {
-  test("finds 14 lessons with concept counts matching the imported module", function () {
+  test("finds every lesson with concept counts matching the imported module", function () {
     const scan = scanLessons(SOURCE);
     expect(scan.lessons.length).toBe(LESSONS.length);
     for (let i = 0; i < scan.lessons.length; i += 1) {

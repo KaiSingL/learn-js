@@ -259,11 +259,11 @@ export default function Project({ progress, onPlayground }) {
             <button
               type="button"
               onClick={function () {
-                navigate("/lesson/11");
+                navigate("/lesson/15");
               }}
               className="btn h-9 px-3"
             >
-              Lesson 11
+              Lesson 15
             </button>
             <button
               type="button"

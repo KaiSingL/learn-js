@@ -59,7 +59,7 @@ export const CHEATSHEET = [
   },
   {
     sugar: "structuredClone(obj)",
-    real: "var copy = deepCopy(obj); // hand-rolled recursion — lesson 14",
+    real: "var copy = deepCopy(obj); // hand-rolled recursion — lesson 16",
     why: "structuredClone is the built-in recursive deep copy.",
     cat: "object",
     defaults: "Deep: every nested object and array is brand-new, so nothing is shared with the original",

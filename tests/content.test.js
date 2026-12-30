@@ -135,7 +135,7 @@ describe("lesson code obeys the course rules", function () {
         // Concepts may use Tier 1 features explicitly (let/const notes),
         // matching the playground gate where only errors block Run.
         const errors = lintSource(concept.code).filter(function (violation) {
-          // Lesson 12 teaches async/await itself; its snippets carry the
+          // Lesson 13 teaches async/await itself; its snippets carry the
           // construct under discussion (same carve-out as let/const notes).
           return violation.severity === "error";
         });

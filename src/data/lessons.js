@@ -1866,7 +1866,7 @@ console.log(null === undefined); // -> false`,
       },
       {
         heading: "Object keys are always strings",
-        text: "Whatever you place inside obj[...] becomes a property key, and keys are strings: a number key 42 is stored as \"42\", and an object as a key is converted to its string form first — so every plain object lands on the same key: \"[object Object]\". One second key kind, Symbol, exists — lesson 12 uses one, Symbol.iterator, as a key. The rule to keep: every key you write becomes a string; a Symbol is the one kind you cannot reach by accident.",
+        text: "Whatever you place inside obj[...] becomes a property key, and keys are strings: a number key 42 is stored as \"42\", and an object as a key is converted to its string form first — so every plain object lands on the same key: \"[object Object]\". One second key kind, Symbol, exists — lesson 14 uses one, Symbol.iterator, as a key. The rule to keep: every key you write becomes a string; a Symbol is the one kind you cannot reach by accident.",
         purpose: "Watch two different object keys collapse into one string key.",
         code: `var box = {};
 var firstKeyObject = { id: 1 };
@@ -1993,7 +1993,7 @@ console.log(obj2["42"]); // "answer" — number keys become strings too`,
     checklist: [
       "Use === instead of == to avoid coercion",
       "Remember + coerces to string when either side is a string",
-      "Object keys are always strings (Symbol is lesson 12's exception)",
+      "Object keys are always strings (Symbol is lesson 14's exception)",
       "[] == ![] is true — both sides coerce to 0",
       "A number key like obj[42] is stored as obj[\"42\"]",
       "ToPrimitive calls valueOf first for +, toString for string contexts",
@@ -3517,7 +3517,7 @@ delay(30).then(function (ms) {
     tier: 0,
     sugarReplaces: "implicit promise wrapping, .then chains for sequential steps",
     intro:
-      "Lesson 12 built the machine: a promise holds a state, reactions queue as microtasks, and a returned promise hands the waiting job to the next then. This lesson names the spelling modern code uses for that machine. async before function wraps whatever the function returns into a promise. await suspends one function — the rest of it queues as a reaction — while the page keeps running. Neither adds a thread, a new queue, or magic: the same rules lesson 11 built, written top to bottom.",
+      "Lesson 12 built the machine: a promise holds a state, reactions queue as microtasks, and a returned promise hands the waiting job to the next then. This lesson names the spelling modern code uses for that machine. async before function wraps whatever the function returns into a promise. await suspends one function — the rest of it queues as a reaction — while the page keeps running. Neither adds a thread, a new queue, or magic: the same rules lesson 12 built, written top to bottom.",
     sugarPreview: {
       text: "In everyday code async and await sequence dependent steps and return a promise for the final value, and the lesson below takes apart how that spelling translates to then chains.",
       code: `async function loadProfileSummary() {
@@ -3596,7 +3596,7 @@ console.log("sync end");
   });
 }
 
-// the then spelling (lesson 11)
+// the then spelling (lesson 12)
 delay(20, "first").then(function (value) {
   console.log(value + " via then");
   return delay(10, "second");

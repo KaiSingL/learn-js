@@ -538,7 +538,7 @@ export default function Studio() {
           <div className="min-w-0">
             <h1 className="font-display text-lg font-bold leading-none tracking-tight">Concept Studio</h1>
             <p className="text-[11px] text-cs-muted mt-0.5">
-              14 lessons · {flat.length} concepts · dev tool — edits go through the merge CLI
+              {LESSONS.length} lessons · {flat.length} concepts · dev tool — edits go through the merge CLI
             </p>
           </div>
         </div>
