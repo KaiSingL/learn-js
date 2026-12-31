@@ -80,13 +80,16 @@ try {
   check((await page.locator("h1").first().innerText()).indexOf("Tier 0") !== -1, "rules route renders");
 
   await goto("#/lessons");
-  check((await page.locator("h1").first().innerText()).indexOf("Learn the real form") !== -1, "lessons route renders");
+  await page.waitForTimeout(300);
+  check(page.url().indexOf("#/lesson/1") !== -1, "lessons route opens one lesson", page.url());
+  check((await page.locator("#lesson-2").count()) === 0, "other lessons are not laid out on the page");
 
   await goto("#/lesson/5");
   await page.waitForTimeout(300);
   check(page.url().indexOf("lesson/5") !== -1, "lesson deep link keeps the hash");
   check((await page.locator("#lesson-5").count()) === 1, "lesson 5 card exists");
   check((await page.locator("#lesson-5").innerText()).indexOf("Objects & Prototype") !== -1, "lesson 5 is expanded");
+  check((await page.locator("#lesson-6").count()) === 0, "only lesson 5 is on the page");
 
   await goto("#/cheatsheet");
   check((await page.locator("h1").first().innerText()).indexOf("Sugar") !== -1, "cheatsheet route renders");
@@ -260,9 +263,7 @@ try {
   check((await page.locator("#lesson-1-concept-3").count()) === 1, "back returns one concept");
 
   console.log("\nLesson opens into its focused step");
-  await goto("#/lessons");
-  await page.waitForTimeout(400);
-  await page.locator("#lesson-12 > button").click();
+  await goto("#/lesson/12");
   await page.waitForTimeout(700);
   check(page.url().indexOf("#/lesson/12") !== -1, "opening a lesson navigates to it", page.url());
   check(
@@ -293,8 +294,7 @@ try {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await goto("");
   await page.screenshot({ path: join(shots, "overview-desktop.png"), fullPage: true });
-  await goto("#/lessons");
-  await page.locator("#lesson-1 > button").click();
+  await goto("#/lesson/1");
   await page.waitForTimeout(400);
   await page.screenshot({ path: join(shots, "lessons-desktop.png"), fullPage: true });
   await goto("#/playground?preset=example-proto");

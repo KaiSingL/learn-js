@@ -247,7 +247,7 @@ export default function Overview({ progress }) {
             }}
             className="btn h-9 px-3"
           >
-            All lessons
+            Open lesson
             <Icon name="arrowRight" size={13} />
           </button>
         </div>
