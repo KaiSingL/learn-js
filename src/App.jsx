@@ -212,7 +212,7 @@ export default function App() {
           className="mx-auto max-w-[980px] px-4 py-6 focus:outline-none lg:px-10 lg:py-12"
         >
           {page()}
-          <Footer />
+          {route.path === "/" ? <Footer /> : null}
         </main>
       </div>
 
