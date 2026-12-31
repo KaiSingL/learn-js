@@ -17,7 +17,7 @@ export function Prose({ text }) {
   return runs.map(function (run, index) {
     if (!run.code) return run.text;
     return (
-      <code key={index} className="mono rounded-[3px] bg-line/50 px-1 box-decoration-clone">
+      <code key={index} className="mono rounded-[3px] bg-line/50 box-decoration-clone">
         {renderChipText(run.text)}
       </code>
     );
