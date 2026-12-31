@@ -12,7 +12,7 @@ export function ConceptStep({ concept, index, total, lessonId, onPlayground }) {
             <div
               id={"lesson-" + lessonId + "-concept-" + (index + 1)}
               data-reading-anchor
-              className="rounded-panel border border-line bg-card p-4 lg:p-6"
+              className="bg-card p-1 lg:p-2"
             >
               <div className="mono mb-3 text-[10px] uppercase tracking-[0.14em] text-muted">
                 Concept {index + 1} of {total}: one idea, then next
@@ -48,7 +48,7 @@ export function ConceptStep({ concept, index, total, lessonId, onPlayground }) {
                 />
               ) : null}
               {concept.table ? (
-                <div className="scrollbar-auto-hide mt-3 overflow-x-auto rounded-md border border-line bg-card2">
+                <div className="scrollbar-auto-hide mt-3 overflow-x-auto bg-card">
                   <table className="w-full min-w-[620px] border-collapse text-left text-[12px] leading-[1.6]">
                     <thead>
                       <tr className="border-b border-line">

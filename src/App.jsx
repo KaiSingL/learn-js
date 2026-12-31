@@ -211,7 +211,7 @@ export default function App() {
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto h-full max-w-[980px] px-4 py-6 focus:outline-none lg:px-10 lg:py-12"
+          className="mx-auto h-full max-w-[980px] px-0 py-3 focus:outline-none sm:px-4 sm:py-6 lg:px-10 lg:py-12"
         >
           {page()}
           {route.path === "/" ? <Footer /> : null}

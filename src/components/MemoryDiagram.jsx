@@ -138,7 +138,7 @@ function PeleGraph({ diagram, onFailed }) {
   );
 
   return (
-    <div className="mt-3 overflow-hidden rounded-md border border-line bg-card2 px-3 py-3">
+    <div className="mt-3 overflow-hidden bg-card">
       <div
         ref={containerRef}
         className="pele overflow-x-auto [&_svg]:mx-auto [&_svg]:max-w-full"
@@ -202,7 +202,7 @@ export default function MemoryDiagram({ kind }) {
 
   return (
     <>
-      <figure className="mt-3 overflow-hidden rounded-md border border-line bg-card2 px-3 py-3">
+      <figure className="mt-3 overflow-hidden bg-card">
         <button
           type="button"
           onClick={function () { setZoom(1); setFullscreen(true); }}
@@ -242,7 +242,7 @@ export default function MemoryDiagram({ kind }) {
               <button type="button" className="btn btn-accent h-9 px-3 text-[12px]" onClick={function () { setFullscreen(false); }}>Close</button>
             </div>
           </div>
-          <div ref={zoomAreaRef} className="scrollbar-auto-hide flex min-h-0 flex-1 cursor-zoom-in items-center justify-center overflow-auto rounded-panel border border-line bg-card2 p-4">
+          <div ref={zoomAreaRef} className="scrollbar-auto-hide flex min-h-0 flex-1 cursor-zoom-in items-center justify-center overflow-auto bg-card p-4">
             <div
               className="mx-auto w-full max-w-[1100px] origin-center transition-transform"
               style={{ transform: "scale(" + zoom + ")" }}

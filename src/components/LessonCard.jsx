@@ -86,7 +86,7 @@ export default function LessonCard({
       id={"lesson-" + lesson.id}
       data-reading-anchor
       className={
-        "group flex h-full min-h-0 flex-col overflow-hidden rounded-card border bg-card transition-colors " +
+        "group flex h-full min-h-0 flex-col overflow-hidden border-y bg-card transition-colors sm:rounded-card sm:border " +
         (expanded ? "border-accent/30" : "border-line hover:border-line/80")
       }
     >
@@ -140,9 +140,9 @@ export default function LessonCard({
       ) : (
         <div
           id={"lesson-body-" + lesson.id}
-          className="anim-fade-in flex min-h-0 flex-1 flex-col border-t border-line bg-card2/40"
+          className="anim-fade-in flex min-h-0 flex-1 flex-col border-t border-line bg-card"
         >
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col p-4 sm:p-5 lg:p-6">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col p-3 sm:p-5 lg:p-6">
             <div className="mb-4 shrink-0">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <div className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
@@ -217,7 +217,7 @@ export default function LessonCard({
             <div
               id={"lesson-" + lesson.id + "-exercise"}
               data-reading-anchor
-              className="rounded-panel border border-line bg-card p-4"
+              className="bg-card p-1 sm:p-2"
             >
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -366,7 +366,7 @@ export default function LessonCard({
             ) : null}
             </div>
 
-            <div className="mt-4 shrink-0 rounded-panel border border-line bg-card p-2">
+            <div className="mt-4 shrink-0 border-t border-line bg-card p-2">
               <div className="mb-2 px-1">
                 <div className="mb-1.5 flex items-center justify-between gap-3">
                   <span className="mono truncate text-[10px] uppercase tracking-wide text-muted">

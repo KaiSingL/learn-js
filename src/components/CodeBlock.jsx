@@ -98,13 +98,13 @@ export default function CodeBlock({
   return (
     <div
       className={
-        "relative overflow-hidden rounded-lg border border-line bg-card2 " +
+        "relative overflow-hidden bg-card " +
         (minimal ? "" : "mt-3 ") +
         className
       }
     >
       {label ? (
-        <div className="flex items-center justify-between gap-2 border-b border-line bg-card px-3 py-2">
+        <div className="flex items-center justify-between gap-2 bg-card px-1 py-2">
           <span className="mono truncate text-[10px] uppercase tracking-[0.12em] text-muted">
             {label}
           </span>
