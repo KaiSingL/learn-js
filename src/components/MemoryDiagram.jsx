@@ -112,10 +112,9 @@ const DIAGRAMS = {
   },
 };
 
-export default function MemoryDiagram({ kind }) {
-  const diagram = DIAGRAMS[kind];
+function PeleGraph({ diagram, onFailed }) {
   const containerRef = useRef(null);
-  const [failed, setFailed] = useState(false);
+
 
   useEffect(
     function () {
@@ -128,19 +127,17 @@ export default function MemoryDiagram({ kind }) {
           }
         })
         .catch(function () {
-          if (!cancelled) setFailed(true);
+          if (!cancelled && onFailed) onFailed();
         });
       return function () {
         cancelled = true;
       };
     },
-    [diagram]
+    [diagram, onFailed]
   );
 
-  if (!diagram) return null;
-
   return (
-    <figure className="mt-3 overflow-hidden rounded-md border border-line bg-card2 px-3 py-3">
+    <div className="mt-3 overflow-hidden rounded-md border border-line bg-card2 px-3 py-3">
       <div
         ref={containerRef}
         className="pele overflow-x-auto [&_svg]:mx-auto [&_svg]:max-w-full"
@@ -158,14 +155,84 @@ export default function MemoryDiagram({ kind }) {
         }}
         aria-label={diagram.caption}
       />
-      {failed ? (
-        <pre className="mono overflow-x-auto whitespace-pre-wrap text-[11px] leading-[1.6] text-muted">
-          {diagram.source}
-        </pre>
+    </div>
+  );
+}
+
+export default function MemoryDiagram({ kind }) {
+  const diagram = DIAGRAMS[kind];
+  const [failed, setFailed] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [zoom, setZoom] = useState(1);
+
+  useEffect(
+    function () {
+      if (!fullscreen) return undefined;
+      function onKeyDown(event) {
+        if (event.key === "Escape") setFullscreen(false);
+        if (event.key === "+" || event.key === "=") setZoom(function (value) { return Math.min(3, value + 0.25); });
+        if (event.key === "-") setZoom(function (value) { return Math.max(0.5, value - 0.25); });
+      }
+      window.addEventListener("keydown", onKeyDown);
+      return function () { window.removeEventListener("keydown", onKeyDown); };
+    },
+    [fullscreen]
+  );
+
+  if (!diagram) return null;
+
+  return (
+    <>
+      <figure className="mt-3 overflow-hidden rounded-md border border-line bg-card2 px-3 py-3">
+        <button
+          type="button"
+          onClick={function () { setZoom(1); setFullscreen(true); }}
+          className="block w-full cursor-zoom-in text-left"
+          aria-label="Open diagram full screen"
+          title="Click to view full screen"
+        >
+          <PeleGraph diagram={diagram} onFailed={function () { setFailed(true); }} />
+        </button>
+        {failed ? (
+          <pre className="mono overflow-x-auto whitespace-pre-wrap text-[11px] leading-[1.6] text-muted">
+            {diagram.source}
+          </pre>
+        ) : null}
+        <figcaption className="mono mt-2 flex items-start justify-between gap-3 text-[10px] leading-[1.5] text-muted">
+          <span>{diagram.caption}</span>
+          <span className="shrink-0 uppercase tracking-wide">Click to enlarge</span>
+        </figcaption>
+      </figure>
+
+      {fullscreen ? (
+        <div
+          className="fixed inset-0 z-[80] flex flex-col bg-ink p-4 lg:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Diagram full screen"
+        >
+          <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
+            <div className="mono text-[11px] uppercase tracking-[0.14em] text-muted">
+              Diagram · {Math.round(zoom * 100)}%
+            </div>
+            <div className="flex items-center gap-2">
+              <button type="button" className="btn h-9 px-3 text-[12px]" onClick={function () { setZoom(function (value) { return Math.max(0.5, value - 0.25); }); }} aria-label="Zoom out">−</button>
+              <button type="button" className="btn h-9 px-3 text-[12px]" onClick={function () { setZoom(1); }}>Reset</button>
+              <button type="button" className="btn h-9 px-3 text-[12px]" onClick={function () { setZoom(function (value) { return Math.min(3, value + 0.25); }); }} aria-label="Zoom in">+</button>
+              <button type="button" className="btn btn-accent h-9 px-3 text-[12px]" onClick={function () { setFullscreen(false); }}>Close</button>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-auto rounded-panel border border-line bg-card2 p-4">
+            <div
+              className="origin-top-left transition-transform"
+              style={{ transform: "scale(" + zoom + ")", width: 100 / zoom + "%" }}
+            >
+              <PeleGraph diagram={diagram} />
+            </div>
+          </div>
+          <p className="mono mt-3 shrink-0 text-[11px] leading-[1.6] text-muted">{diagram.caption}</p>
+        </div>
       ) : null}
-      <figcaption className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-        {diagram.caption}
-      </figcaption>
-    </figure>
+    </>
   );
 }
