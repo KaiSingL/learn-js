@@ -47,11 +47,11 @@ export default function MobileNav({
   return (
     <>
       <header
-        className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-ink px-4 lg:hidden"
+        className="sticky top-0 z-30 flex h-11 items-center justify-between border-b border-line bg-ink px-3 lg:hidden"
         style={{ paddingTop: "var(--safe-top)" }}
       >
         <a href="#/" className="flex items-center gap-2.5" aria-label="Learn JS home">
-          <img src="./icon.png" alt="" className="h-[26px] w-[26px] rounded-[6px]" />
+          <img src="./icon.png" alt="" className="h-[22px] w-[22px] rounded-[6px]" />
           <span className="text-[13px] font-bold tracking-[0.14em]">LEARN.JS</span>
         </a>
         <button
@@ -59,7 +59,7 @@ export default function MobileNav({
           onClick={onOpen}
           aria-label="Open menu"
           aria-expanded={open}
-          className="btn h-9 w-9 border-line bg-card"
+          className="btn h-8 w-8 border-line bg-card"
         >
           <span className="space-y-1">
             <span className="block h-0.5 w-4 bg-paper" />

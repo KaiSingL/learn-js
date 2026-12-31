@@ -207,11 +207,11 @@ export default function App() {
         }}
       />
 
-      <div className={"lg:ml-[280px]" + (route.path === "/lesson" || route.path === "/lessons" ? " h-[calc(100dvh-3.5rem)] lg:h-dvh" : "")}>
+      <div className={"lg:ml-[280px]" + (route.path === "/lesson" || route.path === "/lessons" ? " h-[calc(100dvh-2.75rem)] lg:h-dvh" : "")}>
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto h-full max-w-[980px] px-0 py-3 focus:outline-none sm:px-4 sm:py-6 lg:px-10 lg:py-12"
+          className="mx-auto h-full max-w-[980px] px-0 py-1.5 focus:outline-none sm:px-4 sm:py-6 lg:px-10 lg:py-12"
         >
           {page()}
           {route.path === "/" ? <Footer /> : null}

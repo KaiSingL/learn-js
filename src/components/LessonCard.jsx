@@ -91,7 +91,7 @@ export default function LessonCard({
         (expanded ? "border-accent/30" : "border-line hover:border-line/80")
       }
     >
-      <div className="flex w-full shrink-0 items-start px-3 py-2 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
+      <div className="flex w-full shrink-0 items-start px-3 py-1.5 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
         <div className="flex min-w-0 gap-3 sm:gap-4 lg:gap-5">
           <span
             className={
@@ -107,7 +107,7 @@ export default function LessonCard({
           </span>
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="text-[14px] font-semibold leading-[1.25] sm:text-[15px] lg:text-[16px]">
+              <span className="text-[13px] font-semibold sm:text-[15px] leading-[1.25] sm:text-[15px] lg:text-[16px]">
                 {lesson.title}
               </span>
               <span className="mono hidden rounded-full border border-line bg-card2 px-2 py-0.5 md:inline-flex text-[9.5px] uppercase tracking-wide text-muted">
@@ -374,7 +374,7 @@ export default function LessonCard({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <div className="grid grid-cols-[1fr_1fr] sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
               <button
                 type="button"
                 disabled={stepIndex === 0 && isFirst}
@@ -382,12 +382,12 @@ export default function LessonCard({
                   if (stepIndex > 0) goToStep(stepIndex - 1);
                   else onNavigate("/lesson/" + (lesson.id - 1));
                 }}
-                className="mono flex h-10 min-w-0 items-center justify-center gap-1.5 truncate rounded-md sm:h-11 border border-line bg-card2 px-3 text-[10px] uppercase tracking-wide text-muted transition-colors hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
+                className="mono flex h-9 min-w-0 items-center justify-center gap-1.5 truncate rounded-md sm:h-11 border border-line bg-card2 px-3 text-[10px] uppercase tracking-wide text-muted transition-colors hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="arrowLeft" size={12} />
                 {stepIndex > 0 ? "Back: " + steps[stepIndex - 1].label : "Prev lesson"}
               </button>
-              <span className="mono px-1 text-[10px] text-muted">
+              <span className="mono hidden px-1 text-[10px] text-muted sm:block">
                 {stepIndex + 1}/{steps.length}
               </span>
               <button
@@ -397,7 +397,7 @@ export default function LessonCard({
                   if (stepIndex < steps.length - 1) goToStep(stepIndex + 1);
                   else onNavigate("/lesson/" + (lesson.id + 1));
                 }}
-                className="btn btn-accent flex h-10 min-w-0 items-center justify-center gap-1.5 truncate px-3 text-[10px] sm:h-11 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn btn-accent flex h-9 min-w-0 items-center justify-center gap-1.5 truncate px-3 text-[10px] sm:h-11 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {stepIndex < steps.length - 1 ? "Next: " + steps[stepIndex + 1].label : "Next lesson"}
                 <Icon name="arrowRight" size={12} />
