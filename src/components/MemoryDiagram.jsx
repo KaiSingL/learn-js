@@ -320,44 +320,44 @@ export default function MemoryDiagram({ kind }) {
   if (kind === "shallow-copy") {
     return (
       <div className="mt-3 rounded-md border border-line bg-card2 px-3 py-3">
-        <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-md border border-line bg-card px-2.5 py-2">
             <div className="mono mb-1.5 text-[9.5px] uppercase tracking-[0.12em] text-muted">
-              original
+              original shell
             </div>
             <div className="flex flex-col items-start gap-1.5">
               <span className="mono rounded border border-line bg-card2 px-1.5 py-0.5 text-[11px] text-paper">
-                {'name : "Ada", copied by value'}
+                {'name: "Ada"'}
               </span>
               <span className="mono rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent">
-                tags, copied by reference
+                tags: reference copied
               </span>
             </div>
           </div>
           <div className="rounded-md border border-line bg-card px-2.5 py-2">
             <div className="mono mb-1.5 text-[9.5px] uppercase tracking-[0.12em] text-muted">
-              shallow · new shell
+              shallow copy: new shell
             </div>
             <div className="flex flex-col items-start gap-1.5">
               <span className="mono rounded border border-line bg-card2 px-1.5 py-0.5 text-[11px] text-paper">
-                {'name : "Alan", disconnected'}
+                {'name: "Alan", disconnected'}
               </span>
               <span className="mono rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent">
-                tags, same branch
+                tags: same reference
               </span>
             </div>
           </div>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Arrow className="text-accent" />
-          <Arrow className="text-accent" />
-          <span className="mono rounded-md border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] text-accent">
-            {`[ "dev", "js", "copy" ], one array behind both tags`}
-          </span>
+        <div className="grid grid-cols-2 text-center text-accent" aria-hidden="true">
+          <span className="text-[16px] leading-none">↓</span>
+          <span className="text-[16px] leading-none">↓</span>
+        </div>
+        <div className="mono rounded-md border border-accent/40 bg-accent/10 px-2.5 py-2 text-center text-[11px] text-accent">
+          shared tags array: [ &quot;dev&quot;, &quot;js&quot;, &quot;copy&quot; ]
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-          top-level primitives disconnected; the nested branch stayed shared, two shells, one
-          array
+          Two shells, one shared nested array. Changing name affects one shell; pushing to tags
+          is visible through both.
         </p>
       </div>
     );
