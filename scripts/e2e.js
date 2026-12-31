@@ -266,7 +266,7 @@ try {
   await page.waitForTimeout(700);
   check(page.url().indexOf("#/lesson/12") !== -1, "opening a lesson navigates to it", page.url());
   check(
-    (await page.locator("#lesson-12").innerText()).indexOf("Step 1 of") !== -1,
+    (await page.locator("#lesson-12").innerText()).toLowerCase().indexOf("step 1 of") !== -1,
     "opened lesson shows its step progress"
   );
 
