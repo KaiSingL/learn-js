@@ -222,7 +222,7 @@ export default function MemoryDiagram({ kind }) {
               <button type="button" className="btn btn-accent h-9 px-3 text-[12px]" onClick={function () { setFullscreen(false); }}>Close</button>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-auto rounded-panel border border-line bg-card2 p-4">
+          <div className="scrollbar-auto-hide min-h-0 flex-1 overflow-auto rounded-panel border border-line bg-card2 p-4">
             <div
               className="origin-top-left transition-transform"
               style={{ transform: "scale(" + zoom + ")", width: 100 / zoom + "%" }}

@@ -174,7 +174,7 @@ export default function LessonCard({
               </div>
             </div>
 
-            <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto pr-1">
+            <div ref={bodyRef} className="scrollbar-auto-hide min-h-0 flex-1 overflow-y-auto pr-1">
             {step.id === "mystery" ? <MysteryPrediction lesson={lesson} /> : null}
 
             {step.id === "sugar" ? (
