@@ -39,25 +39,15 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-3 rounded-panel border border-line bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
-            Lesson {lesson.id} of {LESSONS.length}
-          </div>
-          <p className="mt-1 text-[12.5px] leading-[1.6] text-muted">
-            <span className="hidden lg:inline">Use the side panel to switch lessons.</span>
-            <span className="lg:hidden">Use the menu to switch lessons.</span>{" "}
-            One focused step at a time.
-          </p>
+      <div className="mb-3 flex items-center justify-between gap-4 px-1">
+        <div className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
+          Lesson {lesson.id} of {LESSONS.length}
         </div>
-        <div className="w-full sm:w-[220px]">
-          <div className="mb-2 flex items-center justify-between">
-            <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted">Completed</span>
-            <span className="mono text-[10px]">
-              {done} / {LESSONS.length}
-            </span>
-          </div>
+        <div className="flex w-[180px] items-center gap-3">
           <ProgressBar value={done} total={LESSONS.length} label="Lessons completed" />
+          <span className="mono shrink-0 text-[10px] text-muted">
+            {done} / {LESSONS.length}
+          </span>
         </div>
       </div>
 
