@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { LESSONS } from "../data/lessons.js";
 import { countDone } from "../lib/progress.js";
 import LessonCard from "./LessonCard.jsx";
-import { ProgressBar } from "./PageHeader.jsx";
 
 // One lesson per page. Switching lessons belongs to the desktop sidebar and
 // the mobile menu, so the reading surface never carries all 16 cards.
@@ -39,18 +38,6 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="mb-1.5 flex shrink-0 sm:mb-3 items-center justify-between gap-4 px-4 sm:px-1">
-        <div className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
-          Lesson {lesson.id} of {LESSONS.length}
-        </div>
-        <div className="flex w-[120px] sm:w-[180px] items-center gap-3">
-          <ProgressBar value={done} total={LESSONS.length} label="Lessons completed" />
-          <span className="mono shrink-0 text-[10px] text-muted">
-            {done} / {LESSONS.length}
-          </span>
-        </div>
-      </div>
-
       <LessonCard
         key={lesson.id}
         lesson={lesson}
@@ -63,6 +50,8 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
         onNavigate={onNavigate}
         isFirst={index === 0}
         isLast={index === LESSONS.length - 1}
+        completedCount={done}
+        totalCount={LESSONS.length}
       />
     </div>
   );

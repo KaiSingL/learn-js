@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Prose } from "../lib/proseCode.jsx";
 import CodeBlock from "./CodeBlock.jsx";
 import Playground from "./Playground.jsx";
+import { ProgressBar } from "./PageHeader.jsx";
 import { ConceptStep } from "./Concepts.jsx";
 import Icon from "./Icon.jsx";
 import { MyModel, MysteryPrediction, scheduleWrongAnswer } from "./LearningLoop.jsx";
@@ -16,6 +17,8 @@ export default function LessonCard({
   onNavigate,
   isFirst,
   isLast,
+  completedCount,
+  totalCount,
 }) {
   const [showSolutions, setShowSolutions] = useState(false);
   const bodyRef = useRef(null);
@@ -91,7 +94,7 @@ export default function LessonCard({
         (expanded ? "border-accent/30" : "border-line hover:border-line/80")
       }
     >
-      <div className="flex w-full shrink-0 items-start px-3 py-1.5 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
+      <div className="flex w-full shrink-0 items-center justify-between gap-3 px-3 py-1.5 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
         <div className="flex min-w-0 gap-3 sm:gap-4 lg:gap-5">
           <span
             className={
@@ -130,6 +133,14 @@ export default function LessonCard({
             </span>
           </span>
         </div>
+        {totalCount ? (
+          <div className="flex w-[92px] shrink-0 items-center gap-2 sm:w-[150px]" aria-label={"Lesson " + lesson.id + " of " + totalCount + ", " + completedCount + " completed"}>
+            <ProgressBar value={completedCount} total={totalCount} label="Lessons completed" />
+            <span className="mono shrink-0 text-[10px] text-muted">
+              {completedCount}/{totalCount}
+            </span>
+          </div>
+        ) : null}
       </div>
 
       {!expanded ? (
