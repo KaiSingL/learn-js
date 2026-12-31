@@ -158,7 +158,9 @@ export default function App() {
   return (
     <div
       className={
-        "min-h-dvh bg-ink text-paper antialiased" + (underlineCaps ? " read-upper" : "")
+        "min-h-dvh bg-ink text-paper antialiased" +
+        (underlineCaps ? " read-upper" : "") +
+        (route.path === "/lesson" || route.path === "/lessons" ? " h-dvh overflow-hidden" : "")
       }
     >
       <button
@@ -205,11 +207,11 @@ export default function App() {
         }}
       />
 
-      <div className="lg:ml-[280px]">
+      <div className={"lg:ml-[280px]" + (route.path === "/lesson" || route.path === "/lessons" ? " h-[calc(100dvh-3.5rem)] lg:h-dvh" : "")}>
         <main
           id="main"
           tabIndex={-1}
-          className="mx-auto max-w-[980px] px-4 py-6 focus:outline-none lg:px-10 lg:py-12"
+          className="mx-auto h-full max-w-[980px] px-4 py-6 focus:outline-none lg:px-10 lg:py-12"
         >
           {page()}
           {route.path === "/" ? <Footer /> : null}
