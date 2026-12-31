@@ -17,10 +17,11 @@ Rule #0: **If you cannot write it with `var` + `function` + `prototype`, you do 
 | Section | What it does |
 | --- | --- |
 | **Rules** | The three-tier ruleset, with the hidden default each Tier 1 feature carries |
-| **Lessons** | 16 lessons, each opening with the sugar you will use, then concept segments — one idea and one purpose-labelled runnable example each, an exercise with a starter and runnable solutions, a checklist, and a knowledge check. Completed lessons, quiz answers and reading position persist in localStorage |
+| **Lessons** | 16 lessons, each opening with a mystery prediction and the sugar you will use, then concept segments — one idea and one purpose-labelled runnable example each, an exercise with a starter and runnable solutions, a checklist, and a knowledge check. Completed lessons, quiz answers and reading position persist in localStorage |
 | **Cheatsheet** | Sugar → real mapping, plus a table of hidden defaults that bite |
 | **De-sugar Lab** | Paste modern sugar, get tier-tagged analysis and the Tier 0/1 equivalent |
 | **Playground** | Runs your code in a sandboxed worker/iframe; Tier 2 sugar blocks Run, Tier 1 runs fine with notes |
+| **Review queue** | Missed questions and your own lesson models return after 1, 3, 7, 14 and 30 days for recall before rereading |
 | **Final project** | EventEmitter and a DOM helper built from primitives, then wired together |
 
 ## Curriculum (16 lessons)

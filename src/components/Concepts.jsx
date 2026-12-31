@@ -1,6 +1,7 @@
 import CodeBlock from "./CodeBlock.jsx";
 import MemoryDiagram from "./MemoryDiagram.jsx";
 import { Prose } from "../lib/proseCode.jsx";
+import { scheduleWrongAnswer } from "./LearningLoop.jsx";
 import Quiz from "./Quiz.jsx";
 
 // The migrated lesson body: numbered concept segments, one idea each.
@@ -58,6 +59,15 @@ export default function Concepts({ concepts, lessonId, onPlayground }) {
                     items={[concept.check]}
                     id={"lesson-" + lessonId + "-concept-" + concept.heading}
                     label="Quick check"
+                    onAnswer={function (item, correct) {
+                      if (!correct) {
+                        scheduleWrongAnswer(
+                          lessonId,
+                          "lesson-" + lessonId + "-concept-" + concept.heading,
+                          item
+                        );
+                      }
+                    }}
                   />
                 </div>
               ) : null}

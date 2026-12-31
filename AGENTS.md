@@ -12,7 +12,7 @@ Working rules for this repo, learned the hard way.
 - Terse must not mean unclear: a single-sentence concept must still be
   self-explanatory. No dangling referents ("a method that always walks" —
   name the methods: map/filter/reduce), no term from a later lesson without
-  a named pointer ("Symbol, lesson 12"), and every term the heading promises
+  a named pointer ("Symbol, lesson 14"), and every term the heading promises
   must appear complete in the text (a "state machine" heading needs all
   three states named, not two). When a compressed phrase hides reasoning
   that took two facts to get ("by queue time"), expand the steps instead.
@@ -56,7 +56,7 @@ Working rules for this repo, learned the hard way.
   lesson unless something is judged necessary.
 - Trace the chain to the bottom: the terms inside a new concept's own
   explanation must resolve backward too. Every pointer ("Symbol, lesson
-  12", "the rule the previous concept taught") must name a real concept or
+  14", "the rule the previous concept taught") must name a real concept or
   lesson that exists — vague toward a later lesson is a bug, not a hedge.
 
 ## Studio theming (src/studio)

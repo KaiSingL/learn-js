@@ -3,6 +3,7 @@ import { Prose } from "../lib/proseCode.jsx";
 import CodeBlock from "./CodeBlock.jsx";
 import Concepts from "./Concepts.jsx";
 import Icon from "./Icon.jsx";
+import { MyModel, MysteryPrediction, scheduleWrongAnswer } from "./LearningLoop.jsx";
 import Quiz from "./Quiz.jsx";
 
 export default function LessonCard({
@@ -102,6 +103,8 @@ export default function LessonCard({
           className="anim-fade-in border-t border-line bg-card2/40"
         >
           <div className="min-w-0 space-y-5 p-5 lg:p-6">
+            <MysteryPrediction lesson={lesson} />
+
             <div>
               <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">Goal</div>
               <p className="text-[13px] leading-[1.85] text-paper/80">
@@ -250,7 +253,16 @@ export default function LessonCard({
               <p className="mono text-[11px] leading-[1.75]">{lesson.realTalk}</p>
             </div>
 
-            <Quiz items={lesson.quiz} id={"lesson-" + lesson.id + "-quiz"} label={"Lesson " + lesson.id + " check"} />
+            <Quiz
+              items={lesson.quiz}
+              id={"lesson-" + lesson.id + "-quiz"}
+              label={"Lesson " + lesson.id + " check"}
+              onAnswer={function (item, correct) {
+                if (!correct) scheduleWrongAnswer(lesson.id, "lesson-" + lesson.id + "-quiz", item);
+              }}
+            />
+
+            <MyModel lesson={lesson} />
 
             <button
               type="button"

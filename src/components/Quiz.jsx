@@ -8,7 +8,7 @@ import Icon from "./Icon.jsx";
 // A quiz or inline check. When `id` is provided the answers persist to
 // localStorage and are restored on reload; the DOM container id becomes
 // "quiz-" + id (sanitized) so tests can target a specific quiz.
-export default function Quiz({ items: sourceItems, id, label = "Knowledge check" }) {
+export default function Quiz({ items: sourceItems, id, label = "Knowledge check", onAnswer }) {
   const items = useMemo(
     function () {
       return shuffleQuizItems(sourceItems, (id || label) + "");
@@ -55,6 +55,7 @@ export default function Quiz({ items: sourceItems, id, label = "Knowledge check"
     for (const key in picked) next[key] = picked[key];
     next[question] = option;
     writeThrough(next);
+    if (onAnswer) onAnswer(items[question], option === items[question].answer, question);
   }
 
   function reset() {

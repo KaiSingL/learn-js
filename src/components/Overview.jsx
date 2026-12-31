@@ -5,6 +5,8 @@ import { countDone } from "../lib/progress.js";
 import { Prose } from "../lib/proseCode.jsx";
 import { navigate } from "../lib/router.js";
 import Icon from "./Icon.jsx";
+import { ReviewQueue } from "./LearningLoop.jsx";
+import { dueReviews, readLearningLoop } from "../lib/learningLoop.js";
 import { Pill, ProgressBar } from "./PageHeader.jsx";
 
 const SUGAR = "const inc = () => ++count";
@@ -18,6 +20,8 @@ export default function Overview({ progress }) {
     return lesson.id;
   });
   const done = countDone(progress.completed, ids);
+  const dueCount =
+    typeof window === "undefined" ? 0 : dueReviews(readLearningLoop(window.localStorage)).length;
   const next = (function () {
     for (let i = 0; i < LESSONS.length; i += 1) {
       if (!progress.isDone(LESSONS[i].id)) return LESSONS[i];
@@ -84,26 +88,35 @@ export default function Overview({ progress }) {
                   (done === LESSONS.length ? " anim-settle" : "")
                 }
               >
-                {done === 0
-                  ? "Start at the beginning"
-                  : done === LESSONS.length
-                    ? "You finished every lesson"
-                    : "Continue where you left off"}
+                {dueCount > 0
+                  ? "Your next two minutes"
+                  : done === 0
+                    ? "Start at the beginning"
+                    : done === LESSONS.length
+                      ? "You finished every lesson"
+                      : "Continue where you left off"}
               </div>
               <div className="mt-1 truncate text-[13px] text-paper">
-                {done === LESSONS.length
-                  ? "Now build the final project."
-                  : "Lesson " + next.id + " — " + next.title}
+                {dueCount > 0
+                  ? "Retrieve " + dueCount + (dueCount === 1 ? " memory" : " memories") + " before rereading."
+                  : done === LESSONS.length
+                    ? "Now build the final project."
+                    : "Lesson " + next.id + " mystery — predict first, then read."}
               </div>
             </div>
             <button
               type="button"
               onClick={function () {
-                navigate(done === LESSONS.length ? "/project" : "/lesson/" + next.id);
+                if (dueCount > 0) {
+                  const queue = document.getElementById("review-queue");
+                  if (queue) queue.scrollIntoView({ behavior: "smooth", block: "start" });
+                } else {
+                  navigate(done === LESSONS.length ? "/project" : "/lesson/" + next.id);
+                }
               }}
               className="btn btn-accent h-9 shrink-0 px-4"
             >
-              {done === LESSONS.length ? "Open project" : "Continue"}
+              {dueCount > 0 ? "Review now" : done === LESSONS.length ? "Open project" : "Continue"}
               <Icon name="arrowRight" size={13} />
             </button>
           </div>
@@ -115,6 +128,8 @@ export default function Overview({ progress }) {
           </div>
         </div>
       </section>
+
+      <ReviewQueue />
 
       <section>
         <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_0.8fr]">
