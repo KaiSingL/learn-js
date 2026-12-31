@@ -91,11 +91,11 @@ export default function LessonCard({
         (expanded ? "border-accent/30" : "border-line hover:border-line/80")
       }
     >
-      <div className="flex w-full shrink-0 items-start px-5 py-4 lg:px-6 lg:py-5">
-        <div className="flex min-w-0 gap-4 lg:gap-5">
+      <div className="flex w-full shrink-0 items-start px-3 py-2 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
+        <div className="flex min-w-0 gap-3 sm:gap-4 lg:gap-5">
           <span
             className={
-              "mono flex h-fit shrink-0 items-center rounded border px-2 py-1.5 text-[12px] font-bold leading-none " +
+              "mono hidden h-fit shrink-0 sm:flex items-center rounded border px-2 py-1.5 text-[12px] font-bold leading-none " +
               (expanded
                 ? "border-accent bg-accent text-black"
                 : done
@@ -107,25 +107,25 @@ export default function LessonCard({
           </span>
           <span className="min-w-0">
             <span className="flex flex-wrap items-center gap-2">
-              <span className="text-[15px] font-semibold leading-[1.25] lg:text-[16px]">
+              <span className="text-[14px] font-semibold leading-[1.25] sm:text-[15px] lg:text-[16px]">
                 {lesson.title}
               </span>
-              <span className="mono rounded-full border border-line bg-card2 px-2 py-0.5 text-[9.5px] uppercase tracking-wide text-muted">
+              <span className="mono hidden rounded-full border border-line bg-card2 px-2 py-0.5 md:inline-flex text-[9.5px] uppercase tracking-wide text-muted">
                 {lesson.sugarReplaces}
               </span>
               {lesson.tier === 1 ? (
-                <span className="mono inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 text-[9.5px] uppercase tracking-wide text-accent">
+                <span className="mono hidden items-center gap-1 rounded-full border border-accent/30 sm:inline-flex bg-accent/10 px-2 py-0.5 text-[9.5px] uppercase tracking-wide text-accent">
                   tier 1 · hidden default
                 </span>
               ) : null}
               {done ? (
-                <span className="mono inline-flex items-center gap-1 rounded-full border border-good/30 bg-good/10 px-2 py-0.5 text-[9.5px] uppercase tracking-wide text-good">
+                <span className="mono hidden items-center gap-1 rounded-full border border-good/30 sm:inline-flex bg-good/10 px-2 py-0.5 text-[9.5px] uppercase tracking-wide text-good">
                   <Icon name="check" size={10} />
                   complete
                 </span>
               ) : null}
             </span>
-            <span className="mt-1.5 block text-[12.5px] leading-[1.65] text-muted">
+            <span className="mt-1.5 hidden text-[12.5px] leading-[1.65] text-muted sm:block">
               <Prose text={lesson.goal} />
             </span>
           </span>
@@ -143,9 +143,9 @@ export default function LessonCard({
           id={"lesson-body-" + lesson.id}
           className="anim-fade-in flex min-h-0 flex-1 flex-col border-t border-line bg-card"
         >
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col p-3 sm:p-5 lg:p-6">
-            <div className="mb-4 shrink-0">
-              <div className="mb-2 flex items-center justify-between gap-3">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2 sm:p-5 lg:p-6">
+            <div className="mb-2 shrink-0 sm:mb-4">
+              <div className="mb-2 hidden items-center justify-between gap-3 sm:flex">
                 <div className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   Step {stepIndex + 1} of {steps.length} · {step.label}
                 </div>
@@ -347,9 +347,9 @@ export default function LessonCard({
             ) : null}
             </div>
 
-            <div className="mt-4 shrink-0 border-t border-line bg-card p-2">
+            <div className="mt-2 shrink-0 border-t border-line bg-card p-1 sm:mt-4 sm:p-2">
               <div className="mb-2 px-1">
-                <div className="mb-1.5 flex items-center justify-between gap-3">
+                <div className="mb-1.5 hidden items-center justify-between gap-3 sm:flex">
                   <span className="mono truncate text-[10px] uppercase tracking-wide text-muted">
                     {step.label}
                   </span>
@@ -382,7 +382,7 @@ export default function LessonCard({
                   if (stepIndex > 0) goToStep(stepIndex - 1);
                   else onNavigate("/lesson/" + (lesson.id - 1));
                 }}
-                className="mono flex h-11 items-center justify-center gap-1.5 rounded-md border border-line bg-card2 px-3 text-[10px] uppercase tracking-wide text-muted transition-colors hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
+                className="mono flex h-10 min-w-0 items-center justify-center gap-1.5 truncate rounded-md sm:h-11 border border-line bg-card2 px-3 text-[10px] uppercase tracking-wide text-muted transition-colors hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Icon name="arrowLeft" size={12} />
                 {stepIndex > 0 ? "Back: " + steps[stepIndex - 1].label : "Prev lesson"}
@@ -397,7 +397,7 @@ export default function LessonCard({
                   if (stepIndex < steps.length - 1) goToStep(stepIndex + 1);
                   else onNavigate("/lesson/" + (lesson.id + 1));
                 }}
-                className="btn btn-accent flex h-11 items-center justify-center gap-1.5 px-3 text-[10px] disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn btn-accent flex h-10 min-w-0 items-center justify-center gap-1.5 truncate px-3 text-[10px] sm:h-11 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {stepIndex < steps.length - 1 ? "Next: " + steps[stepIndex + 1].label : "Next lesson"}
                 <Icon name="arrowRight" size={12} />
