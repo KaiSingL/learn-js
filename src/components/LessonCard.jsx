@@ -366,7 +366,8 @@ export default function LessonCard({
             ) : null}
             </div>
 
-            <div className="sticky bottom-3 z-20 mt-5 rounded-panel border border-line bg-card/95 p-2 shadow-lg backdrop-blur">
+            <div aria-hidden="true" className="h-36" />
+            <div className="fixed bottom-3 left-4 right-4 z-40 mx-auto max-w-[900px] rounded-panel border border-line bg-card/95 p-2 shadow-lg backdrop-blur lg:left-[calc(280px+2.5rem)] lg:right-10">
               <div className="mb-2 px-1">
                 <div className="mb-1.5 flex items-center justify-between gap-3">
                   <span className="mono truncate text-[10px] uppercase tracking-wide text-muted">
