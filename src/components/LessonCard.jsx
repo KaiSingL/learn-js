@@ -90,13 +90,7 @@ export default function LessonCard({
         (expanded ? "border-accent/30" : "border-line hover:border-line/80")
       }
     >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        aria-controls={"lesson-body-" + lesson.id}
-        className="flex w-full items-start justify-between gap-4 px-5 py-4 text-left lg:px-6 lg:py-5"
-      >
+      <div className="flex w-full items-start px-5 py-4 lg:px-6 lg:py-5">
         <div className="flex min-w-0 gap-4 lg:gap-5">
           <span
             className={
@@ -135,20 +129,7 @@ export default function LessonCard({
             </span>
           </span>
         </div>
-        <span className="hidden shrink-0 items-center gap-3 lg:flex">
-          <span className="mono text-[10px] uppercase tracking-wide text-muted">You will write</span>
-          <span
-            className={
-              "flex h-7 w-7 items-center justify-center rounded-full border transition-transform " +
-              (expanded
-                ? "rotate-180 border-accent bg-accent text-black"
-                : "border-line bg-card2 text-paper")
-            }
-          >
-            <Icon name="chevronDown" size={13} />
-          </span>
-        </span>
-      </button>
+      </div>
 
       {!expanded ? (
         <div className="px-5 pb-4 lg:px-6">
