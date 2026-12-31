@@ -242,10 +242,10 @@ export default function MemoryDiagram({ kind }) {
               <button type="button" className="btn btn-accent h-9 px-3 text-[12px]" onClick={function () { setFullscreen(false); }}>Close</button>
             </div>
           </div>
-          <div ref={zoomAreaRef} className="scrollbar-auto-hide min-h-0 flex-1 cursor-zoom-in overflow-auto rounded-panel border border-line bg-card2 p-4">
+          <div ref={zoomAreaRef} className="scrollbar-auto-hide flex min-h-0 flex-1 cursor-zoom-in items-center justify-center overflow-auto rounded-panel border border-line bg-card2 p-4">
             <div
-              className="origin-top-left transition-transform"
-              style={{ transform: "scale(" + zoom + ")", width: 100 / zoom + "%" }}
+              className="mx-auto w-full max-w-[1100px] origin-center transition-transform"
+              style={{ transform: "scale(" + zoom + ")" }}
             >
               <PeleGraph diagram={diagram} />
             </div>
