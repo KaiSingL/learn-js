@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 // Memory diagrams are Mermaid flowcharts rendered to SVG by Pele.
 // The CDN script is loaded once, only when a lesson step shows a diagram.
@@ -222,8 +223,9 @@ export default function MemoryDiagram({ kind }) {
         </figcaption>
       </figure>
 
-      {fullscreen ? (
-        <div
+      {fullscreen
+        ? createPortal(
+            <div
           className="fixed inset-0 z-[80] flex flex-col bg-ink p-4 lg:p-8"
           role="dialog"
           aria-modal="true"
@@ -248,9 +250,11 @@ export default function MemoryDiagram({ kind }) {
               <PeleGraph diagram={diagram} />
             </div>
           </div>
-          <p className="mono mt-3 shrink-0 text-[11px] leading-[1.6] text-muted">{diagram.caption}</p>
-        </div>
-      ) : null}
+              <p className="mono mt-3 shrink-0 text-[11px] leading-[1.6] text-muted">{diagram.caption}</p>
+            </div>,
+            document.body
+          )
+        : null}
     </>
   );
 }
