@@ -38,8 +38,8 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
   );
 
   return (
-    <div>
-      <div className="mb-3 flex items-center justify-between gap-4 px-1">
+    <div className="flex h-[calc(100dvh-6.5rem)] flex-col lg:h-[calc(100dvh-6rem)]">
+      <div className="mb-3 flex shrink-0 items-center justify-between gap-4 px-1">
         <div className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
           Lesson {lesson.id} of {LESSONS.length}
         </div>

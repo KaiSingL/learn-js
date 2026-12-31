@@ -54,7 +54,7 @@ export default function LessonCard({
       window.localStorage.setItem("learnjs.lesson-step.v1", JSON.stringify(saved));
     } catch (err) {}
     if (bodyRef.current) {
-      bodyRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      bodyRef.current.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
@@ -86,11 +86,11 @@ export default function LessonCard({
       id={"lesson-" + lesson.id}
       data-reading-anchor
       className={
-        "group overflow-hidden rounded-card border bg-card transition-colors " +
+        "group flex h-full min-h-0 flex-col overflow-hidden rounded-card border bg-card transition-colors " +
         (expanded ? "border-accent/30" : "border-line hover:border-line/80")
       }
     >
-      <div className="flex w-full items-start px-5 py-4 lg:px-6 lg:py-5">
+      <div className="flex w-full shrink-0 items-start px-5 py-4 lg:px-6 lg:py-5">
         <div className="flex min-w-0 gap-4 lg:gap-5">
           <span
             className={
@@ -140,10 +140,10 @@ export default function LessonCard({
       ) : (
         <div
           id={"lesson-body-" + lesson.id}
-          className="anim-fade-in border-t border-line bg-card2/40"
+          className="anim-fade-in flex min-h-0 flex-1 flex-col border-t border-line bg-card2/40"
         >
-          <div ref={bodyRef} className="min-w-0 scroll-mt-4 p-4 sm:p-5 lg:p-6">
-            <div className="mb-4">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col p-4 sm:p-5 lg:p-6">
+            <div className="mb-4 shrink-0">
               <div className="mb-2 flex items-center justify-between gap-3">
                 <div className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   Step {stepIndex + 1} of {steps.length} · {step.label}
@@ -174,7 +174,7 @@ export default function LessonCard({
               </div>
             </div>
 
-            <div className="min-h-[calc(100dvh-300px)] lg:min-h-[calc(100dvh-340px)]">
+            <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto pr-1">
             {step.id === "mystery" ? <MysteryPrediction lesson={lesson} /> : null}
 
             {step.id === "sugar" ? (
@@ -366,8 +366,7 @@ export default function LessonCard({
             ) : null}
             </div>
 
-            <div aria-hidden="true" className="h-36" />
-            <div className="fixed bottom-3 left-4 right-4 z-40 mx-auto max-w-[900px] rounded-panel border border-line bg-card/95 p-2 shadow-lg backdrop-blur lg:left-[calc(280px+2.5rem)] lg:right-10">
+            <div className="mt-4 shrink-0 rounded-panel border border-line bg-card p-2">
               <div className="mb-2 px-1">
                 <div className="mb-1.5 flex items-center justify-between gap-3">
                   <span className="mono truncate text-[10px] uppercase tracking-wide text-muted">
