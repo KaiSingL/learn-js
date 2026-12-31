@@ -4180,39 +4180,29 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
     intro:
       "The capstone: an EventEmitter and a module built from the primitives the whole course taught. The constructor owns storage, the prototype owns methods, apply forwards arguments, and closures remember private state. Nothing here is new, it is earlier pieces, assembled into two real tools.",
     sugarPreview: {
-      text: "In everyday code a class-based emitter registers listeners with once and triggers them with emit, and the lesson below takes apart the storage, wrapper and closure that make it work.",
-      code: `class Emitter {
-  constructor() {
-    this.listenersByEvent = {};
-  }
-  on(eventName, listenerToRegister) {
-    if (!this.listenersByEvent[eventName]) {
-      this.listenersByEvent[eventName] = [];
-    }
-    this.listenersByEvent[eventName].push(listenerToRegister);
-  }
-  off(eventName, listenerToRemove) {
-    const currentListeners = this.listenersByEvent[eventName] || [];
-    this.listenersByEvent[eventName] = currentListeners.filter(
-      (registeredListener) => registeredListener !== listenerToRemove
-    );
-  }
-  emit(eventName) {
-    const listenersToCall = this.listenersByEvent[eventName] || [];
-    listenersToCall.slice().forEach((listenerToCall) => listenerToCall());
-  }
-  once(eventName, originalListener) {
-    const wrapper = () => {
-      this.off(eventName, wrapper);
-      originalListener();
-    };
-    this.on(eventName, wrapper);
-  }
+      text: "In everyday code you import a ready-made EventEmitter and register a listener with once. You also split code into modules with export and import. The lesson below builds both tools from primitives so you can see what the sugar is doing for you.",
+      code: `// counter.js
+export function createCounter() {
+  let count = 0;
+  return function nextCount() {
+    count += 1;
+    return count;
+  };
 }
-const readyEmitter = new Emitter();
-readyEmitter.once("ready", () => console.log("ready listener ran"));
-readyEmitter.emit("ready"); // -> ready listener ran
-readyEmitter.emit("ready"); // -> nothing: wrapper removed itself`,
+
+// main.js
+import { EventEmitter } from "node:events";
+import { createCounter } from "./counter.js";
+
+const readyEmitter = new EventEmitter();
+const nextCount = createCounter();
+
+readyEmitter.once("ready", () => {
+  console.log("ready listener ran", nextCount());
+});
+
+readyEmitter.emit("ready"); // -> ready listener ran 1
+readyEmitter.emit("ready"); // -> nothing: once removed the listener`,
     },
     concepts: [
       {
