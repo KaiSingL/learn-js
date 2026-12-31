@@ -4667,6 +4667,39 @@ console.log(shallowCopy.tags === original.tags); // -> true, one array, two shel
         },
       },
       {
+        heading: "Side by side: = shares the shell, spread builds one",
+        text: "The difference is which shell copied names. With = copied and original are two names for one shell, so replacing a top-level property through copied changes original. Spread builds a new shell and copies top-level properties into it, so replacing a top-level property only changes the new shell. Both still share the nested branch object until that branch is cloned.",
+        purpose: "Compare identity first, then top-level replacement, then mutation inside the shared branch.",
+        codeSugar: `const original = { top: 1, branch: { count: 1 } };
+const alias = original;
+const shallowCopy = { ...original };
+console.log(alias === original); // -> true, same shell
+console.log(shallowCopy === original); // -> false, new shell
+console.log(shallowCopy.branch === original.branch); // -> true, same branch`,
+        code: `var original = { top: 1, branch: { count: 1 } };
+var alias = original;
+var shallowCopy = { top: original.top, branch: original.branch };
+console.log(alias === original); // -> true, same shell
+console.log(shallowCopy === original); // -> false, new shell
+console.log(shallowCopy.branch === original.branch); // -> true, same branch`,
+        table: {
+          columns: ["Operation on copied", "`copied = original`", "`copied = { ...original }`"],
+          rows: [
+            ["`copied === original`", "✅ true", "❌ false"],
+            ["`copied.branch === original.branch`", "✅ true", "✅ true"],
+            ["Change primitive (`copied.top = 99`)", "Changes `original.top`", "Keeps `original.top` as 1"],
+            ["Reassign nested key (`copied.branch = { count: 9 }`)", "Changes `original.branch`", "Keeps `original.branch` as `{ count: 1 }`"],
+            ["Mutate inside nested (`copied.branch.count = 2`)", "Changes `original.branch.count`", "Changes `original.branch.count`"],
+          ],
+        },
+        check: {
+          q: "After const copied = { ...original }; copied.branch = { count: 9 };, what is original.branch.count?",
+          options: ["1, replacing a top-level key only changes the new shell", "9, spread shares the shell", "undefined", "An error"],
+          answer: 0,
+          why: "Spread built a new shell, so assigning copied.branch replaces the branch reference in that shell only. Mutating copied.branch.count before reassignment would still be shared.",
+        },
+      },
+      {
         heading: "A deep copy clones every branch",
         text: "A deep copy recurses, the function calls itself on every nested value: primitives copy as-is, arrays clone element by element, plain objects clone key by key. Nothing is shared afterwards, changing the copy can never reach the original, at any depth.",
         purpose: "Watch the deep clone mutate freely while the original stands still.",

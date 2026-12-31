@@ -47,6 +47,44 @@ export function ConceptStep({ concept, index, total, lessonId, onPlayground }) {
                   onPlayground={onPlayground}
                 />
               ) : null}
+              {concept.table ? (
+                <div className="scrollbar-auto-hide mt-3 overflow-x-auto rounded-md border border-line bg-card2">
+                  <table className="w-full min-w-[620px] border-collapse text-left text-[12px] leading-[1.6]">
+                    <thead>
+                      <tr className="border-b border-line">
+                        {concept.table.columns.map(function (column) {
+                          return (
+                            <th key={column} className="px-3 py-2.5 font-semibold text-paper">
+                              <Prose text={column} />
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {concept.table.rows.map(function (row) {
+                        return (
+                          <tr key={row[0]} className="border-b border-line last:border-b-0">
+                            {row.map(function (cell, cellIndex) {
+                              return (
+                                <td
+                                  key={cellIndex}
+                                  className={
+                                    "px-3 py-2.5 align-top " +
+                                    (cellIndex === 0 ? "font-medium text-paper" : "text-paper/80")
+                                  }
+                                >
+                                  <Prose text={cell} />
+                                </td>
+                              );
+                            })}
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : null}
               {concept.diagram ? <MemoryDiagram kind={concept.diagram} /> : null}
               {concept.check ? (
                 <div className="mt-2">
