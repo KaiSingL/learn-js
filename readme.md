@@ -1,14 +1,14 @@
-# Learn JS — JavaScript Without the Magic
+# Learn JS, JavaScript Without the Magic
 
-Learn JavaScript by reading only what the engine actually executes. No transpiled shortcuts — the course reverses the learning order: we start where Babel ends.
+Learn JavaScript by reading only what the engine actually executes. No transpiled shortcuts, the course reverses the learning order: we start where Babel ends.
 
 **Live site: https://kaisingl.github.io/learn-js/**
 
 ## The three-tier ruleset
 
-- **Tier 0 — primitives you must master**: `var`, `function`, `if`/`else`, `for(;;)`/`while`, `new`, `this`, `prototype`
-- **Tier 1 — allowed but explicit** (real ES5+ semantics, each with a hidden default you must know): `let`/`const` throw in the temporal dead zone, `Object.defineProperty` defaults every missing flag to `false`, `Object.create` links without running a constructor, `"use strict"` turns silent globals into loud errors, `arguments` is array-like and not an Array
-- **Tier 2 — banned sugar, shown only in translation**: arrow functions, template literals, `class`/`extends`, destructuring, spread, default parameters, `++`/`--`/`+=`, `?.`, `??`, `for...of`/`for...in`, `async`/`await`, `import`/`export`, `**`, black-box array methods
+- **Tier 0, primitives you must master**: `var`, `function`, `if`/`else`, `for(;;)`/`while`, `new`, `this`, `prototype`
+- **Tier 1, allowed but explicit** (real ES5+ semantics, each with a hidden default you must know): `let`/`const` throw in the temporal dead zone, `Object.defineProperty` defaults every missing flag to `false`, `Object.create` links without running a constructor, `"use strict"` turns silent globals into loud errors, `arguments` is array-like and not an Array
+- **Tier 2, banned sugar, shown only in translation**: arrow functions, template literals, `class`/`extends`, destructuring, spread, default parameters, `++`/`--`/`+=`, `?.`, `??`, `for...of`/`for...in`, `async`/`await`, `import`/`export`, `**`, black-box array methods
 
 Rule #0: **If you cannot write it with `var` + `function` + `prototype`, you do not understand it yet.**
 
@@ -17,7 +17,7 @@ Rule #0: **If you cannot write it with `var` + `function` + `prototype`, you do 
 | Section | What it does |
 | --- | --- |
 | **Rules** | The three-tier ruleset, with the hidden default each Tier 1 feature carries |
-| **Lessons** | 16 lessons, each opening with a mystery prediction and the sugar you will use, then concept segments — one idea and one purpose-labelled runnable example each, an exercise with a starter and runnable solutions, a checklist, and a knowledge check. Completed lessons, quiz answers and reading position persist in localStorage |
+| **Lessons** | 16 lessons, each opening with a mystery prediction and the sugar you will use, then concept segments, one idea and one purpose-labelled runnable example each, an exercise with a starter and runnable solutions, a checklist, and a knowledge check. Completed lessons, quiz answers and reading position persist in localStorage |
 | **Cheatsheet** | Sugar → real mapping, plus a table of hidden defaults that bite |
 | **De-sugar Lab** | Paste modern sugar, get tier-tagged analysis and the Tier 0/1 equivalent |
 | **Playground** | Runs your code in a sandboxed worker/iframe; Tier 2 sugar blocks Run, Tier 1 runs fine with notes |
@@ -30,18 +30,18 @@ Rule #0: **If you cannot write it with `var` + `function` + `prototype`, you do 
 2. Scope, Hoisting & TDZ
 3. Functions Are Objects + arguments
 4. this, call, apply, bind
-5. Objects & Prototype — The Real Class
-6. Property Descriptors — defineProperty
+5. Objects & Prototype, The Real Class
+6. Property Descriptors, defineProperty
 7. Coercion & Equality
 8. Arrays Without Magic
 9. Global Pollution & Strict Mode
-10. Event Loop — Stack, WebAPI, Queue
-11. Errors & try/catch — Thrown Values, Caught
-12. Promises & then — the reaction machine
-13. Async & Await — the Spelling of the Chain
-14. Generators & Iterators — Manual State Machines
-15. Capstone — Build EventEmitter and Module from Primitives
-16. Shallow Copy & Deep Copy — Same Shell vs New Shell
+10. Event Loop, Stack, WebAPI, Queue
+11. Errors & try/catch, Thrown Values, Caught
+12. Promises & then, the reaction machine
+13. Async & Await, the Spelling of the Chain
+14. Generators & Iterators, Manual State Machines
+15. Capstone, Build EventEmitter and Module from Primitives
+16. Shallow Copy & Deep Copy, Same Shell vs New Shell
 
 ## Development
 
@@ -50,7 +50,7 @@ Requires [Bun](https://bun.sh):
 ```bash
 bun install
 bun run dev          # dev server on :5180
-bun test             # unit tests — content shape, tier-aware linter, storage, router
+bun test             # unit tests, content shape, tier-aware linter, storage, router
 bun scripts/verify-sandbox.js  # run every lesson snippet in the real sandbox
 bun run build        # single-file bundle in dist/ (vite-plugin-singlefile)
 bun scripts/e2e.js   # Playwright checks (needs: bunx playwright install chromium)

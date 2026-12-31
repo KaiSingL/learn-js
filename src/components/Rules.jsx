@@ -46,9 +46,9 @@ export default function Rules({ onPlayground }) {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Section 01 — The three-tier ruleset"
+        eyebrow="Section 01: The three-tier ruleset"
         title="Tier 0, Tier 1, Tier 2"
-        subtitle="Tier 0 primitives are all you write. Tier 1 is allowed but explicit — each carries a hidden default you must know. Tier 2 sugar is banned in exercises and shown only in translation."
+        subtitle="Tier 0 primitives are all you write. Tier 1 is allowed but explicit: each carries a hidden default you must know. Tier 2 sugar is banned in exercises and shown only in translation."
       />
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -56,7 +56,7 @@ export default function Rules({ onPlayground }) {
           <div className="flex h-11 items-center justify-between border-b border-line px-4">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-good" />
-              <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">Tier 0 — Primitive</span>
+              <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">Tier 0, Primitive</span>
             </div>
             <span className="mono text-[10px] text-muted">you must master</span>
           </div>
@@ -67,7 +67,7 @@ export default function Rules({ onPlayground }) {
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-good/70" />
                   <span className="mono min-w-0 text-[12px] leading-[1.5] text-paper/80">
                     <span className="text-good">{item.code}</span>
-                    <span className="text-muted"> — {item.label}</span>
+                    <span className="text-muted">, {item.label}</span>
                   </span>
                 </div>
               );
@@ -82,7 +82,7 @@ export default function Rules({ onPlayground }) {
           <div className="flex h-11 items-center justify-between border-b border-accent/30 px-4">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-accent" />
-              <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">Tier 1 — Real ES5+</span>
+              <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">Tier 1, Real ES5+</span>
             </div>
             <span className="mono text-[10px] text-muted">allowed, but explicit</span>
           </div>
@@ -93,7 +93,7 @@ export default function Rules({ onPlayground }) {
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent/60" />
                   <span className="mono min-w-0 text-[12px] leading-[1.5] text-paper/80">
                     <span className="text-accent">{item.code}</span>
-                    <span className="text-muted"> — {item.label}</span>
+                    <span className="text-muted">, {item.label}</span>
                   </span>
                 </div>
               );
@@ -117,7 +117,7 @@ export default function Rules({ onPlayground }) {
           <div className="flex h-11 items-center justify-between border-b border-line px-4">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-danger" />
-              <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">Tier 2 — Sugar</span>
+              <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">Tier 2, Sugar</span>
             </div>
             <span className="mono text-[10px] text-muted">banned, translate only</span>
           </div>
@@ -128,7 +128,7 @@ export default function Rules({ onPlayground }) {
                   <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-danger/60" />
                   <span className="mono min-w-0 text-[12px] leading-[1.5] text-paper/80">
                     <span className="text-danger/90">{item.label}</span>
-                    <span className="text-muted"> — {item.replaces}</span>
+                    <span className="text-muted">, {item.replaces}</span>
                   </span>
                 </div>
               );
@@ -145,7 +145,7 @@ export default function Rules({ onPlayground }) {
         <p className="mono text-[11.5px] leading-[1.6] text-paper/75">
           Tier 1 is allowed because it is real semantics, not sugar. <span className="text-paper">let</span> throws in the
           temporal dead zone before its line. <span className="text-paper">Object.defineProperty</span> defaults every
-          missing flag to false — including <span className="text-paper">enumerable:false</span>, which hides properties
+          missing flag to false, including <span className="text-paper">enumerable:false</span>, which hides properties
           from Object.keys. <span className="text-paper">"use strict"</span> turns silent globals into loud
           ReferenceErrors. Know the default before you use the feature.
         </p>

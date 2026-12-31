@@ -15,7 +15,7 @@ export function ConceptStep({ concept, index, total, lessonId, onPlayground }) {
               className="rounded-panel border border-line bg-card p-4 lg:p-6"
             >
               <div className="mono mb-3 text-[10px] uppercase tracking-[0.14em] text-muted">
-                Concept {index + 1} of {total} — one idea, then next
+                Concept {index + 1} of {total}: one idea, then next
               </div>
               <div className="mb-1.5 flex items-center gap-2">
                 <span className="mono shrink-0 rounded border border-line bg-card2 px-1.5 py-0.5 text-[10px] leading-[1.6] text-muted">
@@ -30,7 +30,7 @@ export function ConceptStep({ concept, index, total, lessonId, onPlayground }) {
               </p>
               {concept.codeSugar ? (
                 <CodeBlock
-                  label="The sugar you'll meet — recognize it, then read the real form below"
+                  label="The sugar you'll meet: recognize it, then read the real form below"
                   code={concept.codeSugar}
                   runnable={false}
                 />

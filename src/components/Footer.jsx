@@ -13,7 +13,7 @@ export default function Footer() {
               R
             </span>
             <span className="mono text-[12px] font-bold tracking-[0.14em]">
-              LEARN.JS — NO SUGAR, NO SHORTHAND
+              LEARN.JS, NO SUGAR, NO SHORTHAND
             </span>
           </div>
           <p className="mono mt-2 max-w-[52ch] text-[11px] leading-[1.6] text-muted">

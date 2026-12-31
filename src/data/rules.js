@@ -1,7 +1,7 @@
 // Every rule the linter can report. `real` is the replacement the course
 // wants you to write instead, and `why` is the one-line reason.
 // `tier`: 2 = banned sugar (linter error, blocks run in exercises),
-//         1 = allowed but explicit (linter note, runs fine — teaches the hidden default).
+//         1 = allowed but explicit (linter note, runs fine, teaches the hidden default).
 export const RULES = {
   // ---------------- Tier 2: sugar, banned in exercises ----------------
   arrow: {
@@ -126,7 +126,7 @@ export const RULES = {
     tier: 1,
     label: "async / await",
     real: "function f() { return new Promise(function (resolve) { resolve(1); }); }",
-    why: "async wraps the return value in a promise; await suspends the function as a microtask reaction — new control flow, so write it deliberately.",
+    why: "async wraps the return value in a promise; await suspends the function as a microtask reaction, new control flow, so write it deliberately.",
     category: "async",
     severity: "note",
   },
@@ -192,7 +192,7 @@ export function describeRule(id) {
   return RULES[id] || null;
 }
 
-// Tier 0 — primitives you must master. These are the only constructs exercises use.
+// Tier 0, primitives you must master. These are the only constructs exercises use.
 export const TIER0 = [
   { code: "var", label: "Variable declaration", note: "Function-scoped, hoists as undefined before assignment" },
   { code: "function", label: "Function declaration / expression", note: "Real this, arguments and prototype; no lexical capture" },
@@ -203,18 +203,18 @@ export const TIER0 = [
   { code: "prototype", label: "Shared methods", note: "One copy on the constructor, found through the chain" },
 ];
 
-// Tier 1 — real ES5+, allowed but explicit. New semantics, not sugar.
+// Tier 1, real ES5+, allowed but explicit. New semantics, not sugar.
 export const TIER1 = [
   { code: "let", label: "Block-scoped declaration", note: "Throws in the temporal dead zone before its line" },
   { code: "const", label: "Block-scoped constant", note: "Throws in TDZ; binding cannot be reassigned" },
-  { code: "Object.defineProperty", label: "Property descriptors", note: "Missing flags default to false — enumerable:false hides from Object.keys" },
+  { code: "Object.defineProperty", label: "Property descriptors", note: "Missing flags default to false, enumerable:false hides from Object.keys" },
   { code: "Object.create", label: "Prototype link", note: "Links directly without running a constructor" },
   { code: '"use strict"', label: "Strict mode", note: "Fails fast: undeclared assignment throws instead of creating a global" },
-  { code: "arguments", label: "Arguments object", note: "Array-like, not a real Array — no map/filter/forEach" },
+  { code: "arguments", label: "Arguments object", note: "Array-like, not a real Array, no map/filter/forEach" },
   { code: "async / await", label: "Promise control flow", note: "async wraps the return in a promise; await suspends the function as a microtask reaction" },
 ];
 
-// Tier 2 — sugar. Banned in exercises, shown only in translation.
+// Tier 2, sugar. Banned in exercises, shown only in translation.
 export const TIER2 = Object.keys(RULES)
   .filter((id) => RULES[id].tier === 2)
   .map((id) => {

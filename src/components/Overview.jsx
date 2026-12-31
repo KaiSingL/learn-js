@@ -34,7 +34,7 @@ export default function Overview({ progress }) {
       <section>
         <div className="eyebrow mb-6 flex items-center gap-2">
           <span className="rule" />
-          Course 00 — Overview
+          Course 00: Overview
         </div>
 
         <img
@@ -101,7 +101,7 @@ export default function Overview({ progress }) {
                   ? "Retrieve " + dueCount + (dueCount === 1 ? " memory" : " memories") + " before rereading."
                   : done === LESSONS.length
                     ? "Now build the final project."
-                    : "Lesson " + next.id + " mystery — predict first, then read."}
+                    : "Lesson " + next.id + " mystery, predict first, then read."}
               </div>
             </div>
             <button

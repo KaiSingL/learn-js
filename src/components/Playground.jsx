@@ -343,7 +343,7 @@ export default function Playground({ route, request }) {
   return (
     <div>
       <PageHeader
-        eyebrow="Section 05 — Playground"
+        eyebrow="Section 05: Playground"
         title="Run real code"
         subtitle="A worker-isolated console, a rule checker that points at the exact token, and a visible preview for DOM code. Nothing is bundled and nothing is transpiled."
         aside={
@@ -396,7 +396,7 @@ export default function Playground({ route, request }) {
           }}
           className="mono h-10 min-w-0 flex-1 rounded-lg border border-line bg-card px-3 text-[11px] text-paper focus:border-accent/50 focus:outline-none"
         >
-          {presetId === CUSTOM ? <option value={CUSTOM}>Custom — {label}</option> : null}
+          {presetId === CUSTOM ? <option value={CUSTOM}>Custom, {label}</option> : null}
           {PRESET_GROUPS.map(function (group) {
             return (
               <optgroup key={group.id} label={group.label}>
@@ -436,7 +436,7 @@ export default function Playground({ route, request }) {
           ) : null}
           <button type="button" onClick={function () { run(false); }} className={"btn " + (canRun ? "btn-accent" : "") + " h-10 px-4" + (!canRun ? " opacity-50" : "")} aria-label={status === "running" ? "Stop code" : "Run code"} disabled={!canRun}>
             <Icon name={status === "running" ? "close" : "play"} size={13} />
-            {status === "running" ? "Stop" : canRun ? "Run" : "Blocked — fix errors"}
+            {status === "running" ? "Stop" : canRun ? "Run" : "Blocked, fix errors"}
           </button>
         </div>
       </div>

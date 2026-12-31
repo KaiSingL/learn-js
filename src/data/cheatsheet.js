@@ -55,11 +55,11 @@ export const CHEATSHEET = [
     real: "var copy = new Object(); var keys = Object.keys(obj); for (var i = 0; i < keys.length; i = i + 1) { copy[keys[i]] = obj[keys[i]]; }",
     why: "Object spread is a shallow copy built from own enumerable keys.",
     cat: "object",
-    defaults: "Shallow: nested objects and arrays are shared — mutating copy.nested mutates obj.nested too",
+    defaults: "Shallow: nested objects and arrays are shared, mutating copy.nested mutates obj.nested too",
   },
   {
     sugar: "structuredClone(obj)",
-    real: "var copy = deepCopy(obj); // hand-rolled recursion — lesson 16",
+    real: "var copy = deepCopy(obj); // hand-rolled recursion, lesson 16",
     why: "structuredClone is the built-in recursive deep copy.",
     cat: "object",
     defaults: "Deep: every nested object and array is brand-new, so nothing is shared with the original",
@@ -196,14 +196,14 @@ export const CHEATSHEET = [
     real: 'var ageDescriptor = Object.getOwnPropertyDescriptor(obj, "age");',
     why: "defineProperty lets you set writable, enumerable and configurable explicitly.",
     cat: "object",
-    defaults: "Every missing flag defaults to false — including enumerable:false, which hides the property from Object.keys",
+    defaults: "Every missing flag defaults to false, including enumerable:false, which hides the property from Object.keys",
   },
   {
     sugar: "Object.create(proto)",
     real: "var child = Object.create(parent);",
     why: "Links directly to a prototype without running a constructor.",
     cat: "prototype",
-    defaults: "The new object's [[Prototype]] is exactly proto — no constructor runs, no this binding",
+    defaults: "The new object's [[Prototype]] is exactly proto, no constructor runs, no this binding",
   },
   {
     sugar: '"use strict"',
@@ -217,14 +217,14 @@ export const CHEATSHEET = [
     real: "var args = arguments;",
     why: "The real argument list inside every function.",
     cat: "function",
-    defaults: "Array-like: it has length and indexes, but no map/filter/forEach — use Array.prototype.slice.call",
+    defaults: "Array-like: it has length and indexes, but no map/filter/forEach, use Array.prototype.slice.call",
   },
   {
     sugar: "setTimeout(fn, 0)",
     real: "setTimeout(function () { fn(); }, 0);",
     why: "A timer callback is a task, not an immediate call.",
     cat: "async",
-    defaults: "The callback runs after the call stack empties — not at exactly 0ms",
+    defaults: "The callback runs after the call stack empties, not at exactly 0ms",
   },
   {
     sugar: "obj.key = value",
@@ -238,7 +238,7 @@ export const CHEATSHEET = [
     real: "if (a === b) {}",
     why: "Strict equality avoids hidden coercion.",
     cat: "operator",
-    defaults: "Loose == coerces both sides — \"5\" == 5 is true, [] == ![] is true",
+    defaults: "Loose == coerces both sides, \"5\" == 5 is true, [] == ![] is true",
   },
 ];
 
@@ -246,12 +246,12 @@ export const CHEATSHEET_DEFAULTS = [
   {
     feature: "= with an object",
     default: "same shell (reference copy)",
-    bite: "let b = a does not copy the object — b and a point at the same one, so changing one changes the other.",
+    bite: "let b = a does not copy the object, b and a point at the same one, so changing one changes the other.",
   },
   {
     feature: "{ ...obj } / [ ...arr ]",
     default: "shallow copy",
-    bite: "A new shell is built, but nested objects and arrays are shared — mutating copy.nested still mutates obj.nested.",
+    bite: "A new shell is built, but nested objects and arrays are shared, mutating copy.nested still mutates obj.nested.",
   },
   {
     feature: "Object.defineProperty",
@@ -276,12 +276,12 @@ export const CHEATSHEET_DEFAULTS = [
   {
     feature: "obj[key] = value",
     default: "key becomes a string",
-    bite: "Any non-string key is coerced — an object key becomes \"[object Object]\", a number key becomes \"42\".",
+    bite: "Any non-string key is coerced, an object key becomes \"[object Object]\", a number key becomes \"42\".",
   },
   {
     feature: "arguments",
     default: "array-like, not Array",
-    bite: "It has length and numeric indexes but no array methods — use Array.prototype.slice.call to convert.",
+    bite: "It has length and numeric indexes but no array methods, use Array.prototype.slice.call to convert.",
   },
 ];
 

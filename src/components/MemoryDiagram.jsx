@@ -1,14 +1,14 @@
 // Small memory sketches for the concepts that need a spatial model.
-// kind="value"     — two names, two independent boxes (primitives)
-// kind="reference" — two names, one shared object (objects and arrays)
-// kind="scope"     — var stays in the function; loose assignment leaks to global
-// kind="closure"   — a returned function keeps its birthplace scope alive
-// kind="loop-var"  — one var in a loop is one binding, left at 3 when the calls happen
-// kind="iife"      — an IIFE per pass gives each callback its own j (0, 1, 2)
-// kind="event-loop" — stack → timer system → queue, drained only when the stack is empty
-// kind="proto-chain" — instances own data; methods are found one prototype link away
-// kind="shallow-copy" — a new shell whose nested branches still point at the original's
-// kind="deep-copy"   — a new shell with brand-new branches at every depth
+// kind="value"    , two names, two independent boxes (primitives)
+// kind="reference", two names, one shared object (objects and arrays)
+// kind="scope"    , var stays in the function; loose assignment leaks to global
+// kind="closure"  , a returned function keeps its birthplace scope alive
+// kind="loop-var" , one var in a loop is one binding, left at 3 when the calls happen
+// kind="iife"     , an IIFE per pass gives each callback its own j (0, 1, 2)
+// kind="event-loop", stack → timer system → queue, drained only when the stack is empty
+// kind="proto-chain", instances own data; methods are found one prototype link away
+// kind="shallow-copy", a new shell whose nested branches still point at the original's
+// kind="deep-copy"  , a new shell with brand-new branches at every depth
 export default function MemoryDiagram({ kind }) {
   if (kind === "value") {
     return (
@@ -18,7 +18,7 @@ export default function MemoryDiagram({ kind }) {
           <Binding name="b" value="10" />
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-          = copied the value — two independent boxes; re-pointing b never touches a
+          = copied the value, two independent boxes; re-pointing b never touches a
         </p>
       </div>
     );
@@ -45,7 +45,7 @@ export default function MemoryDiagram({ kind }) {
           </div>
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-          = copied the reference — two names, one object; a change through either name is visible
+          = copied the reference, two names, one object; a change through either name is visible
           through both
         </p>
       </div>
@@ -112,7 +112,7 @@ export default function MemoryDiagram({ kind }) {
           </div>
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-          the GC frees only unreachable memory — the returned function keeps its birthplace scope
+          the GC frees only unreachable memory, the returned function keeps its birthplace scope
           reachable, so count stays alive and every call finds it
         </p>
       </div>
@@ -122,7 +122,7 @@ export default function MemoryDiagram({ kind }) {
     return (
       <div className="mt-3 rounded-md border border-line bg-card2 px-3 py-3">
         <div className="mono mb-1.5 text-[9.5px] uppercase tracking-[0.12em] text-muted">
-          while looping — each pass only creates a function
+          while looping, each pass only creates a function
         </div>
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
           <IterationCard i="0" fn="fns[0]" />
@@ -140,7 +140,7 @@ export default function MemoryDiagram({ kind }) {
           creating a function stores nothing
         </div>
         <div className="mono mb-1.5 mt-3 text-[9.5px] uppercase tracking-[0.12em] text-muted">
-          when called — all three read the one binding
+          when called, all three read the one binding
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
           <div className="flex flex-col gap-1.5">
@@ -168,7 +168,7 @@ export default function MemoryDiagram({ kind }) {
           </div>
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-          each call reads the binding as it is at call time — the loop left it at 3
+          each call reads the binding as it is at call time, the loop left it at 3
         </p>
       </div>
     );
@@ -177,7 +177,7 @@ export default function MemoryDiagram({ kind }) {
     return (
       <div className="mt-3 rounded-md border border-line bg-card2 px-3 py-3">
         <div className="mono mb-1.5 text-[9.5px] uppercase tracking-[0.12em] text-muted">
-          while looping — each pass runs the IIFE, i → a fresh j
+          while looping, each pass runs the IIFE, i → a fresh j
         </div>
         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
           <IterationCard i="0" j="0" fn="fns[0]" />
@@ -195,7 +195,7 @@ export default function MemoryDiagram({ kind }) {
           each IIFE call copies this pass&apos;s value into a new j
         </div>
         <div className="mono mb-1.5 mt-3 text-[9.5px] uppercase tracking-[0.12em] text-muted">
-          when called — each reads its own j
+          when called, each reads its own j
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           <div className="flex flex-col items-start gap-1.5">
@@ -218,7 +218,7 @@ export default function MemoryDiagram({ kind }) {
           <span className="mono text-[11px] text-accent">→ 0, 1, 2</span>
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-          each j was captured when the IIFE ran — the calls never read i, which the loop still left
+          each j was captured when the IIFE ran, the calls never read i, which the loop still left
           at 3
         </p>
       </div>
@@ -268,7 +268,7 @@ export default function MemoryDiagram({ kind }) {
           </span>
         </div>
         <p className="mono mt-1.5 text-[10px] leading-[1.5] text-muted">
-          the wait is until the stack has emptied — not a precise 0ms schedule
+          the wait is until the stack has emptied, not a precise 0ms schedule
         </p>
       </div>
     );
@@ -312,7 +312,7 @@ export default function MemoryDiagram({ kind }) {
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
           the instance owns its data; the method exists once on the prototype and is found one link
-          away — hasOwnProperty(&quot;bark&quot;) is false
+          away, hasOwnProperty(&quot;bark&quot;) is false
         </p>
       </div>
     );
@@ -327,10 +327,10 @@ export default function MemoryDiagram({ kind }) {
             </div>
             <div className="flex flex-col items-start gap-1.5">
               <span className="mono rounded border border-line bg-card2 px-1.5 py-0.5 text-[11px] text-paper">
-                {'name : "Ada" — copied by value'}
+                {'name : "Ada", copied by value'}
               </span>
               <span className="mono rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent">
-                tags — copied by reference
+                tags, copied by reference
               </span>
             </div>
           </div>
@@ -340,10 +340,10 @@ export default function MemoryDiagram({ kind }) {
             </div>
             <div className="flex flex-col items-start gap-1.5">
               <span className="mono rounded border border-line bg-card2 px-1.5 py-0.5 text-[11px] text-paper">
-                {'name : "Alan" — disconnected'}
+                {'name : "Alan", disconnected'}
               </span>
               <span className="mono rounded border border-accent/40 bg-accent/10 px-1.5 py-0.5 text-[11px] text-accent">
-                tags — same branch
+                tags, same branch
               </span>
             </div>
           </div>
@@ -352,11 +352,11 @@ export default function MemoryDiagram({ kind }) {
           <Arrow className="text-accent" />
           <Arrow className="text-accent" />
           <span className="mono rounded-md border border-accent/40 bg-accent/10 px-2 py-0.5 text-[11px] text-accent">
-            {`[ "dev", "js", "copy" ] — one array behind both tags`}
+            {`[ "dev", "js", "copy" ], one array behind both tags`}
           </span>
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-          top-level primitives disconnected; the nested branch stayed shared — two shells, one
+          top-level primitives disconnected; the nested branch stayed shared, two shells, one
           array
         </p>
       </div>
@@ -391,7 +391,7 @@ export default function MemoryDiagram({ kind }) {
             </div>
             <div className="flex flex-col items-start gap-1.5">
               <span className="mono rounded border border-line bg-card2 px-1.5 py-0.5 text-[11px] text-paper">
-                {'name : "Ada" — a fresh string'}
+                {'name : "Ada", a fresh string'}
               </span>
               <div className="flex items-center gap-1.5">
                 <span className="mono rounded border border-line bg-card2 px-1.5 py-0.5 text-[11px] text-paper">
@@ -406,7 +406,7 @@ export default function MemoryDiagram({ kind }) {
           </div>
         </div>
         <p className="mono mt-2 text-[10px] leading-[1.5] text-muted">
-          every branch cloned at every depth — mutation in the copy can never reach the original
+          every branch cloned at every depth, mutation in the copy can never reach the original
         </p>
       </div>
     );

@@ -83,12 +83,12 @@ console.log(big);`,
     note: "= shares the shell; a shallow copy replaces it; deep copy clones every branch.",
     code: `var original = { name: "Ada", tags: ["dev", "js"] };
 
-// = shares the shell — both names point to the same object
+// = shares the shell, both names point to the same object
 var alias = original;
 alias.name = "Grace";
 console.log(alias.name, original.name);
 
-// Shallow copy — new shell, same branches inside
+// Shallow copy, new shell, same branches inside
 var shallow = new Object();
 var keys = Object.keys(original);
 for (var i = 0; i < keys.length; i = i + 1) {
@@ -96,7 +96,7 @@ for (var i = 0; i < keys.length; i = i + 1) {
 }
 console.log(shallow.tags === original.tags);
 
-// Deep copy — new shell, new branches, fully disconnected
+// Deep copy, new shell, new branches, fully disconnected
 function deepCopy(value) {
   if (value === null || typeof value !== "object") {
     return value;
@@ -161,7 +161,7 @@ function buildLessonPresets() {
     const lesson = LESSONS[i];
     presets[presets.length] = {
       id: "lesson-" + lesson.id + "-starter",
-      label: "Lesson " + lesson.id + " — starter",
+      label: "Lesson " + lesson.id + ", starter",
       note: lesson.goal,
       code: lesson.starter,
       checkLessonId: lesson.id,
@@ -169,7 +169,7 @@ function buildLessonPresets() {
     for (let s = 0; s < lesson.solutions.length; s += 1) {
       presets[presets.length] = {
         id: "lesson-" + lesson.id + "-solution-" + (s + 1),
-        label: "Lesson " + lesson.id + " — solution " + (s + 1),
+        label: "Lesson " + lesson.id + ", solution " + (s + 1),
         note: lesson.solutions[s].title,
         code: lesson.solutions[s].code,
       };
@@ -182,7 +182,7 @@ function buildProjectPresets() {
   return PROJECT_STEPS.map(function (step) {
     return {
       id: "project-" + step.id,
-      label: "Step " + step.id + " — " + step.title,
+      label: "Step " + step.id + ", " + step.title,
       note: step.goal,
       code: step.code,
     };

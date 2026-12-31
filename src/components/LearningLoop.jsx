@@ -26,7 +26,7 @@ export function scheduleWrongAnswer(lessonId, quizId, item) {
       lessonId,
       kind: "question",
       prompt: item.q,
-      answer: item.options[item.answer] + " — " + item.why,
+      answer: item.options[item.answer] + ", " + item.why,
     });
   });
 }
@@ -37,7 +37,7 @@ export function MysteryPrediction({ lesson }) {
   return (
     <div className="rounded-panel border border-accent/30 bg-accent/5 p-4">
       <div className="mono mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-        Mystery first — predict before you read
+        Mystery first: predict before you read
       </div>
       <p className="mb-3 text-[12.5px] leading-[1.75] text-paper/80">
         Make one prediction. A wrong guess is useful: it shows exactly which part of the machine
@@ -85,7 +85,7 @@ export function MyModel({ lesson }) {
           id: "model:" + lesson.id,
           lessonId: lesson.id,
           kind: "model",
-          prompt: "Explain Lesson " + lesson.id + " — " + lesson.title + " — in your own model.",
+          prompt: "Explain Lesson " + lesson.id + ", " + lesson.title + ", in your own model.",
           answer: model,
         });
       }
@@ -97,7 +97,7 @@ export function MyModel({ lesson }) {
   return (
     <div className="rounded-panel border border-line bg-card p-4">
       <div className="mono mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-        My model — say it without the lesson's words
+        My model: say it without the lesson's words
       </div>
       <p className="mb-3 text-[12.5px] leading-[1.75] text-paper/80">
         In one or two lines: how does this machine work, and why is it designed this way? Saving
@@ -153,7 +153,7 @@ export function ReviewQueue() {
   return (
     <section id="review-queue" className="rounded-card border border-accent/30 bg-card p-5 lg:p-6">
       <div className="mono mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-        Review queue — retrieve before you reread
+        Review queue: retrieve before you reread
       </div>
       <h2 className="text-[20px] font-bold tracking-[-0.02em]">
         {due.length} {due.length === 1 ? "memory" : "memories"} due

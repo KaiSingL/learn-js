@@ -23,6 +23,7 @@ Working rules for this repo, learned the hard way.
 - Order concepts so each only uses what earlier concepts taught. Reorder when
   it makes snippets self-contained (typeof moved before the globals concept).
 - Use MemoryDiagram (value / reference / scope) when the model is spatial.
+- Avoid em dashes in user-facing copy. Use a colon for labels and headings, and a comma or full stop in prose.
 
 ## Content must be true in the real runtime
 

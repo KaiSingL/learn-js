@@ -19,7 +19,7 @@ import { clearReadingStorage } from "./lib/readingPosition.js";
 import { useProgress } from "./lib/useProgress.js";
 
 const TITLES = {
-  "/": "Learn JS — JavaScript Without the Magic",
+  "/": "Learn JS, JavaScript Without the Magic",
   "/rules": "Rules · Learn JS",
   "/lessons": "Lessons · Learn JS",
   "/cheatsheet": "Cheatsheet · Learn JS",

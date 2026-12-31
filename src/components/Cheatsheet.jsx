@@ -18,7 +18,7 @@ export default function Cheatsheet({ onPlayground }) {
   return (
     <div>
       <PageHeader
-        eyebrow="Section 03 — Cheatsheet"
+        eyebrow="Section 03: Cheatsheet"
         title={
           <>
             Sugar → Real
@@ -83,8 +83,8 @@ export default function Cheatsheet({ onPlayground }) {
 
       <div className="hidden overflow-hidden rounded-card border border-line bg-card lg:block">
         <div className="mono grid h-11 grid-cols-[1.1fr_1.35fr_1fr_1.1fr_44px] items-center border-b border-line bg-card2 px-5 text-[10px] uppercase tracking-[0.14em] text-muted">
-          <div>Sugar — what you see</div>
-          <div>Real code — what runs</div>
+          <div>Sugar, what you see</div>
+          <div>Real code, what runs</div>
           <div>Why it matters</div>
           <div>Hidden default that bites you</div>
           <div />
@@ -106,7 +106,7 @@ export default function Cheatsheet({ onPlayground }) {
                   <Prose text={row.why} />
                 </div>
                 <div className="pr-3 text-[12px] leading-[1.55] text-muted/70">
-                  {row.defaults ? <Prose text={row.defaults} /> : "—"}
+                  {row.defaults ? <Prose text={row.defaults} /> : "None"}
                 </div>
                 <Tooltip label="Open this real code in the playground">
                   <button

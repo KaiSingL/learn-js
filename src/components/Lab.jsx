@@ -53,7 +53,7 @@ names.forEach((n) => console.log(n));
   return (
     <div>
       <PageHeader
-        eyebrow="Section 05 — De-sugar Lab"
+        eyebrow="Section 05: De-sugar Lab"
         title="Paste modern code, see the real form"
         subtitle="Paste ES2026 sugar on the left. The lab tokenizes it, flags every Tier 2 construct, and shows the Tier 0/1 equivalent on the right. It is a guided translation, not a transpiler."
       />
@@ -218,7 +218,7 @@ names.forEach((n) => console.log(n));
           <div>
             <span className="mono inline-flex items-center gap-1 mb-1">
               <span className="h-1.5 w-1.5 rounded-full bg-danger" />
-              <span className="text-[10px] text-paper">Tier 2 — sugar</span>
+              <span className="text-[10px] text-paper">Tier 2, sugar</span>
             </span>
             <p className="mono text-[11px] leading-[1.5] text-muted">
               Banned in exercises. The lab shows the Tier 0/1 replacement you would write by hand.
@@ -227,7 +227,7 @@ names.forEach((n) => console.log(n));
           <div>
             <span className="mono inline-flex items-center gap-1 mb-1">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-              <span className="text-[10px] text-paper">Tier 1 — note</span>
+              <span className="text-[10px] text-paper">Tier 1, note</span>
             </span>
             <p className="mono text-[11px] leading-[1.5] text-muted">
               Allowed but explicit. Runs fine, but carries a hidden default you should know.
@@ -236,7 +236,7 @@ names.forEach((n) => console.log(n));
           <div>
             <span className="mono inline-flex items-center gap-1 mb-1">
               <span className="h-1.5 w-1.5 rounded-full bg-good" />
-              <span className="text-[10px] text-paper">Tier 0 — primitive</span>
+              <span className="text-[10px] text-paper">Tier 0, primitive</span>
             </span>
             <p className="mono text-[11px] leading-[1.5] text-muted">
               The only constructs exercises use. No flags, no notes, no sugar.

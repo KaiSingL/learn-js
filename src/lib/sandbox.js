@@ -277,7 +277,7 @@ const PREVIEW_STYLE = `
   }
   .muted { color: #9a9aa0; }
   #app:empty::after {
-    content: "Preview is empty — build something with document.createElement.";
+    content: "Preview is empty, build something with document.createElement.";
     color: #9a9aa0;
   }
 `;

@@ -57,7 +57,7 @@ export default function Project({ progress, onPlayground }) {
   return (
     <div>
       <PageHeader
-        eyebrow="Section 04 — Final project"
+        eyebrow="Section 04: Final project"
         title="Build it for real"
         subtitle="Two deliverables, no dependencies: an EventEmitter with prototype methods, and a DOM helper that only wraps the browser API. The last step runs an assertion harness."
         aside={
@@ -163,7 +163,7 @@ export default function Project({ progress, onPlayground }) {
                   </p>
 
                   <CodeBlock
-                    label={"Step " + step.id + " — " + step.title}
+                    label={"Step " + step.id + ": " + step.title}
                     code={step.code}
                     onPlayground={function (code) {
                       onPlayground(code, "Project step " + step.id);
