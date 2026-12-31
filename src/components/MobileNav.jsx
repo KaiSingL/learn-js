@@ -78,7 +78,7 @@ export default function MobileNav({
             onClick={onClose}
           />
           <div
-            className="anim-slide-in-left relative flex h-full flex-col overflow-y-auto border-r border-line bg-ink pb-[calc(2.5rem_+_env(safe-area-inset-bottom,0px))]"
+            className="anim-slide-in-left relative flex h-full flex-col scrollbar-auto-hide overflow-y-auto border-r border-line bg-ink pb-[calc(2.5rem_+_env(safe-area-inset-bottom,0px))]"
             style={{ paddingTop: "var(--safe-top)" }}
           >
             <div className="flex h-14 items-center justify-between border-b border-line px-4">

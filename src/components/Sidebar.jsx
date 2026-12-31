@@ -74,7 +74,7 @@ export default function Sidebar({
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label="Course">
+      <nav className="flex-1 scrollbar-auto-hide overflow-y-auto px-3 py-4" aria-label="Course">
         <div className="space-y-1">
           {PRIMARY_NAV.map(function (item) {
             return (

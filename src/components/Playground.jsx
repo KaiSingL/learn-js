@@ -523,7 +523,7 @@ export default function Playground({ route, request }) {
                 </p>
               </div>
             ) : (
-              <div className="max-h-[220px] overflow-y-auto">
+              <div className="max-h-[220px] scrollbar-auto-hide overflow-y-auto">
                 {violations.slice(0, 40).map(function (violation, index) {
                   const isNote = violation.severity === "note";
                   return (
@@ -665,7 +665,7 @@ export default function Playground({ route, request }) {
 
               <div
                 ref={logHostRef}
-                className="h-[320px] overflow-y-auto p-4 lg:h-[440px]"
+                className="h-[320px] scrollbar-auto-hide overflow-y-auto p-4 lg:h-[440px]"
                 aria-live="polite"
               >
                 {logs.length === 0 ? (
@@ -749,7 +749,7 @@ export default function Playground({ route, request }) {
                 </p>
               </div>
               {logs.length > 0 ? (
-                <div className="max-h-[100px] overflow-y-auto border-t border-line bg-card2/50 px-4 py-2">
+                <div className="max-h-[100px] scrollbar-auto-hide overflow-y-auto border-t border-line bg-card2/50 px-4 py-2">
                   {logs.slice(-4).map(function (log, index) {
                     return (
                       <div

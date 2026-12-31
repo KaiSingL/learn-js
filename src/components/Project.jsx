@@ -231,7 +231,7 @@ export default function Project({ progress, onPlayground }) {
                         placeholder="Press Run preview to execute this step in an isolated frame."
                       />
                       {lines.length > 0 ? (
-                        <div className="mono mt-2 max-h-[90px] overflow-y-auto rounded-md border border-line bg-ink p-2 text-[10.5px] leading-[1.6] text-muted">
+                        <div className="mono mt-2 max-h-[90px] scrollbar-auto-hide overflow-y-auto rounded-md border border-line bg-ink p-2 text-[10.5px] leading-[1.6] text-muted">
                           {lines.map(function (line, index) {
                             return <div key={index}>{line}</div>;
                           })}

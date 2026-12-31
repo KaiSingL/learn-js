@@ -140,7 +140,7 @@ export default function CodeBlock({
               </button>
             </div>
           </div>
-          <div className="max-h-[240px] space-y-0.5 overflow-y-auto px-3 pb-2 pt-1">
+          <div className="max-h-[240px] space-y-0.5 scrollbar-auto-hide overflow-y-auto px-3 pb-2 pt-1">
             {output.lines.map(function (line, index) {
               const tone =
                 line.kind === "error"
