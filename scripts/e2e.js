@@ -50,6 +50,7 @@ function check(condition, label, detail) {
   } else {
     results.push({ ok: false, label, detail });
     console.log("  FAIL " + label + (detail ? " — " + detail : ""));
+    console.log("::error title=E2E check failed::" + label + (detail ? " — " + detail : ""));
   }
 }
 
@@ -344,6 +345,7 @@ try {
   check(fileErrors.length === 0, "no page errors on file://", fileErrors.join(" | "));
 } catch (error) {
   console.log("\nFAILED: " + error.message);
+  console.log("::error title=E2E script failed::" + error.message.replace(/\n/g, " "));
   results.push({ ok: false, label: "script", detail: error.stack });
   try {
     await page.screenshot({ path: join(shots, "failure.png"), fullPage: true });
