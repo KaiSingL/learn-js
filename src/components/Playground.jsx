@@ -39,8 +39,33 @@ function copyText(text) {
   document.body.removeChild(area);
 }
 
-export default function Playground({ route, request }) {
-  const initial = (route.query.preset && getPreset(route.query.preset)) || DEFAULT_PRESET;
+export default function Playground({
+  route = { query: {} },
+  request,
+  embedded = false,
+  initialCode,
+  initialLabel,
+  initialCheckLessonId,
+  storageKey,
+}) {
+  const presetInitial = (route.query.preset && getPreset(route.query.preset)) || DEFAULT_PRESET;
+  const savedCode = storageKey
+    ? (() => {
+        try {
+          return window.localStorage.getItem(storageKey);
+        } catch (err) {
+          return null;
+        }
+      })()
+    : null;
+  const initial = embedded
+    ? {
+        id: CUSTOM,
+        code: savedCode || initialCode || presetInitial.code,
+        label: initialLabel || "Exercise",
+        checkLessonId: initialCheckLessonId || null,
+      }
+    : presetInitial;
   const [presetId, setPresetId] = useState(initial.id);
   const [code, setCode] = useState(initial.code);
   const [label, setLabel] = useState(initial.label);
@@ -79,6 +104,16 @@ export default function Playground({ route, request }) {
     checkResults !== null &&
     checkResults.length > 0 &&
     checkResults.every(function (result) { return result.pass; });
+
+  useEffect(
+    function () {
+      if (!storageKey) return;
+      try {
+        window.localStorage.setItem(storageKey, code);
+      } catch (err) {}
+    },
+    [code, storageKey]
+  );
 
   useEffect(
     function () {
@@ -280,7 +315,7 @@ export default function Playground({ route, request }) {
   }
 
   function resetPreset() {
-    const target = preset || DEFAULT_PRESET;
+    const target = embedded ? base : preset || DEFAULT_PRESET;
     stop();
     setCode(target.code);
     setLabel(target.label);
@@ -341,7 +376,8 @@ export default function Playground({ route, request }) {
     status === "timeout" ? "danger" : status === "running" ? "accent" : status === "done" ? "good" : "muted";
 
   return (
-    <div>
+    <div className={embedded ? "embedded-playground mt-4" : ""}>
+      {embedded ? null : (
       <PageHeader
         eyebrow="Section 05: Playground"
         title="Run real code"
@@ -383,8 +419,15 @@ export default function Playground({ route, request }) {
           </div>
         }
       />
+      )}
 
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+        {embedded ? (
+          <div className="mono flex h-10 min-w-0 flex-1 items-center text-[11px] uppercase tracking-[0.14em] text-muted">
+            Code here
+          </div>
+        ) : (
+          <>
         <label className="sr-only" htmlFor="preset-select">
           Preset
         </label>
@@ -411,6 +454,8 @@ export default function Playground({ route, request }) {
             );
           })}
         </select>
+          </>
+        )}
         <div className="flex shrink-0 gap-2">
           <Tooltip label="Reset to the preset code">
             <button type="button" onClick={resetPreset} className="btn h-10 px-3">
@@ -445,7 +490,7 @@ export default function Playground({ route, request }) {
         {note} <span className="text-muted/50">· Ctrl/Cmd+Enter to run · Tab inserts two spaces</span>
       </p>
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className={"grid gap-3 " + (embedded ? "xl:grid-cols-2" : "lg:grid-cols-2")}>
         <div className="min-w-0">
           <div className="overflow-hidden rounded-card border border-line bg-card">
             <div className="flex h-11 items-center justify-between border-b border-line bg-card2 px-4">

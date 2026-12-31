@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Prose } from "../lib/proseCode.jsx";
 import CodeBlock from "./CodeBlock.jsx";
+import Playground from "./Playground.jsx";
 import { ConceptStep } from "./Concepts.jsx";
 import Icon from "./Icon.jsx";
 import { MyModel, MysteryPrediction, scheduleWrongAnswer } from "./LearningLoop.jsx";
@@ -174,7 +175,7 @@ export default function LessonCard({
               </div>
             </div>
 
-            <div ref={bodyRef} className="scrollbar-auto-hide min-h-0 flex-1 overflow-y-auto pr-1">
+            <div ref={bodyRef} className="scrollbar-auto-hide min-h-0 flex-1 scrollbar-auto-hide overflow-y-auto pr-1">
             {step.id === "mystery" ? <MysteryPrediction lesson={lesson} /> : null}
 
             {step.id === "sugar" ? (
@@ -240,33 +241,13 @@ export default function LessonCard({
                 </button>
               </div>
               <p className="mono text-[12px] leading-[1.8] text-paper/80">{lesson.exercise}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={function () {
-                    onPlayground(lesson.starter, "Lesson " + lesson.id + " starter", lesson.id);
-                  }}
-                  className="btn h-8 px-3"
-                >
-                  <Icon name="play" size={11} />
-                  Load starter
-                </button>
-                {lesson.solutions[0] ? (
-                  <button
-                    type="button"
-                    onClick={function () {
-                      onPlayground(
-                        lesson.solutions[0].code,
-                        "Lesson " + lesson.id + " solution"
-                      );
-                    }}
-                    className="btn h-8 px-3"
-                  >
-                    <Icon name="code" size={12} />
-                    Run solution
-                  </button>
-                ) : null}
-              </div>
+              <Playground
+                embedded={true}
+                initialCode={lesson.starter}
+                initialLabel={"Lesson " + lesson.id + " exercise"}
+                initialCheckLessonId={lesson.id}
+                storageKey={"learnjs.exercise-code.v1." + lesson.id}
+              />
 
               {showSolutions ? (
                 <div className="mt-4 space-y-3 border-t border-line pt-4">

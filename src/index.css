@@ -376,3 +376,20 @@ button.no-press:active {
 .scrollbar-auto-hide::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Embedded exercise playground reuses the full Playground component without
+   adding another nested card surface inside the lesson. */
+.embedded-playground .rounded-card,
+.embedded-playground .rounded-lg {
+  border-radius: 0;
+}
+.embedded-playground .border,
+.embedded-playground .border-b,
+.embedded-playground .border-t,
+.embedded-playground .border-r {
+  border-color: transparent;
+}
+.embedded-playground .bg-card2,
+.embedded-playground .bg-ink {
+  background-color: var(--card);
+}
