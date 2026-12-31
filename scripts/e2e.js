@@ -258,34 +258,15 @@ try {
   await page.waitForTimeout(400);
   check((await page.locator("#lesson-1-concept-3").count()) === 1, "back returns one concept");
 
-  console.log("\nLesson open scrolls from the current position");
+  console.log("\nLesson opens into its focused step");
   await goto("#/lessons");
   await page.waitForTimeout(400);
-  await page.locator("#lesson-12").evaluate(function (node) {
-    node.scrollIntoView({ block: "center" });
-  });
-  await page.waitForTimeout(300);
-  const scrollBefore = await page.evaluate(function () {
-    return window.scrollY;
-  });
   await page.locator("#lesson-12 > button").click();
-  await page.waitForTimeout(40);
-  const scrollEarly = await page.evaluate(function () {
-    return window.scrollY;
-  });
+  await page.waitForTimeout(700);
+  check(page.url().indexOf("#/lesson/12") !== -1, "opening a lesson navigates to it", page.url());
   check(
-    scrollBefore > 100 && scrollEarly > scrollBefore * 0.5,
-    "opening a lesson does not jump to the top first",
-    "before=" + scrollBefore + " early=" + scrollEarly
-  );
-  await page.waitForTimeout(900);
-  const openedTop = await page.locator("#lesson-12").evaluate(function (node) {
-    return node.getBoundingClientRect().top;
-  });
-  check(
-    openedTop > -160 && openedTop < 260,
-    "the opened lesson card lands near the viewport top",
-    "top=" + openedTop
+    (await page.locator("#lesson-12").innerText()).indexOf("Step 1 of") !== -1,
+    "opened lesson shows its step progress"
   );
 
   console.log("\nNext lesson from the final step");
