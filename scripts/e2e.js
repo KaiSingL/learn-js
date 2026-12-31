@@ -165,6 +165,7 @@ try {
   console.log("\nProgress");
   await goto("#/lesson/1");
   await page.waitForTimeout(300);
+  await page.getByRole("button", { name: "Go to My model" }).click();
   await page.getByRole("button", { name: "Mark lesson complete" }).click();
   await page.waitForTimeout(200);
   check((await page.getByRole("button", { name: "Marked complete" }).count()) === 1, "lesson marks complete");
@@ -175,6 +176,7 @@ try {
   check(asideText.indexOf("1 / " + LESSONS.length) !== -1, "sidebar progress updates");
 
   console.log("\nQuiz persistence");
+  await page.getByRole("button", { name: "Go to Check" }).click();
   const quizOption = page
     .locator("#quiz-lesson-1-quiz button")
     .filter({ hasText: '"object"' })
@@ -203,6 +205,7 @@ try {
   await page.locator("aside").getByRole("button", { name: "Reset", exact: true }).click();
   await page.waitForTimeout(200);
   check((await page.locator("aside").innerText()).indexOf("0 / " + LESSONS.length) !== -1, "progress reset works");
+  await page.getByRole("button", { name: "Go to Check" }).click();
   check(
     (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("correct") === -1,
     "quiz answers cleared by reset"
@@ -211,6 +214,7 @@ try {
   console.log("\nInline run");
   await goto("#/lesson/1");
   await page.waitForTimeout(300);
+  await page.getByRole("button", { name: "Go to Concept 1" }).click();
   const inlineRun = page.locator("#lesson-1").getByRole("button", { name: "Run", exact: true }).first();
   await inlineRun.click();
   await page.waitForFunction(

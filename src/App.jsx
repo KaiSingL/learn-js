@@ -115,6 +115,7 @@ export default function App() {
     if (typeof window !== "undefined") {
       clearQuizStorage(window.localStorage);
       clearLearningLoop(window.localStorage);
+      window.localStorage.removeItem("learnjs.lesson-step.v1");
       clearReadingStorage(window.localStorage);
       window.dispatchEvent(new Event(QUIZ_RESET_EVENT));
     }

@@ -7,21 +7,16 @@ import Quiz from "./Quiz.jsx";
 // The migrated lesson body: numbered concept segments, one idea each.
 // A segment is heading -> short text -> purpose-labelled snippet, plus an
 // optional memory sketch and an optional inline check question.
-export default function Concepts({ concepts, lessonId, onPlayground }) {
+export function ConceptStep({ concept, index, total, lessonId, onPlayground }) {
   return (
-    <div>
-      <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">
-        Concepts — {concepts.length} small steps, one idea each
-      </div>
-      <div className="space-y-4">
-        {concepts.map(function (concept, index) {
-          return (
             <div
-              key={concept.heading}
               id={"lesson-" + lessonId + "-concept-" + (index + 1)}
               data-reading-anchor
-              className="rounded-panel border border-line bg-card p-4"
+              className="rounded-panel border border-line bg-card p-4 lg:p-6"
             >
+              <div className="mono mb-3 text-[10px] uppercase tracking-[0.14em] text-muted">
+                Concept {index + 1} of {total} — one idea, then next
+              </div>
               <div className="mb-1.5 flex items-center gap-2">
                 <span className="mono shrink-0 rounded border border-line bg-card2 px-1.5 py-0.5 text-[10px] leading-[1.6] text-muted">
                   {String(index + 1).padStart(2, "0")}
@@ -72,9 +67,24 @@ export default function Concepts({ concepts, lessonId, onPlayground }) {
                 </div>
               ) : null}
             </div>
-          );
-        })}
-      </div>
+  );
+}
+
+export default function Concepts({ concepts, lessonId, onPlayground }) {
+  return (
+    <div className="space-y-4">
+      {concepts.map(function (concept, index) {
+        return (
+          <ConceptStep
+            key={concept.heading}
+            concept={concept}
+            index={index}
+            total={concepts.length}
+            lessonId={lessonId}
+            onPlayground={onPlayground}
+          />
+        );
+      })}
     </div>
   );
 }

@@ -129,7 +129,7 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
       <PageHeader
         eyebrow={"Section 02 — " + LESSONS.length + " lessons"}
         title="Learn the real form"
-        subtitle="Every lesson has the code, the sugar it replaces, a checklist, a knowledge check and at least one runnable solution. Cards marked tier 1 · hidden default cover allowed-but-explicit features — each carries a gotcha you must know."
+        subtitle="One focused step at a time: predict the mystery, see the sugar, take one concept, answer its check, then move next. Cards marked tier 1 · hidden default cover allowed-but-explicit features — each carries a gotcha you must know."
         aside={
           <div className="w-full rounded-panel border border-line bg-card p-3 lg:w-[230px]">
             <div className="mb-2 flex items-center justify-between">
@@ -140,7 +140,7 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
             </div>
             <ProgressBar value={done} total={LESSONS.length} label="Lessons completed" />
             <div className="mono mt-2 text-[10px] text-muted/70">
-              {done === LESSONS.length ? "All lessons complete" : "Click a card to expand"}
+              {done === LESSONS.length ? "All lessons complete" : "Open a lesson, then move step by step"}
             </div>
           </div>
         }
