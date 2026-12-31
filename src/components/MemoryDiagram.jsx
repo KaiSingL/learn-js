@@ -164,6 +164,7 @@ export default function MemoryDiagram({ kind }) {
   const [failed, setFailed] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const zoomAreaRef = useRef(null);
 
   useEffect(
     function () {
@@ -175,6 +176,23 @@ export default function MemoryDiagram({ kind }) {
       }
       window.addEventListener("keydown", onKeyDown);
       return function () { window.removeEventListener("keydown", onKeyDown); };
+    },
+    [fullscreen]
+  );
+
+  useEffect(
+    function () {
+      if (!fullscreen || !zoomAreaRef.current) return undefined;
+      const area = zoomAreaRef.current;
+      function onWheel(event) {
+        event.preventDefault();
+        setZoom(function (value) {
+          const next = value * Math.exp(-event.deltaY * 0.0015);
+          return Math.min(3, Math.max(0.5, next));
+        });
+      }
+      area.addEventListener("wheel", onWheel, { passive: false });
+      return function () { area.removeEventListener("wheel", onWheel); };
     },
     [fullscreen]
   );
@@ -213,7 +231,7 @@ export default function MemoryDiagram({ kind }) {
         >
           <div className="mb-4 flex shrink-0 items-center justify-between gap-3">
             <div className="mono text-[11px] uppercase tracking-[0.14em] text-muted">
-              Diagram · {Math.round(zoom * 100)}%
+              Diagram · {Math.round(zoom * 100)}% · Scroll to zoom
             </div>
             <div className="flex items-center gap-2">
               <button type="button" className="btn h-9 px-3 text-[12px]" onClick={function () { setZoom(function (value) { return Math.max(0.5, value - 0.25); }); }} aria-label="Zoom out">−</button>
@@ -222,7 +240,7 @@ export default function MemoryDiagram({ kind }) {
               <button type="button" className="btn btn-accent h-9 px-3 text-[12px]" onClick={function () { setFullscreen(false); }}>Close</button>
             </div>
           </div>
-          <div className="scrollbar-auto-hide min-h-0 flex-1 overflow-auto rounded-panel border border-line bg-card2 p-4">
+          <div ref={zoomAreaRef} className="scrollbar-auto-hide min-h-0 flex-1 cursor-zoom-in overflow-auto rounded-panel border border-line bg-card2 p-4">
             <div
               className="origin-top-left transition-transform"
               style={{ transform: "scale(" + zoom + ")", width: 100 / zoom + "%" }}
