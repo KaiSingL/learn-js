@@ -241,32 +241,22 @@ try {
     "playground received the code"
   );
 
-  console.log("\nReading position");
+  console.log("\nFocused step position");
   await goto("#/lesson/1");
   await page.waitForTimeout(500);
-  await page.locator("#lesson-1-concept-3").evaluate(function (node) {
-    node.scrollIntoView({ block: "start" });
-  });
-  await page.waitForTimeout(600);
+  await page.getByRole("button", { name: "Go to Concept 3" }).click();
+  await page.waitForTimeout(400);
+  check((await page.locator("#lesson-1-concept-3").count()) === 1, "only the selected concept is shown");
+  check((await page.locator("#lesson-1-concept-2").count()) === 0, "previous concept is hidden");
   await page.reload({ waitUntil: "load" });
-  await page.waitForTimeout(700);
-  const restoredTop = await page.locator("#lesson-1-concept-3").evaluate(function (node) {
-    return node.getBoundingClientRect().top;
-  });
-  check(
-    restoredTop > -80 && restoredTop < 200,
-    "reload restores the reading position",
-    "concept 3 top after reload: " + restoredTop
-  );
-  // In-app navigation must not yank the reader back to the stored spot.
-  await page.locator("#lesson-1").getByRole("button", { name: "Next" }).click();
-  await waitForScrollSettle(page);
-  await page.locator("#lesson-2").getByRole("button", { name: "Previous", exact: true }).click();
-  await waitForScrollSettle(page);
-  const navTop = await page.locator("#lesson-1-concept-3").evaluate(function (node) {
-    return node.getBoundingClientRect().top;
-  });
-  check(navTop > 200, "in-app navigation does not restore the stored position", "top=" + navTop);
+  await page.waitForTimeout(500);
+  check((await page.locator("#lesson-1-concept-3").count()) === 1, "reload restores the focused step");
+  await page.locator("#lesson-1").getByRole("button", { name: /Next: Concept 4/ }).click();
+  await page.waitForTimeout(400);
+  check((await page.locator("#lesson-1-concept-4").count()) === 1, "next moves one concept");
+  await page.locator("#lesson-1").getByRole("button", { name: /Back: Concept 3/ }).click();
+  await page.waitForTimeout(400);
+  check((await page.locator("#lesson-1-concept-3").count()) === 1, "back returns one concept");
 
   console.log("\nLesson open scrolls from the current position");
   await goto("#/lessons");
@@ -298,37 +288,13 @@ try {
     "top=" + openedTop
   );
 
-  console.log("\nNext keeps the next lesson in view through the swap");
+  console.log("\nNext lesson from the final step");
   await goto("#/lesson/1");
   await page.waitForTimeout(500);
-  await page.evaluate(function () {
-    const b = Array.from(document.querySelectorAll("#lesson-1 button")).find(function (x) {
-      return x.textContent.indexOf("Next") !== -1;
-    });
-    b.scrollIntoView({ block: "center" });
-  });
-  await page.waitForTimeout(400);
-  await page.evaluate(function () {
-    const b = Array.from(document.querySelectorAll("#lesson-1 button")).find(function (x) {
-      return x.textContent.indexOf("Next") !== -1;
-    });
-    b.click();
-  });
-  await page.waitForTimeout(120);
-  const swapProbe = await page.evaluate(function () {
-    const n = document.getElementById("lesson-2");
-    return { top: Math.round(n.getBoundingClientRect().top), vh: window.innerHeight };
-  });
-  check(
-    swapProbe.top > -80 && swapProbe.top < swapProbe.vh,
-    "the next lesson header stays in view during the collapse/expand swap",
-    "top=" + swapProbe.top + " vh=" + swapProbe.vh
-  );
-  await waitForScrollSettle(page, 8000, 250);
-  const nextTop = await page.locator("#lesson-2").evaluate(function (node) {
-    return Math.round(node.getBoundingClientRect().top);
-  });
-  check(nextTop > -60 && nextTop < 60, "the next lesson lands at the viewport top", "top=" + nextTop);
+  await page.getByRole("button", { name: "Go to My model" }).click();
+  await page.locator("#lesson-1").getByRole("button", { name: /Next lesson/ }).click();
+  await page.waitForTimeout(500);
+  check(page.url().indexOf("#/lesson/2") !== -1, "final step opens the next lesson", page.url());
 
   console.log("\nSearch");
   await goto("");
