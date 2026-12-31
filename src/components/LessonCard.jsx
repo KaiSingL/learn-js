@@ -359,32 +359,6 @@ export default function LessonCard({
             </div>
 
             <div className="mt-2 shrink-0 border-t border-line bg-card p-1 sm:mt-4 sm:p-2">
-              <div className="mb-2 px-1">
-                <div className="mb-1.5 hidden items-center justify-between gap-3 sm:flex">
-                  <span className="mono truncate text-[10px] uppercase tracking-wide text-muted">
-                    {step.label}
-                  </span>
-                  <span className="mono shrink-0 text-[10px] text-muted">
-                    {stepIndex + 1}/{steps.length} ·{" "}
-                    {stepIndex === steps.length - 1
-                      ? "last step"
-                      : steps.length - stepIndex - 1 + " steps left"}
-                  </span>
-                </div>
-                <div
-                  className="h-1.5 overflow-hidden rounded-full bg-line"
-                  role="progressbar"
-                  aria-label="Lesson progress"
-                  aria-valuemin={1}
-                  aria-valuemax={steps.length}
-                  aria-valuenow={stepIndex + 1}
-                >
-                  <div
-                    className="h-full rounded-full bg-accent transition-[width] duration-300"
-                    style={{ width: ((stepIndex + 1) / steps.length) * 100 + "%" }}
-                  />
-                </div>
-              </div>
               <div className="grid grid-cols-[1fr_1fr] sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
               <button
                 type="button"
