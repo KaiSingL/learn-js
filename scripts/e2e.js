@@ -166,7 +166,7 @@ try {
   console.log("\nProgress");
   await goto("#/lesson/1");
   await page.waitForTimeout(300);
-  await page.getByRole("button", { name: "Go to My model" }).click();
+  await page.getByRole("button", { name: "Go to My model", exact: true }).click();
   await page.getByRole("button", { name: "Mark lesson complete" }).click();
   await page.waitForTimeout(200);
   check((await page.getByRole("button", { name: "Marked complete" }).count()) === 1, "lesson marks complete");
@@ -177,7 +177,7 @@ try {
   check(asideText.indexOf("1 / " + LESSONS.length) !== -1, "sidebar progress updates");
 
   console.log("\nQuiz persistence");
-  await page.getByRole("button", { name: "Go to Check" }).click();
+  await page.getByRole("button", { name: "Go to Check", exact: true }).click();
   const quizOption = page
     .locator("#quiz-lesson-1-quiz button")
     .filter({ hasText: '"object"' })
@@ -206,7 +206,7 @@ try {
   await page.locator("aside").getByRole("button", { name: "Reset", exact: true }).click();
   await page.waitForTimeout(200);
   check((await page.locator("aside").innerText()).indexOf("0 / " + LESSONS.length) !== -1, "progress reset works");
-  await page.getByRole("button", { name: "Go to Check" }).click();
+  await page.getByRole("button", { name: "Go to Check", exact: true }).click();
   check(
     (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("correct") === -1,
     "quiz answers cleared by reset"
@@ -215,7 +215,7 @@ try {
   console.log("\nInline run");
   await goto("#/lesson/1");
   await page.waitForTimeout(300);
-  await page.getByRole("button", { name: "Go to Concept 1" }).click();
+  await page.getByRole("button", { name: "Go to Concept 1", exact: true }).click();
   const inlineRun = page.locator("#lesson-1").getByRole("button", { name: "Run", exact: true }).first();
   await inlineRun.click();
   await page.waitForFunction(
@@ -245,7 +245,7 @@ try {
   console.log("\nFocused step position");
   await goto("#/lesson/1");
   await page.waitForTimeout(500);
-  await page.getByRole("button", { name: "Go to Concept 3" }).click();
+  await page.getByRole("button", { name: "Go to Concept 3", exact: true }).click();
   await page.waitForTimeout(400);
   check((await page.locator("#lesson-1-concept-3").count()) === 1, "only the selected concept is shown");
   check((await page.locator("#lesson-1-concept-2").count()) === 0, "previous concept is hidden");
@@ -273,7 +273,7 @@ try {
   console.log("\nNext lesson from the final step");
   await goto("#/lesson/1");
   await page.waitForTimeout(500);
-  await page.getByRole("button", { name: "Go to My model" }).click();
+  await page.getByRole("button", { name: "Go to My model", exact: true }).click();
   await page.locator("#lesson-1").getByRole("button", { name: /Next lesson/ }).click();
   await page.waitForTimeout(500);
   check(page.url().indexOf("#/lesson/2") !== -1, "final step opens the next lesson", page.url());
