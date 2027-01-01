@@ -30,6 +30,30 @@ function violationsIn(source) {
 }
 
 describe("studio theme tokens", function () {
+  test("Outline hover/selected rows flip child inks to the chip family", function () {
+    // Row hover (bg-cs-chip-soft) and selected (bg-indigo-50) surfaces stay
+    // light in dark mode, so a child keeping the paper family's
+    // text-cs-muted/faint (which flips light in dark mode) is near
+    // invisible on them. Every quoted class string in Outline.jsx that
+    // carries a paper ink must pair it with its chip counterpart for
+    // group-hover; selected states use the chip ink outright. The one
+    // exception is the static timeline heading, which sits on cs-paper.
+    var source = readFileSync(join(studioDir, "Outline.jsx"), "utf8");
+    var allowed = ["text-[10px] font-bold uppercase tracking-wider text-cs-faint px-1.5 pb-1.5"];
+    var bad = [];
+    (source.match(/"[^"\n]*"/g) || []).forEach(function (quoted) {
+      var cls = quoted.slice(1, -1);
+      if (!/\btext-cs-(muted|faint)\b/.test(cls)) return;
+      if (allowed.indexOf(cls) !== -1) return;
+      if (!/group-hover:text-cs-chip-(muted|faint)\b/.test(cls)) bad.push(cls);
+    });
+    expect(bad).toEqual([]);
+    // Selected concept/step rows: chip inks, not paper inks.
+    expect(source).toContain('isSel ? "text-cs-chip-faint"');
+    expect(source).toContain('isStepSel ? "text-cs-chip-muted"');
+    expect(source).toContain('isStepSel ? "text-cs-chip-faint"');
+  });
+
   test("components use cs-* tokens, not raw palette classes", function () {
     var bad = [];
     jsxFiles().forEach(function (name) {

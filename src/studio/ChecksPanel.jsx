@@ -1,9 +1,13 @@
 import React from "react";
 
-// The living version of the concept review: verdict counts per lesson,
-// forward references, orphan names, cycles, quiz-tag errors.
+// Discipline check over the whole teaching structure: concept verdicts,
+// mystery payoff distance, teaching-step warnings (exercise practise,
+// coverage, stale graph entries), then the original forward-reference,
+// orphan-name, quiz-tag and cycle checks. Flat sections, one summary line,
+// no nested stat boxes.
 export default function ChecksPanel(props) {
-  const { lessons, order, verdictOf, problems, gate, onWarnClick } = props;
+  const { lessons, order, verdictOf, teaching, gate, onWarnClick } = props;
+  const problems = teaching.problems || [];
 
   const totals = { unmarked: 0, ok: 0, consolidation: 0, heavy: 0, violation: 0 };
   lessons.forEach(function (_, li) {
@@ -13,73 +17,143 @@ export default function ChecksPanel(props) {
   });
   const all = order.reduce(function (acc, ids) { return acc + ids.length; }, 0);
 
+  function ofKinds(kinds) {
+    return problems.filter(function (p) { return kinds.indexOf(p.kind) !== -1; });
+  }
+  const forward = ofKinds(["forward-ref"]);
+  const orphan = ofKinds(["orphan-name"]);
+  const quiz = ofKinds(["quiz-tag"]);
+  const integrity = ofKinds(["broken-edge", "cycle", "stale-graph-entry"]);
+  const teachingWarnings = problems.filter(function (p) {
+    return ["forward-ref", "orphan-name", "quiz-tag", "broken-edge", "cycle", "stale-graph-entry"].indexOf(p.kind) === -1;
+  });
+  const lateOrUnresolved = (teaching.payoffs || []).filter(function (p) {
+    return p.late || p.unresolved || p.moved;
+  }).length;
+
   return (
-    <div className="text-sm space-y-4">
-      <div>
-        <h2 className="font-display text-xl font-bold">Discipline check</h2>
-        <p className="text-[11px] text-cs-muted mt-0.5">
-          One concept = one new idea ({all} concepts across {lessons.length} lessons)
-        </p>
-      </div>
+    <div className="text-sm">
+      <h2 className="font-display text-xl font-bold">Discipline check</h2>
+      <p className="text-[11px] text-cs-muted mt-0.5 leading-relaxed">
+        {all} concepts · {(teaching.steps || []).length} teaching steps · {problems.length} warning(s)
+        <br />
+        <span style={{ color: "#059669" }}>{totals.ok} one-idea</span> ·{" "}
+        <span style={{ color: "#0284c7" }}>{totals.consolidation} consolidation</span> ·{" "}
+        <span style={{ color: "#d97706" }}>{totals.heavy} heavy</span> ·{" "}
+        <span style={{ color: "#e11d48" }}>{totals.violation} 2+ ideas</span> · {totals.unmarked} unmarked
+      </p>
 
-      <div className="grid grid-cols-3 gap-1.5">
-        <Stat label="1 new idea" value={totals.ok} color="#059669" />
-        <Stat label="consolidation" value={totals.consolidation} color="#0284c7" />
-        <Stat label="heavy" value={totals.heavy} color="#d97706" />
-        <Stat label="2+ new ideas" value={totals.violation} color="#e11d48" />
-        <Stat label="unmarked" value={totals.unmarked} color="#94a3b8" />
-        <Stat label="total" value={all} color="#334155" />
-      </div>
-
-      <Section title="Forward references" count={problems.forward.length} tone={problems.forward.length ? "warn" : "good"}>
-        {problems.forward.length === 0 && <p className="text-[11px] text-cs-chip-muted">No name is used before its lesson. Clean.</p>}
-        {problems.forward.map(function (p, i) {
-          return (
-            <ProblemRow key={i} onClick={function () { onWarnClick(p.user.id); }}>
-              <span className="font-mono text-[10px] text-cs-chip-faint">{p.user.id}</span> {p.reason}
-            </ProblemRow>
-          );
-        })}
-      </Section>
-
-      <Section title="Orphan names — never taught" count={problems.orphan.length} tone={problems.orphan.length ? "warn" : "good"}>
-        {problems.orphan.length === 0 && <p className="text-[11px] text-cs-chip-muted">Every used name has a homeland.</p>}
-        {problems.orphan.map(function (p, i) {
-          return (
-            <ProblemRow key={i} onClick={function () { onWarnClick(p.user.id); }}>
-              <span className="font-mono text-[10px] text-cs-chip-faint">{p.user.id}</span> {p.reason}
-            </ProblemRow>
-          );
-        })}
-      </Section>
-
-      <Section title="Quiz tags" count={problems.quiz.length} tone={problems.quiz.length ? "bad" : "good"}>
-        {problems.quiz.length === 0 && <p className="text-[11px] text-cs-chip-muted">Every tests: tag resolves to this-or-earlier lesson.</p>}
-        {problems.quiz.map(function (e, i) {
-          return <ProblemRow key={i}>{e.reason}</ProblemRow>;
-        })}
-      </Section>
-
-      {(problems.broken.length > 0 || problems.cycles.length > 0) && (
-        <Section title="Graph integrity" count={problems.broken.length + problems.cycles.length} tone="warn">
-          {problems.broken.map(function (p, i) {
-            return <ProblemRow key={i}>{p.reason}</ProblemRow>;
+      <Section title="Mystery payoff" count={lateOrUnresolved} tone={lateOrUnresolved ? "warn" : "good"}>
+        <p className="text-[10px] text-cs-faint">Payoff should land by Concept 3. Reorder concepts and this updates.</p>
+        <div className="flex flex-wrap gap-x-2.5 gap-y-1 mt-1">
+          {(teaching.payoffs || []).map(function (p) {
+            const bad = p.late || p.unresolved || p.moved;
+            return (
+              <button
+                key={p.lessonId}
+                onClick={function () { onWarnClick("L" + p.lessonId + ":mystery"); }}
+                className={"text-[11px] font-code " + (bad ? "text-amber-700 font-bold" : "text-cs-muted")}
+                title={p.unresolved ? "never fully resolved" : p.broken ? "resolver id matches no concept" : p.movedEarlier && !p.movedLater ? "resolved before the mystery is posed (resolver in an earlier lesson)" : p.moved ? "resolver moved out of the lesson" : "resolves at Concept " + p.payoff}
+              >
+                L{p.lessonId} {p.payoff === null ? "?" : "C" + p.payoff}
+              </button>
+            );
           })}
-          {problems.cycles.map(function (c, i) {
-            return <ProblemRow key={"c" + i}>cycle: {c.join(" → ")}</ProblemRow>;
+        </div>
+      </Section>
+
+      <Section title="Teaching structure" count={teachingWarnings.length} tone={teachingWarnings.length ? "warn" : "good"}>
+        {teachingWarnings.length === 0 && (
+          <p className="text-[11px] text-cs-muted">Every lesson has its mystery, sugar, concepts, exercise, checker, solutions, rules, Final Check and model, and nothing practises the untaught.</p>
+        )}
+        {teachingWarnings.map(function (p, i) {
+          return (
+            <ProblemRow key={i} onClick={p.nodeId ? function () { onWarnClick(p.nodeId); } : undefined}>
+              <span className="font-mono text-[9px] text-cs-faint group-hover:text-cs-chip-faint">{p.kind}</span> {p.reason}
+            </ProblemRow>
+          );
+        })}
+      </Section>
+
+      <Section title="Step coverage" count={0} tone="neutral">
+        <div className="space-y-0.5">
+          {(teaching.coverage || []).map(function (c) {
+            return (
+              <div key={c.lessonId} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px]">
+                <span className="font-mono text-cs-faint w-7 shrink-0">L{c.lessonId}</span>
+                <Cover label="mystery" short="mys" ok={c.mystery} />
+                <Cover label="sugar" ok={c.sugar} />
+                <span
+                  className={c.concepts === 0 ? "text-rose-700 font-bold" : "text-cs-muted"}
+                  title={c.concepts === 0 ? "no concepts" : "concepts and inline quick checks"}
+                >
+                  {c.concepts}C/{c.quickChecks}QC{c.concepts === 0 ? " ✗" : ""}
+                </span>
+                <Cover label="exercise" short="ex" ok={c.exercise} />
+                <Cover label="checker" short="chk" ok={c.checker} />
+                <Cover label="solutions" short="sol" ok={c.solutions} />
+                <Cover label="rules" ok={c.rules} />
+                <span
+                  className={c.quiz === 0 ? "text-rose-700 font-bold" : "text-cs-muted"}
+                  title={c.quiz === 0 ? "Final Check missing: no quiz items" : "Final Check items"}
+                >
+                  {c.quiz}Q{c.quiz === 0 ? " ✗" : ""}
+                </span>
+                <Cover label="model" ok={c.model} />
+              </div>
+            );
+          })}
+        </div>
+      </Section>
+
+      <Section title="Forward references" count={forward.length} tone={forward.length ? "warn" : "good"}>
+        {forward.length === 0 && <p className="text-[11px] text-cs-muted">No name is used before its lesson. Clean.</p>}
+        {forward.map(function (p, i) {
+          return (
+            <ProblemRow key={i} onClick={function () { onWarnClick(p.nodeId); }}>
+              <span className="font-mono text-[10px] text-cs-faint group-hover:text-cs-chip-faint">{p.nodeId}</span> {p.reason}
+            </ProblemRow>
+          );
+        })}
+      </Section>
+
+      <Section title="Orphan names: never taught" count={orphan.length} tone={orphan.length ? "warn" : "good"}>
+        {orphan.length === 0 && <p className="text-[11px] text-cs-muted">Every used name has a homeland.</p>}
+        {orphan.map(function (p, i) {
+          return (
+            <ProblemRow key={i} onClick={function () { onWarnClick(p.nodeId); }}>
+              <span className="font-mono text-[10px] text-cs-faint group-hover:text-cs-chip-faint">{p.nodeId}</span> {p.reason}
+            </ProblemRow>
+          );
+        })}
+      </Section>
+
+      <Section title="Quiz tags" count={quiz.length} tone={quiz.length ? "bad" : "good"}>
+        {quiz.length === 0 && <p className="text-[11px] text-cs-muted">Every tests: tag resolves to this-or-earlier lesson.</p>}
+        {quiz.map(function (p, i) {
+          return (
+            <ProblemRow key={i} onClick={function () { onWarnClick(p.nodeId); }}>{p.reason}</ProblemRow>
+          );
+        })}
+      </Section>
+
+      {integrity.length > 0 && (
+        <Section title="Graph integrity" count={integrity.length} tone="warn">
+          {integrity.map(function (p, i) {
+            return <ProblemRow key={i}>{p.reason}</ProblemRow>;
           })}
         </Section>
       )}
 
-      <Section title="Per-lesson shape" count={0} tone="neutral">
+      <Section title="Per-lesson concept shape" count={0} tone="neutral">
         <div className="space-y-1">
           {lessons.map(function (lesson, li) {
             const counts = { unmarked: 0, ok: 0, consolidation: 0, heavy: 0, violation: 0 };
             order[li].forEach(function (id) { counts[verdictOf(id)] += 1; });
             return (
               <div key={lesson.id} className="flex items-center gap-1.5 text-[11px]">
-                <span className="font-mono text-cs-chip-faint w-7 shrink-0">L{lesson.id}</span>
-                <span className="flex-1 truncate text-cs-chip-muted">{lesson.title}</span>
+                <span className="font-mono text-cs-faint w-7 shrink-0">L{lesson.id}</span>
+                <span className="flex-1 truncate text-cs-muted">{lesson.title}</span>
                 <Count color="#059669" n={counts.ok} title="1 new idea" />
                 <Count color="#0284c7" n={counts.consolidation} title="consolidation" />
                 <Count color="#d97706" n={counts.heavy} title="heavy" />
@@ -91,34 +165,37 @@ export default function ChecksPanel(props) {
         </div>
       </Section>
 
-      <div className="text-[10px] text-cs-faint leading-relaxed border-t border-cs-line pt-3">
+      <div className="text-[10px] text-cs-faint leading-relaxed border-t border-cs-line pt-3 mt-4">
         <p>
           <b>Gate:</b>{" "}
           {gate.state === "ok"
-            ? "serializer reproduces every concept block byte-for-byte — merge is trusted."
+            ? "serializer reproduces every concept block byte-for-byte, merge is trusted."
             : gate.state === "failed"
-              ? "serializer gate FAILED — the merge CLI will refuse to write."
+              ? "serializer gate FAILED, the merge CLI will refuse to write."
               : gate.state === "off"
-                ? "raw source unavailable (build without dev server) — the CLI still gates on merge."
+                ? "raw source unavailable (build without dev server), the CLI still gates on merge."
                 : "checking…"}
         </p>
         <p className="mt-1">
-          Edits are not live: <b>Export merge file</b> → <code className="font-code">npm run studio:merge concept-studio-export.json</code>{" "}
-          → refresh.
+          Edits are not live: <b>Export merge file</b>, then{" "}
+          <code className="font-code">npm run studio:merge concept-studio-export.json</code>, then refresh.
+          Mystery resolution, sugar previews and exercise practise are curated in concept-graph.json
+          (teaching section); edit them there, the merge remaps their concept ids when concepts move.
         </p>
       </div>
     </div>
   );
 }
 
-function Stat(props) {
+function Cover(props) {
   return (
-    <div className="border border-cs-chip-line rounded-xl px-2.5 py-2 bg-cs-chip-soft">
-      <p className="text-lg font-bold leading-none" style={{ color: props.color }}>
-        {props.value}
-      </p>
-      <p className="text-[9px] text-cs-chip-muted mt-1 leading-tight">{props.label}</p>
-    </div>
+    <span
+      className={props.ok ? "text-cs-muted" : "text-rose-700 font-bold"}
+      title={props.label + (props.ok ? ": present" : ": missing")}
+    >
+      {props.short || props.label}
+      {props.ok ? "" : " ✗"}
+    </span>
   );
 }
 
@@ -131,21 +208,13 @@ function Count(props) {
 }
 
 function Section(props) {
-  const tone =
-    props.tone === "bad"
-      ? "border-rose-200 bg-rose-50/60"
-      : props.tone === "warn"
-        ? "border-amber-200 bg-amber-50/50"
-        : props.tone === "good"
-          ? "border-emerald-200 bg-emerald-50/40"
-          : "border-cs-chip-line bg-cs-chip-soft";
+  const countColor =
+    props.tone === "bad" ? "text-rose-700" : props.tone === "warn" ? "text-amber-700" : "text-cs-faint";
   return (
-    <div className={"border rounded-xl p-2.5 " + tone}>
-      <p className="text-[11px] font-bold flex items-center gap-2 text-cs-chip-ink">
+    <div className="border-t border-cs-line pt-3 mt-4">
+      <p className="text-[11px] font-bold flex items-center gap-2">
         {props.title}
-        {props.count > 0 && (
-          <span className="text-[10px] bg-cs-chip border border-cs-chip-line rounded-full px-1.5 py-0.5 text-cs-chip-muted">{props.count}</span>
-        )}
+        {props.count > 0 && <span className={"text-[10px] font-code " + countColor}>{props.count}</span>}
       </p>
       <div className="mt-1.5 space-y-1">{props.children}</div>
     </div>
@@ -153,10 +222,13 @@ function Section(props) {
 }
 
 function ProblemRow(props) {
+  if (!props.onClick) {
+    return <p className="text-[11px] leading-snug text-cs-muted px-1 py-0.5">{props.children}</p>;
+  }
   return (
     <button
       onClick={props.onClick}
-      className="block w-full text-left text-[11px] leading-snug text-cs-chip-muted hover:text-indigo-700 bg-cs-chip-soft border border-cs-chip-line rounded-lg px-2 py-1.5"
+      className="group block w-full text-left text-[11px] leading-snug text-cs-muted hover:text-indigo-700 hover:bg-cs-chip-soft rounded-md px-1 py-0.5"
     >
       {props.children}
     </button>

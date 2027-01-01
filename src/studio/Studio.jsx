@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeftRight, Check, ChevronDown, Columns3, Diamond, Download, FileDown, FileUp, Save, TriangleAlert, Undo2, X } from "lucide-react";
+import { ArrowLeftRight, Check, ChevronDown, Columns3, Download, FileDown, FileUp, Save, TriangleAlert, Undo2, X } from "lucide-react";
 import { LESSONS } from "../data/lessons.js";
-import { computeVerdict, edgeErrors, findCycles, parseConceptId, quizTagErrors } from "./model.js";
+import { MYSTERIES } from "../data/mysteries.js";
+import { getExerciseCheck } from "../lib/exerciseChecks.js";
+import { STEP_TYPES, computeVerdict, emptyGraph, migrateGraph, parseConceptId, teachingChecks } from "./model.js";
+import { TEACHING_SEED } from "./teachingSeed.js";
 import { rewriteConceptBlock, roundTrip, scanLessons, getConceptBlock } from "./serialize.js";
 import Canvas from "./Canvas.jsx";
 import Outline from "./Outline.jsx";
@@ -14,14 +17,9 @@ const NODE_H = 118;
 const AUTO_X_GAP = 330;
 const AUTO_Y_GAP = 152;
 
-function emptyGraph() {
-  return {
-    version: 1,
-    nodes: {},
-    overrides: {},
-    edges: [],
-    layout: { positions: {}, collapsedLessons: [] },
-  };
+function initialGraph() {
+  // Graph v2: v1 concept nodes/edges plus curated teaching references.
+  return emptyGraph(TEACHING_SEED);
 }
 
 function initialDoc() {
@@ -46,7 +44,7 @@ function initialDoc() {
       return "L" + lesson.id + ":" + i;
     });
   });
-  return { items: items, order: order, origById: origById, graph: emptyGraph() };
+  return { items: items, order: order, origById: origById, graph: initialGraph() };
 }
 
 export default function Studio() {
@@ -88,9 +86,14 @@ export default function Studio() {
     fetch("/concept-graph.json")
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (g) {
-        if (g && g.version === 1) {
-          updateDoc(function (d) { return { ...d, graph: { ...emptyGraph(), ...g, layout: { positions: {}, collapsedLessons: [], ...(g.layout || {}) } } }; }, false);
-          setStatus("Loaded concept-graph.json — " + (g.edges || []).length + " edges, " + Object.keys(g.nodes || {}).length + " marked concepts.");
+        if (g && (g.version === 1 || g.version === 2)) {
+          const migrated = migrateGraph(g, TEACHING_SEED);
+          updateDoc(function (d) { return { ...d, graph: migrated }; }, false);
+          setStatus(
+            "Loaded concept-graph.json v" + g.version + (g.version === 1 ? " (migrated to v2 in memory)" : "") +
+            ": " + migrated.edges.length + " uses edges, " + Object.keys(migrated.nodes).length + " marked concepts, teaching refs for " +
+            Object.keys(migrated.teaching.lessons).length + " lessons."
+          );
         } else {
           setStatus("No concept-graph.json found — starting from an empty graph.");
         }
@@ -123,7 +126,7 @@ export default function Studio() {
           concepts: doc.order[li].map(function (id) {
             const item = doc.items[id];
             const orig = doc.origById[id];
-            return { ...orig, heading: item.heading, text: item.text, purpose: item.purpose, code: item.code };
+            return { ...orig, originId: id, heading: item.heading, text: item.text, purpose: item.purpose, code: item.code };
           }),
         };
       });
@@ -160,18 +163,44 @@ export default function Studio() {
     [doc.graph]
   );
 
+  // Whole-structure checks over the current (possibly rearranged) order:
+  // concept uses edges, mystery payoff, exercise practise, coverage, quiz.
+  const teaching = useMemo(
+    function () {
+      return teachingChecks(displayLessons, doc.graph, {
+        mysteries: MYSTERIES,
+        exerciseCheckLessonIds: LESSONS.filter(function (l) { return getExerciseCheck(l.id); }).map(function (l) { return l.id; }),
+      });
+    },
+    [displayLessons, doc.graph]
+  );
+
   const problems = useMemo(
     function () {
-      const edgeProblems = edgeErrors(doc.graph.edges, flat);
+      function ofKind(kind) {
+        return teaching.problems.filter(function (p) { return p.kind === kind; });
+      }
       return {
-        forward: edgeProblems.filter(function (p) { return p.kind === "forward-ref"; }),
-        orphan: edgeProblems.filter(function (p) { return p.kind === "orphan-name"; }),
-        broken: edgeProblems.filter(function (p) { return p.kind === "broken-edge"; }),
-        cycles: findCycles(doc.graph.edges),
-        quiz: quizTagErrors(displayLessons),
+        forward: ofKind("forward-ref"),
+        orphan: ofKind("orphan-name"),
+        broken: ofKind("broken-edge"),
+        quiz: ofKind("quiz-tag"),
+        all: teaching.problems,
       };
     },
-    [doc.graph.edges, flat, displayLessons]
+    [teaching]
+  );
+
+  const warningsByNode = useMemo(
+    function () {
+      const map = {};
+      teaching.problems.forEach(function (p) {
+        if (!p.nodeId) return;
+        (map[p.nodeId] = map[p.nodeId] || []).push(p);
+      });
+      return map;
+    },
+    [teaching]
   );
 
   const posOf = useCallback(
@@ -204,12 +233,11 @@ export default function Studio() {
           w: NODE_W,
           h: NODE_H,
           verdict: verdictOf(entry.id),
-          touched: problems.forward.some(function (p) { return p.user && p.user.id === entry.id; }) ||
-            problems.orphan.some(function (p) { return p.user && p.user.id === entry.id; }),
+          touched: Boolean(warningsByNode[entry.id]),
         };
       });
     },
-    [flat, posOf, verdictOf, problems]
+    [flat, posOf, verdictOf, warningsByNode]
   );
 
   const collapsedLessons = doc.graph.layout.collapsedLessons || [];
@@ -393,7 +421,7 @@ export default function Studio() {
   const buildExport = useCallback(
     function () {
       return {
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         baseline: {
           lessons: LESSONS.map(function (lesson) {
@@ -462,9 +490,9 @@ export default function Studio() {
       .text()
       .then(function (text) {
         const g = JSON.parse(text);
-        if (!g || g.version !== 1) throw new Error("not a concept-graph.json backup");
-        updateDoc(function (d) { return { ...d, graph: { ...emptyGraph(), ...g } }; });
-        setStatus("Graph backup loaded.");
+        if (!g || (g.version !== 1 && g.version !== 2)) throw new Error("not a concept-graph.json backup");
+        updateDoc(function (d) { return { ...d, graph: migrateGraph(g, TEACHING_SEED) }; });
+        setStatus("Graph backup loaded" + (g.version === 1 ? " and migrated to v2." : "."));
       })
       .catch(function (err) {
         setStatus("Backup failed to load: " + err.message);
@@ -521,28 +549,51 @@ export default function Studio() {
 
   useEffect(
     function () {
-      if (selection && selection.type === "node") setPanel("inspector");
-      if (selection && selection.type === "edge") setPanel("inspector");
+      if (selection) setPanel("inspector");
     },
     [selection]
   );
 
   const selectedNode = selection && selection.type === "node" ? doc.items[selection.id] : null;
+  const selectedStep =
+    selection && selection.type === "step"
+      ? teaching.steps.find(function (step) { return step.id === selection.id; }) || null
+      : null;
   const blocking = problems.quiz.length + problems.broken.length;
+  const latePayoffs = teaching.payoffs.filter(function (p) { return p.late || p.unresolved || p.moved; }).length;
+
+  const selectWarningTarget = useCallback(
+    function (id) {
+      if (!id) return;
+      if (docRef.current.items[id]) setSelection({ type: "node", id: id });
+      else setSelection({ type: "step", id: id });
+      setPanel("inspector");
+    },
+    []
+  );
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden select-none" style={{ minWidth: 1080 }}>
+    <div className="h-screen w-screen flex flex-col overflow-hidden select-none">
       <header className="shrink-0 bg-cs-paper border-b border-cs-line px-4 py-2 flex flex-wrap items-center gap-2 z-30">
         <div className="flex items-center gap-3 min-w-0">
           <img src={studioIcon} alt="" className="w-9 h-9 rounded-xl" />
           <div className="min-w-0">
             <h1 className="font-display text-lg font-bold leading-none tracking-tight">Concept Studio</h1>
-            <p className="text-[11px] text-cs-muted mt-0.5">
-              {LESSONS.length} lessons · {flat.length} concepts · dev tool — edits go through the merge CLI
+            <p className="text-[11px] text-cs-muted mt-0.5 truncate max-w-[52vw]">
+              {LESSONS.length} lessons · {flat.length} concepts · {teaching.steps.length} teaching steps · {status}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-1.5 ml-auto flex-wrap">
+          <span className="hidden md:flex items-center gap-2.5 text-[11px] mr-1">
+            <span className={(blocking ? "text-rose-700 font-medium" : "text-emerald-700") + " flex items-center gap-1"}>
+              {blocking === 0 ? <Check size={12} /> : <X size={12} />}
+              {blocking === 0 ? "quiz tags resolve" : blocking + " blocking"}
+            </span>
+            <span className="text-amber-700 flex items-center gap-1" title="Forward references, orphan names, late or unresolved mystery payoffs">
+              <TriangleAlert size={12} /> {problems.forward.length} fwd · {problems.orphan.length} orphan · {latePayoffs} mystery
+            </span>
+          </span>
           <GateBadge gate={gate} />
           <ToolbarButton onClick={undo} disabled={!history.length} title="Ctrl+Z"><Undo2 size={13} /> Undo</ToolbarButton>
           <ToolbarButton onClick={applyColumnLayout} title="One lesson per column, order top to bottom"><Columns3 size={13} /> Columns</ToolbarButton>
@@ -557,32 +608,21 @@ export default function Studio() {
         </div>
       </header>
 
-      <div className="status-shrink shrink-0 bg-cs-paper border-b border-cs-line px-4 py-1.5 text-xs text-cs-muted flex items-center gap-3 flex-wrap">
-        <span className={(blocking ? "text-rose-700 font-medium" : "text-emerald-700") + " flex items-center gap-1"}>
-          {blocking === 0 ? <Check size={12} /> : <X size={12} />}
-          {blocking === 0 ? "quiz tags resolve" : blocking + " blocking problem(s)"}
-        </span>
-        <span className="text-amber-700 flex items-center gap-1">
-          <TriangleAlert size={12} /> {problems.forward.length} forward ref(s)
-        </span>
-        <span className="text-amber-700 flex items-center gap-1">
-          <Diamond size={11} /> {problems.orphan.length} orphan name(s)
-        </span>
-        <span className="text-cs-faint">·</span>
-        <span className="text-cs-muted flex-1 truncate">{status}</span>
-      </div>
-
-      <div className="flex-1 flex min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
         <Outline
           lessons={LESSONS}
           order={doc.order}
           items={doc.items}
           verdictOf={verdictOf}
           selection={selection}
+          steps={teaching.steps}
+          warningsByNode={warningsByNode}
+          payoffs={teaching.payoffs}
           onSelect={function (id) { setSelection({ type: "node", id: id }); }}
+          onSelectStep={function (id) { setSelection({ type: "step", id: id }); }}
           onMove={moveConcept}
         />
-        <main className="flex-1 relative min-w-0">
+        <main className="flex-1 relative min-w-0 min-h-[240px] lg:min-h-0">
           <Canvas
             nodes={nodes}
             blocks={blocks}
@@ -598,7 +638,7 @@ export default function Studio() {
             onModeHandled={function () { setMode("select"); }}
           />
         </main>
-        <aside className="w-[350px] shrink-0 bg-cs-paper border-l border-cs-line flex flex-col min-h-0">
+        <aside className="w-full lg:w-[350px] shrink-0 bg-cs-paper border-t lg:border-t-0 lg:border-l border-cs-line flex flex-col min-h-0 flex-1 lg:flex-none">
           <div className="flex border-b border-cs-line shrink-0">
             <button
               className={"flex-1 py-2 text-xs font-semibold " + (panel === "inspector" ? "bg-cs-chip-strong text-cs-chip-strong-ink" : "text-cs-muted hover:bg-cs-chip-soft hover:text-cs-chip-muted")}
@@ -613,7 +653,7 @@ export default function Studio() {
               Discipline check
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto p-3">
+          <div className="cs-scroll flex-1 overflow-y-auto p-3">
             {panel === "inspector" ? (
               selectedNode ? (
                 <Inspector
@@ -635,6 +675,14 @@ export default function Studio() {
                   onRemoveEdge={removeEdge}
                   onUpdateEdge={updateEdge}
                 />
+              ) : selectedStep ? (
+                <StepInspector
+                  step={selectedStep}
+                  steps={teaching.steps}
+                  warnings={warningsByNode[selectedStep.id] || []}
+                  payoff={teaching.payoffs.find(function (p) { return p.lessonId === selectedStep.lessonId; })}
+                  onSelectTarget={selectWarningTarget}
+                />
               ) : (
                 <EmptyInspector />
               )
@@ -643,9 +691,9 @@ export default function Studio() {
                 lessons={LESSONS}
                 order={doc.order}
                 verdictOf={verdictOf}
-                problems={problems}
+                teaching={teaching}
                 gate={gate}
-                onWarnClick={function (id) { setSelection({ type: "node", id: id }); setPanel("inspector"); }}
+                onWarnClick={selectWarningTarget}
               />
             )}
           </div>
@@ -755,14 +803,106 @@ function FileMenu(props) {
   );
 }
 
+
+function StepInspector(props) {
+  const step = props.step;
+  const typeMeta = STEP_TYPES[step.type];
+  const conceptLabel = {};
+  const conceptTitle = {};
+  props.steps.forEach(function (s) {
+    if (s.type === "concept") {
+      conceptLabel[s.id] = "L" + s.lessonId + " C" + (s.conceptIndex + 1);
+      conceptTitle[s.id] = s.title;
+    }
+  });
+  const metaBits = [];
+  if (step.type === "mystery" && props.payoff) {
+    metaBits.push(
+      props.payoff.unresolved
+        ? "Payoff: unresolved"
+        : props.payoff.broken
+          ? "Payoff: resolver id matches no concept"
+          : props.payoff.movedEarlier && !props.payoff.movedLater
+            ? "Payoff: resolved before the mystery is posed (resolver in an earlier lesson)"
+            : props.payoff.moved
+              ? "Payoff: resolver moved out of the lesson"
+          : "Payoff: Concept " + props.payoff.payoff + (props.payoff.late ? " (after Concept 3)" : "")
+    );
+  }
+  if (step.type === "exercise") {
+    metaBits.push("Checker: " + (step.meta.hasChecker ? "yes" : "missing"));
+    metaBits.push("Solutions: " + (step.meta.solutionTitles.join(", ") || "none"));
+    metaBits.push("Starter: " + (step.meta.hasStarter ? "yes" : "missing"));
+  }
+  if (step.type === "rules") {
+    metaBits.push("Checklist items: " + step.meta.checklistCount);
+    metaBits.push("Real talk: " + (step.meta.hasRealTalk ? "yes" : "missing"));
+  }
+  if (step.type === "model") metaBits.push("Recalls " + step.meta.conceptCount + " concepts in this lesson");
+  if (step.meta.note) metaBits.push(step.meta.note);
+  return (
+    <div className="text-xs leading-relaxed">
+      <p className="text-[10px] font-bold uppercase tracking-wider" style={{ color: typeMeta.color }}>
+        Lesson {step.lessonId} · step {step.stepIndex + 1} · {typeMeta.label}
+        {step.present ? "" : " · missing"}
+      </p>
+      <p className="font-semibold text-sm mt-1">{step.title}</p>
+      {metaBits.length > 0 && (
+        <ul className="mt-2 space-y-1 text-cs-muted">
+          {metaBits.map(function (bit, i) {
+            return <li key={i}>{bit}</li>;
+          })}
+        </ul>
+      )}
+      {step.refs.length > 0 && (
+        <div className="mt-3">
+          <p className="font-semibold text-[11px]">References</p>
+          <ul className="mt-1 space-y-1">
+            {step.refs.map(function (ref, i) {
+              return (
+                <li key={i}>
+                  <button
+                    className="text-left text-cs-muted hover:text-indigo-700"
+                    disabled={!ref.to}
+                    onClick={function () { props.onSelectTarget(ref.to); }}
+                  >
+                    <span className="font-mono text-[10px] text-cs-faint">{ref.kind}</span>{" "}
+                    {ref.names && ref.names.length ? ref.names.join(", ") + " → " : ""}
+                    {ref.to ? (conceptLabel[ref.to] || ref.to) + (conceptTitle[ref.to] ? ": " + conceptTitle[ref.to] : "") : "nowhere (orphan)"}
+                    <span className="text-cs-faint"> ({ref.source})</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+      {props.warnings.length > 0 && (
+        <div className="mt-3">
+          <p className="font-semibold text-[11px] text-amber-700">Warnings</p>
+          <ul className="mt-1 space-y-1 text-cs-muted">
+            {props.warnings.map(function (w, i) {
+              return <li key={i}>{w.reason}</li>;
+            })}
+          </ul>
+        </div>
+      )}
+      <p className="mt-3 text-[10px] text-cs-faint">
+        Teaching references are curated in concept-graph.json (teaching section). Concept order is edited
+        here; the merge CLI remaps reference ids when concepts move.
+      </p>
+    </div>
+  );
+}
+
 function EmptyInspector() {
   return (
     <div className="text-xs text-cs-muted leading-relaxed">
       <p className="font-semibold text-sm text-cs-ink mb-2">Nothing selected</p>
-      <p className="mb-2">Click a concept card or an edge on the canvas, or a row in the outline.</p>
+      <p className="mb-2">Click a concept card or an edge on the canvas, or any step in the teaching timeline.</p>
       <ul className="list-disc pl-4 space-y-1">
         <li>Drag a card's <b>+</b> handle onto its teacher to record a "uses" edge.</li>
-        <li>Reorder in the <b>outline</b> (left) — that order is what gets written back.</li>
+        <li>Reorder concepts in the <b>timeline</b> (left): mystery payoff, exercise practise and forward refs update as you move them.</li>
         <li>Watch forward refs flip as you rearrange.</li>
         <li><b>Export merge file</b>, then run <code className="font-code">npm run studio:merge concept-studio-export.json</code>.</li>
       </ul>

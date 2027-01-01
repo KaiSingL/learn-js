@@ -79,6 +79,27 @@ Working rules for this repo, learned the hard way.
 - `studio.css` declares `color-scheme: light/dark` — never remove it, or
   native inputs/selects render white fields under the dark theme again.
 
+## Studio teaching structure (graph v2)
+
+- The studio timeline is the whole lesson, in learner order: Mystery,
+  Sugar first, Concepts with inline Quick checks, Exercise, Rules, Final
+  Check quiz items, My model. Do not regress it to concepts only.
+- `concept-graph.json` v2 keeps the v1 nodes/overrides/edges/layout and
+  adds `teaching.lessons["{id}"]` with curated mystery `resolvedBy` and
+  `usesNames`, sugar `previews`, and exercise `practises` concept ids.
+  These cannot be inferred reliably from headings, so they are explicit
+  data with a `source` field; structural references (quick check tests
+  its concept, model recalls the lesson) are marked `inferred`. Never
+  present an inferred reference as curated fact, and update the teaching
+  refs in the same change that reorders concepts or rewrites a mystery
+  or exercise. The merge CLI remaps the ids when concepts move; v1
+  graphs and exports migrate in memory via `migrateGraph` with the seed
+  in `src/studio/teachingSeed.js`.
+- Mystery payoff after Concept 3, an unresolved mystery, a mystery name
+  taught after the payoff, and exercise practise of a later concept are
+  warnings by design (they describe the current curriculum honestly),
+  not errors to silence by deleting the reference.
+
 ## Mechanical edits to structured data
 
 - When transforming lessons.js or similar, remove one field at a time with

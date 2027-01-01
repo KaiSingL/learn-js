@@ -4,6 +4,11 @@
 //   node scripts/studio.mjs merge concept-studio-export.json [--dry-run]
 //   node scripts/studio.mjs validate
 //
+// concept-graph.json is v2: the v1 concept nodes/edges/newNames plus a
+// `teaching` section (mystery resolution, sugar previews, exercise
+// practise per lesson). v1 graph files and v1 exports still load; they
+// are migrated in memory with the curated seed and written back as v2.
+//
 // Guards, in order (see plan/concept-studio/plan.md):
 //   1. baseline — lessons.js must be unchanged since the export
 //   2. round-trip — the serializer must reproduce every concept block byte-for-byte
@@ -15,7 +20,10 @@ import { readFileSync, writeFileSync, unlinkSync, existsSync } from "node:fs";
 import { resolve, dirname, join } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { rebuildSource, getConceptBlock, replaceQuizTests, rewriteConceptBlock, roundTrip } from "../src/studio/serialize.js";
-import { computeVerdict, edgeErrors, findCycles, quizTagErrors } from "../src/studio/model.js";
+import { computeVerdict, migrateGraph, quizTagErrors, remapGraph, teachingChecks } from "../src/studio/model.js";
+import { TEACHING_SEED } from "../src/studio/teachingSeed.js";
+import { MYSTERIES } from "../src/data/mysteries.js";
+import { getExerciseCheck } from "../src/lib/exerciseChecks.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..");
@@ -67,7 +75,7 @@ function readExport(path) {
   } catch (err) {
     fail("export file is not valid JSON: " + err.message);
   }
-  if (parsed.version !== 1) fail("unsupported export version " + parsed.version);
+  if (parsed.version !== 1 && parsed.version !== 2) fail("unsupported export version " + parsed.version);
   if (!parsed.baseline || !parsed.edited || !parsed.graph) fail("export is missing baseline/edited/graph");
   return parsed;
 }
@@ -223,39 +231,20 @@ async function cmdMerge(exportPath, dryRun) {
   unlinkSync(VERIFY_PATH);
 
   // -- sidecar graph with remapped ids --------------------------------------
-  const graph = exportFile.graph;
-  const remapId = (id) => (id === null || id === undefined ? null : idRemap.get(id) ?? null);
-  const nodes = {};
-  const dropped = [];
-  for (const [originId, entry] of Object.entries(graph.nodes || {})) {
-    const newId = remapId(originId);
-    if (!newId) {
-      dropped.push(originId);
-      continue;
-    }
-    nodes[newId] = { newNames: entry.newNames || [] };
+  // Migrate first (v1 exports gain the seeded teaching refs), then remap
+  // every concept id, teaching references included, to its new position.
+  let migrated;
+  try {
+    migrated = migrateGraph(exportFile.graph, TEACHING_SEED);
+  } catch (err) {
+    fail("export graph cannot be migrated: " + err.message);
   }
-  const overrides = {};
-  for (const [originId, value] of Object.entries(graph.overrides || {})) {
-    const newId = remapId(originId);
-    if (newId) overrides[newId] = value;
-  }
-  const positions = {};
-  for (const [originId, pos] of Object.entries((graph.layout && graph.layout.positions) || {})) {
-    const newId = remapId(originId);
-    if (newId) positions[newId] = pos;
-  }
-  const edges = (graph.edges || [])
-    .map((e) => ({ from: remapId(e.from), to: remapId(e.to), names: e.names || [] }))
-    .filter((e) => e.from !== null);
-  const sidecar = {
-    version: 1,
-    updatedAt: new Date().toISOString(),
-    nodes,
-    overrides,
-    edges,
-    layout: { positions, collapsedLessons: (graph.layout && graph.layout.collapsedLessons) || [] },
-  };
+  const remapped = remapGraph(migrated, idRemap);
+  const sidecar = { ...remapped.graph, updatedAt: new Date().toISOString() };
+  const nodes = sidecar.nodes;
+  const overrides = sidecar.overrides;
+  const edges = sidecar.edges;
+  const dropped = [...new Set(remapped.dropped)];
 
   // -- report + write --------------------------------------------------------
   const verdictTotals = { unmarked: 0, ok: 0, consolidation: 0, heavy: 0, violation: 0 };
@@ -274,10 +263,14 @@ async function cmdMerge(exportPath, dryRun) {
   console.log("  moved across lessons: " + (moves.length ? moves.map((m) => "L" + m.fromLesson + "→L" + m.toLesson + " " + m.heading).join(" | ") : "none"));
   console.log("  field edits: heading " + fieldEdits.heading + ", text " + fieldEdits.text + ", purpose " + fieldEdits.purpose + ", code " + fieldEdits.code);
   console.log("  verdicts: " + verdictTotals.ok + " ok · " + verdictTotals.consolidation + " consolidation · " + verdictTotals.heavy + " heavy · " + verdictTotals.violation + " violation · " + verdictTotals.unmarked + " unmarked");
-  const fwd = edgeErrors(edges, flatOrder.map((id, order) => ({ id, order })));
-  const orphans = fwd.filter((p) => p.kind === "orphan-name");
-  const forwards = fwd.filter((p) => p.kind === "forward-ref");
-  console.log("  graph: " + edges.length + " edges — " + forwards.length + " forward ref(s), " + orphans.length + " orphan name(s), " + findCycles(edges).length + " cycle(s)");
+  const teaching = teachingChecks(resultLessons, sidecar, teachingOptions(resultLessons));
+  const countKind = (kind) => teaching.problems.filter((p) => p.kind === kind).length;
+  console.log(
+    "  graph v2: " + edges.length + " uses edges, " + teaching.steps.length + " teaching steps — " +
+      countKind("forward-ref") + " forward ref(s), " + countKind("orphan-name") + " orphan name(s), " +
+      countKind("cycle") + " cycle(s), " + countKind("mystery-late-payoff") + " late mystery payoff(s), " +
+      countKind("mystery-unresolved") + " unresolved mystery(ies), " + countKind("exercise-untaught") + " exercise-untaught"
+  );
   if (dropped.length) console.log("  dropped stale graph entries: " + dropped.join(", "));
 
   if (!dryRun) {
@@ -295,6 +288,13 @@ function relativeDisplay(path) {
 }
 
 // ---------------------------------------------------------------------------
+
+function teachingOptions(lessons) {
+  return {
+    mysteries: MYSTERIES,
+    exerciseCheckLessonIds: lessons.filter((lesson) => getExerciseCheck(lesson.id)).map((lesson) => lesson.id),
+  };
+}
 
 async function cmdValidate() {
   const lessons = await importLessons(LESSONS_PATH);
@@ -316,30 +316,39 @@ async function cmdValidate() {
   }
   console.log("✓ quiz tags: every tests: tag resolves to this-or-earlier lesson");
 
+  let graph;
   if (existsSync(GRAPH_PATH)) {
-    const graph = JSON.parse(readFileSync(GRAPH_PATH, "utf8"));
-    const flat = [];
-    for (const lesson of lessons) {
-      for (let i = 0; i < lesson.concepts.length; i += 1) {
-        flat.push({ id: "L" + lesson.id + ":" + i, order: flat.length, heading: lesson.concepts[i].heading });
-      }
+    const raw = JSON.parse(readFileSync(GRAPH_PATH, "utf8"));
+    try {
+      graph = migrateGraph(raw, TEACHING_SEED);
+    } catch (err) {
+      console.error("✗ concept-graph.json: " + err.message);
+      process.exit(1);
     }
-    const problems = edgeErrors(graph.edges || [], flat);
-    const forwards = problems.filter((p) => p.kind === "forward-ref");
-    const orphans = problems.filter((p) => p.kind === "orphan-name");
-    const broken = problems.filter((p) => p.kind === "broken-edge");
-    const cycles = findCycles(graph.edges || []);
-    for (const p of forwards) console.log("⚠ forward ref: " + p.reason);
-    for (const p of orphans) console.log("⚠ orphan name: " + p.reason);
-    for (const p of broken) console.log("⚠ broken edge: " + p.reason);
-    for (const c of cycles) console.log("⚠ cycle: " + c.join(" → "));
-    console.log(
-      "✓ concept-graph.json: " + (graph.edges || []).length + " edges — " +
-        forwards.length + " forward, " + orphans.length + " orphan, " + broken.length + " broken, " + cycles.length + " cycles"
-    );
+    if (raw.version === 1) {
+      console.log("– concept-graph.json is v1; migrated to v2 in memory (a merge writes v2 back)");
+    }
   } else {
-    console.log("– no concept-graph.json yet (create one by exporting from the studio)");
+    console.log("– no concept-graph.json yet; checking against the seeded teaching references");
+    graph = migrateGraph({ version: 2, nodes: {}, overrides: {}, edges: [] }, TEACHING_SEED);
   }
+  const teaching = teachingChecks(lessons, graph, teachingOptions(lessons));
+  for (const p of teaching.problems) {
+    if (p.kind === "quiz-tag") continue; // already gated above
+    console.log("⚠ " + p.kind + ": " + p.reason);
+  }
+  const payoffLine = teaching.payoffs
+    .map((p) => "L" + p.lessonId + " " + (p.payoff === null ? (p.broken ? "broken" : p.movedEarlier && !p.movedLater ? "resolved-before-mystery" : p.moved ? "moved" : "unresolved") : "C" + p.payoff))
+    .join(" · ");
+  console.log("  mystery payoff: " + payoffLine);
+  const covered = teaching.coverage.filter(
+    (c) => c.mystery && c.sugar && c.concepts > 0 && c.exercise && c.checker && c.solutions && c.rules && c.model && c.quiz > 0
+  ).length;
+  console.log(
+    "✓ concept-graph.json v" + graph.version + ": " + (graph.edges || []).length + " uses edges, " +
+      teaching.steps.length + " teaching steps, full step coverage in " + covered + "/" + lessons.length + " lessons, " +
+      teaching.problems.length + " warning(s)"
+  );
 }
 
 // ---------------------------------------------------------------------------

@@ -56,6 +56,35 @@ bun run build        # single-file bundle in dist/ (vite-plugin-singlefile)
 bun scripts/e2e.js   # Playwright checks (needs: bunx playwright install chromium)
 ```
 
+### Concept Studio (dev tool)
+
+The studio models the whole teaching structure, not only concepts: per
+lesson, in learner order, Mystery, Sugar first, each Concept with its
+inline Quick check, the Exercise (solutions and answer checker as
+metadata), Rules (checklist plus Real talk), Final Check quiz items, and
+My model. Typed references connect them: mystery `resolvedBy` concepts,
+sugar `previews`, concept `uses` edges, quick-check and quiz `tests`,
+exercise `practises`, model `recalls`. Checks report mystery payoff
+distance (warn after Concept 3, or unresolved), names a mystery spends
+before its payoff, exercise practise of untaught concepts, missing step
+coverage, plus the original forward-reference, orphan-name, cycle and
+quiz-tag checks. Reordering concepts in the timeline updates all of it.
+
+```bash
+bun run dev               # studio page is served alongside the app in dev
+bun run studio:validate   # round-trip gate, quiz tags, teaching-structure warnings
+bun run studio:build      # portable single-file studio in dist-studio/
+# In the studio: Export merge file, then:
+bun run studio:merge concept-studio-export.json [--dry-run]
+```
+
+`concept-graph.json` is v2: the v1 concept nodes (`newNames`), overrides,
+`uses` edges and layout, plus a `teaching` section holding the curated
+mystery resolution, sugar previews and exercise practise per lesson
+(seeded in `src/studio/teachingSeed.js`, sources and limits noted there).
+v1 graph files and v1 exports still load and migrate in memory; a merge
+writes v2 back and remaps teaching reference ids when concepts move.
+
 ## Deployment
 
 Every push to `master` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml): the test suite gates the build, and `dist/` is published to GitHub Pages at **https://kaisingl.github.io/learn-js/**.

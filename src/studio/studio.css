@@ -112,18 +112,46 @@ select:focus-visible {
   outline-offset: 2px;
 }
 
+/* Idle-hidden scrollbars: chrome disappears while reading, returns on
+   hover, focus or active scrolling. Applies to every scroll area in the
+   studio (timeline, inspector, canvas panels, textareas). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+*:hover,
+*:focus-within,
+*:active {
+  scrollbar-color: #cfc9ba transparent;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cfc9ba;
+  background: transparent;
   border-radius: 99px;
 }
 
+*:hover::-webkit-scrollbar-thumb,
+*:focus-within::-webkit-scrollbar-thumb,
+*:active::-webkit-scrollbar-thumb {
+  background: #cfc9ba;
+}
+
 @media (prefers-color-scheme: dark) {
-  ::-webkit-scrollbar-thumb {
+  *:hover,
+  *:focus-within,
+  *:active {
+    scrollbar-color: #3a4152 transparent;
+  }
+
+  *:hover::-webkit-scrollbar-thumb,
+  *:focus-within::-webkit-scrollbar-thumb,
+  *:active::-webkit-scrollbar-thumb {
     background: #3a4152;
   }
 }
