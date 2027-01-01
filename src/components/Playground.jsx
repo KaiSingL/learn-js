@@ -585,29 +585,6 @@ export default function Playground({
             <Icon name={copied ? "check" : "copy"} size={13} />
             {copied ? "Copied" : "Copy"}
           </button>
-          {exerciseCheck ? (
-            <button
-              type="button"
-              onClick={function () {
-                run(true);
-                // Check answer disables itself while running, which
-                // would drop focus on the body. Move it to Stop.
-                window.requestAnimationFrame(function () {
-                  if (runRef.current) runRef.current.focus();
-                });
-              }}
-              className={
-                "btn h-10 px-4" +
-                (embedded && canRun ? " btn-accent" : "") +
-                (!canRun ? " opacity-50" : "")
-              }
-              aria-label="Check exercise answer"
-              disabled={!canRun || status === "running"}
-            >
-              <Icon name="check" size={13} />
-              Check answer
-            </button>
-          ) : null}
           <button ref={runRef} type="button" onClick={function () { run(false); }} className={"btn " + (canRun && !(embedded && exerciseCheck) ? "btn-accent" : "") + " h-10 px-4" + (!canRun ? " opacity-50" : "")} aria-label={status === "running" ? "Stop code" : "Run code"} disabled={!canRun}>
             <Icon name={status === "running" ? "close" : "play"} size={13} />
             {status === "running" ? "Stop" : canRun ? "Run" : "Blocked, fix errors"}
@@ -748,65 +725,6 @@ export default function Playground({
             ) : null}
           </div>
 
-          {exerciseCheck ? (
-            <div className="mt-3 overflow-hidden rounded-card border border-line bg-card">
-              <div className="flex h-10 items-center justify-between border-b border-line bg-card2 px-4">
-                <span className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                  Answer check · Lesson {checkLessonId}
-                </span>
-                {checkResults ? (
-                  <Pill tone={checkPassed ? "good" : "danger"}>
-                    {checkPassed
-                      ? "passed"
-                      : checkResults.filter(function (result) { return result.pass; }).length +
-                        " / " +
-                        checkResults.length +
-                        " passed"}
-                  </Pill>
-                ) : checkError ? (
-                  <Pill tone="danger">failed to run</Pill>
-                ) : (
-                  <Pill>not checked</Pill>
-                )}
-              </div>
-              {checkResults ? (
-                <div>
-                  {checkResults.map(function (result, index) {
-                    return (
-                      <div
-                        key={result.name + ":" + index}
-                        className="flex items-start gap-3 border-b border-line/50 px-4 py-2 last:border-b-0"
-                      >
-                        <Icon
-                          name={result.pass ? "check" : "close"}
-                          size={13}
-                          className={
-                            "mt-0.5 shrink-0 " + (result.pass ? "text-good" : "text-danger")
-                          }
-                        />
-                        <div className="min-w-0">
-                          <div className="mono text-[11px] leading-[1.5] text-paper">
-                            {result.name}
-                          </div>
-                          {result.detail ? (
-                            <div className="mono mt-0.5 text-[10px] leading-[1.5] text-muted">
-                              {result.detail}
-                            </div>
-                          ) : null}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="mono p-4 text-[11px] leading-[1.6] text-muted">
-                  {checkError
-                    ? checkError
-                    : "Press Check answer to run hidden tests against your exercise code."}
-                </p>
-              )}
-            </div>
-          ) : null}
           </div>
         </div>
 
@@ -888,13 +806,33 @@ export default function Playground({
                 ) : null}
               </div>
 
-              <div className="flex items-center justify-between border-t border-line bg-card px-4 py-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-card px-4 py-2">
                 <span className="mono text-[10px] text-muted">
-                  {logs.length} line{logs.length === 1 ? "" : "s"}
+                  {logs.length} line{logs.length === 1 ? "" : "s"} · worker · no DOM · no storage · no network
                 </span>
-                <span className="mono text-[10px] text-muted">
-                  worker · no DOM · no storage · no network
-                </span>
+          {exerciseCheck ? (
+              <button
+              type="button"
+              onClick={function () {
+                run(true);
+                // Check answer disables itself while running, which
+                // would drop focus on the body. Move it to Stop.
+                window.requestAnimationFrame(function () {
+                  if (runRef.current) runRef.current.focus();
+                });
+              }}
+              className={
+                "btn h-10 px-4" +
+                (embedded && canRun ? " btn-accent" : "") +
+                (!canRun ? " opacity-50" : "")
+              }
+              aria-label="Check exercise answer"
+              disabled={!canRun || status === "running"}
+            >
+              <Icon name="check" size={13} />
+              Check answer
+              </button>
+          ) : null}
               </div>
             </div>
           ) : (
@@ -950,6 +888,65 @@ export default function Playground({
             </div>
           )}
 
+          {exerciseCheck ? (
+            <div className="mt-3 overflow-hidden rounded-card border border-line bg-card">
+              <div className="flex h-10 items-center justify-between border-b border-line bg-card2 px-4">
+                <span className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                  Answer check · Lesson {checkLessonId}
+                </span>
+                {checkResults ? (
+                  <Pill tone={checkPassed ? "good" : "danger"}>
+                    {checkPassed
+                      ? "passed"
+                      : checkResults.filter(function (result) { return result.pass; }).length +
+                        " / " +
+                        checkResults.length +
+                        " passed"}
+                  </Pill>
+                ) : checkError ? (
+                  <Pill tone="danger">failed to run</Pill>
+                ) : (
+                  <Pill>not checked</Pill>
+                )}
+              </div>
+              {checkResults ? (
+                <div>
+                  {checkResults.map(function (result, index) {
+                    return (
+                      <div
+                        key={result.name + ":" + index}
+                        className="flex items-start gap-3 border-b border-line/50 px-4 py-2 last:border-b-0"
+                      >
+                        <Icon
+                          name={result.pass ? "check" : "close"}
+                          size={13}
+                          className={
+                            "mt-0.5 shrink-0 " + (result.pass ? "text-good" : "text-danger")
+                          }
+                        />
+                        <div className="min-w-0">
+                          <div className="mono text-[11px] leading-[1.5] text-paper">
+                            {result.name}
+                          </div>
+                          {result.detail ? (
+                            <div className="mono mt-0.5 text-[10px] leading-[1.5] text-muted">
+                              {result.detail}
+                            </div>
+                          ) : null}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p className="mono p-4 text-[11px] leading-[1.6] text-muted">
+                  {checkError
+                    ? checkError
+                    : "Press Check answer to run hidden tests against your exercise code."}
+                </p>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
 
