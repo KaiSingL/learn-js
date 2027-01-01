@@ -304,7 +304,7 @@ export default function LessonCard({
                       className="mono flex gap-2 text-[11px] leading-[1.7] text-muted"
                     >
                       <span className="text-good">✓</span>
-                      <span>{item}</span>
+                      <span><Prose text={item} /></span>
                     </div>
                   );
                 })}

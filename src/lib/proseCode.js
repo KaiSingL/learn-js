@@ -13,7 +13,7 @@
 //
 // Known limits, accepted on purpose:
 //   - an assignment to a plain name needs a trailing ; ("var alias = rex;"
-//     matches, "does = actually copy" stays plain prose),
+//     matches as one run, while a standalone operator chips by itself),
 //   - arithmetic right-hand sides ("i = i + 1") stay plain,
 //   - "return" is not a term: "early return" reads as English,
 //   - "then" chips in method contexts only: ".then(" and "then(...)" via the
@@ -76,6 +76,9 @@ export const PROSE_CODE_RUN = new RegExp(
     // dotted path / element access, optionally called (one nesting level),
     // or a bare call: safeSet("target", 42), whoami(), .next()
     "\\.?[A-Za-z_$][\\w$]*(?:(?:\\.[\\w$]+|\\[[^\\]]*\\])+(?:\\((?:[^()]|\\([^()]*\\))*\\))?|\\((?:[^()]|\\([^()]*\\))*\\))",
+    // equality operators, optionally with a literal operand, and standalone
+    // assignment/arrow operators mentioned as operators themselves
+    "(?:===|!==|==|!=)\\s*(?:null|undefined|true|false)|===|!==|==|!=|=>|(?<=\\s)=(?=\\s)",
     // descriptor keys with a literal value: enumerable: true, done: false
     "\\b(?:enumerable|writable|configurable|value|get|set|done)\\s*:\\s*(?:true|false|\\d+)",
     // bare "then" only in method contexts, never as English narration:

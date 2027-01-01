@@ -129,10 +129,10 @@ describe("splitProse", function () {
     expect(codes("the rule: true wisdom")).toEqual(["true"]); // bare keyword
   });
 
-  test("prose with = as its subject stays plain", function () {
-    expect(codes("When = cannot find the name anywhere, it does not fail")).toEqual([]);
-    expect(codes("And = never copies an object")).toEqual([]);
-    expect(codes("what does = actually copy")).toEqual([]);
+  test("prose with = as its subject chips the operator", function () {
+    expect(codes("When = cannot find the name anywhere, it does not fail")).toEqual(["="]);
+    expect(codes("And = never copies an object")).toEqual(["="]);
+    expect(codes("what does = actually copy")).toEqual(["="]);
   });
 
   test("bare built-ins and course terms become code; return stays plain", function () {
@@ -202,6 +202,13 @@ describe("splitProse", function () {
       { text: "Person.call", code: true },
       { text: " trick", code: false },
     ]);
+  });
+
+  test("standalone equality and assignment operators chip as code", function () {
+    expect(codes("var gives a name, = gives it a value")).toEqual(["var", "="]);
+    expect(codes("what does = actually copy")).toEqual(["="]);
+    expect(codes("check === null and value !== value")).toEqual(["=== null", "!=="]);
+    expect(codes("Loose == coerces, strict === does not")).toEqual(["==", "==="]);
   });
 
   test("plain text passes through as one run", function () {
