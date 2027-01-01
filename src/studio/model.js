@@ -1,3 +1,5 @@
+import { CODE_NAME_CATALOG, catalogEntry, scanCodeNames } from "./codeNames.js";
+
 // Pure model for the Concept Studio: identity, verdicts, order checks.
 // No React, no DOM, no Node APIs, shared by the studio page, the CLI and tests.
 //
@@ -407,12 +409,10 @@ function refList(kind, ids, source) {
 // not a warning), and after the full teaching is ordinary use. A contentGap
 // string records honestly where the content itself does not yet live up
 // to the seed (uses before it, meaning not spelled out) and surfaces as
-// a warning until the content catches up. Uses are the curated records
-// (concept edges, mystery usesNames), not a token scan, matching the
-// rest of the teaching metadata: absence of a recorded use is not proof
-// a step is clean, and every seed-use count is a recorded count
-// (recordedSeedUses / recordedBeforeSeedUses), a floor, not a census of
-// every token in the lesson text.
+// a warning until the content catches up. Seed-use counts are recorded
+// counts (concept edges, mystery usesNames). The code-name audit below
+// separately scans learner-facing code for catalogued built-in/API
+// names, so a spend no edge records still warns.
 
 export function nameSeedsOf(graph) {
   var seeds = graph && graph.teaching ? graph.teaching.nameSeeds : null;
@@ -1048,6 +1048,183 @@ export function teachingChecks(lessons, graph, options) {
     }
   });
 
+
+  // --- Code-name audit ----------------------------------------------------
+  // Scan the learner-facing code itself for catalogued built-in/API names
+  // and compare the first spend against recorded teaching (graph newNames,
+  // uses edges, nameSeeds, mystery usesNames). This catches the class of
+  // gap the recorded checks cannot see: a built-in property spent in code
+  // that no concept ever introduced (joinArguments.length before function
+  // objects were said to carry a built-in length). Sugar first and the
+  // mystery deliberately spend names early: when the recorded previews /
+  // resolvers cover the teacher, that spend is info, not a warning. An
+  // untaught or early spend anywhere else is a curriculum warning.
+  var codeCatalog = opts.codeNameCatalog || CODE_NAME_CATALOG;
+  var codeNameSummary = { scannedFields: 0, scannedUses: 0, warnings: 0, previews: 0, baseline: [] };
+  var catalogSeen = {};
+  codeCatalog.forEach(function (entry) {
+    if (!entry || typeof entry.name !== "string" || !entry.name || catalogSeen[entry.name]) {
+      add("code-name-catalog-broken", "error", null, null,
+        "Code-name catalog entry " + JSON.stringify(entry && entry.name) + " is missing a name or duplicates an earlier entry.");
+      return;
+    }
+    catalogSeen[entry.name] = true;
+    if (entry.baseline) codeNameSummary.baseline.push(entry.name);
+    if (!entry || typeof entry.name !== "string" ||
+        ["global", "path", "member", "function-member", "array-member", "string-member", "arguments-member"].indexOf(entry.kind) === -1 ||
+        (entry.kind.indexOf("member") !== -1 && typeof entry.property !== "string") ||
+        (entry.aliases !== undefined && (!Array.isArray(entry.aliases) || entry.aliases.some(function (a) { return typeof a !== "string" || !a; })))) {
+      add("code-name-catalog-broken", "error", null, null,
+        "Code-name catalog entry " + entry.name + " has an invalid kind, missing property, or non-array aliases.");
+    }
+    if (entry.taughtAt && !stepById[entry.taughtAt]) {
+      add("code-name-catalog-broken", "error", null, null,
+        "Code-name catalog entry " + entry.name + " taughtAt " + entry.taughtAt + " matches no current concept or teaching step.");
+    }
+  });
+  // Recorded teaching point per catalog name: earliest step whose graph
+  // record names it (newNames on a concept, an edge teacher, a seed).
+  function aliasMatches(entry, recorded) {
+    if (typeof recorded !== "string") return false;
+    var aliases = entry.aliases || [entry.name];
+    for (var i = 0; i < aliases.length; i += 1) {
+      var alias = aliases[i];
+      if (recorded === alias) return true;
+      // A parenthetical qualifier still records the name, unless it says
+      // the opposite: "splice (named, not taught)" and "indexOf
+      // (hand-written)" are not teaching records. A plain space qualifier
+      // ("call stack") is a different name, not a use of "call".
+      if (recorded.indexOf(alias + " (") === 0 && !/not[- ]taught|hand[- ]written|pointer|named/i.test(recorded)) return true;
+    }
+    return false;
+  }
+  var taughtAtStep = {}; // catalog name -> step
+  function recordTeaching(entry, step) {
+    if (!step) return;
+    if (!taughtAtStep[entry.name] || step.order < taughtAtStep[entry.name].order) taughtAtStep[entry.name] = step;
+  }
+  codeCatalog.forEach(function (entry) {
+    if (!entry || !entry.name) return;
+    if (entry.taughtAt) recordTeaching(entry, stepById[entry.taughtAt]);
+    Object.keys((graph && graph.nodes) || {}).forEach(function (id) {
+      ((graph.nodes[id] || {}).newNames || []).forEach(function (item) {
+        if (aliasMatches(entry, item && item.name)) recordTeaching(entry, conceptStep[id]);
+      });
+    });
+    ((graph && graph.edges) || []).forEach(function (edge) {
+      (edge.names || []).forEach(function (recorded) {
+        if (aliasMatches(entry, recorded)) recordTeaching(entry, conceptStep[edge.to]);
+      });
+    });
+    seeds.forEach(function (seedEntry) {
+      if (seedEntry && aliasMatches(entry, seedEntry.name)) recordTeaching(entry, stepById[seedEntry.fullTeaching]);
+    });
+    lessons.forEach(function (lesson) {
+      var entryMeta = teachingEntry(graph, lesson.id);
+      ((entryMeta.mystery || {}).usesNames || []).forEach(function (item) {
+        if (aliasMatches(entry, item.name)) recordTeaching(entry, conceptStep[item.taughtBy]);
+      });
+    });
+  });
+  function seedForCatalog(entry) {
+    for (var i = 0; i < seeds.length; i += 1) {
+      if (seeds[i] && aliasMatches(entry, seeds[i].name)) return seeds[i];
+    }
+    return null;
+  }
+  // Code fields in learner order, tied to their timeline step.
+  var codeFields = [];
+  lessons.forEach(function (lesson) {
+    var mystery = (opts.mysteries || {})[lesson.id] || (opts.mysteries || {})[String(lesson.id)] || null;
+    if (mystery && mystery.code) codeFields.push({ stepId: "L" + lesson.id + ":mystery", field: "mystery code", code: mystery.code });
+    if (lesson.sugarPreview && lesson.sugarPreview.code) {
+      codeFields.push({ stepId: "L" + lesson.id + ":sugar", field: "sugarPreview code", code: lesson.sugarPreview.code });
+    }
+    (lesson.concepts || []).forEach(function (concept, ci) {
+      var id = concept.originId || conceptId(lesson.id, ci);
+      if (concept.codeSugar) codeFields.push({ stepId: id, field: "codeSugar", code: concept.codeSugar });
+      if (concept.code) codeFields.push({ stepId: id, field: "code", code: concept.code });
+    });
+    if (lesson.starter) codeFields.push({ stepId: "L" + lesson.id + ":exercise", field: "exercise starter", code: lesson.starter });
+    (lesson.solutions || []).forEach(function (solution, si) {
+      if (solution && solution.code) {
+        codeFields.push({ stepId: "L" + lesson.id + ":exercise", field: "solution " + (si + 1) + " code", code: solution.code });
+      }
+    });
+    (lesson.quiz || []).forEach(function (item, qi) {
+      if (item && item.code) codeFields.push({ stepId: "L" + lesson.id + ":quiz:" + qi, field: "quiz code", code: item.code });
+    });
+  });
+  var codeNameWarned = {};
+  var codeNamePreviewed = {};
+  codeFields.forEach(function (field) {
+    var step = stepById[field.stepId];
+    if (!step) return;
+    codeNameSummary.scannedFields += 1;
+    var uses = scanCodeNames(field.code, codeCatalog);
+    codeNameSummary.scannedUses += uses.length;
+    uses.forEach(function (use) {
+      var entry = catalogEntry(codeCatalog, use.name);
+      if (!entry || entry.baseline) return;
+      var teacher = taughtAtStep[use.name] || null;
+      var seedEntry = seedForCatalog(entry);
+      var seedStep = seedEntry ? stepById[seedEntry.seededAt] : null;
+      if (teacher && teacher.order <= step.order) return;
+      if (seedStep && seedStep.order <= step.order && (!teacher || step.order < teacher.order)) {
+        if (!codeNamePreviewed[use.name]) {
+          codeNamePreviewed[use.name] = true;
+          codeNameSummary.previews += 1;
+          addInfo("code-name-seed-use", step.lessonId, step.id,
+            stepLabel(step) + " " + field.field + " line " + use.line + " spends " + use.text + " (" + use.name +
+            ") on its recorded seed from " + stepLabel(seedStep) + ".",
+            { name: use.name, field: field.field, line: use.line });
+        }
+        return;
+      }
+      // Deliberate early spends: the mystery poses the name its resolvers
+      // teach, Sugar first previews the spelling its concepts take apart.
+      var deliberate = false;
+      if (teacher && step.type === "mystery") {
+        var payoff = payoffByLesson[step.lessonId];
+        var payoffStep = null;
+        if (payoff) payoff.resolvedBy.forEach(function (id) {
+          var candidate = conceptStep[id];
+          if (candidate && (!payoffStep || candidate.order > payoffStep.order)) payoffStep = candidate;
+        });
+        deliberate = Boolean(payoffStep && teacher.order <= payoffStep.order);
+      }
+      if (teacher && step.type === "sugar") {
+        deliberate = step.refs.some(function (ref) { return ref.kind === "previews" && ref.to === teacher.id; });
+      }
+      if (deliberate) {
+        if (!codeNamePreviewed[use.name]) {
+          codeNamePreviewed[use.name] = true;
+          codeNameSummary.previews += 1;
+          addInfo("code-name-preview", step.lessonId, step.id,
+            stepLabel(step) + " " + field.field + " line " + use.line + " spends " + use.text + " (" + use.name +
+            ") ahead of its teaching at " + stepLabel(teacher) + ", covered by the recorded " +
+            (step.type === "mystery" ? "mystery resolution" : "sugar previews") + ".",
+            { name: use.name, field: field.field, line: use.line });
+        }
+        return;
+      }
+      if (codeNameWarned[use.name]) return;
+      codeNameWarned[use.name] = true;
+      codeNameSummary.warnings += 1;
+      add(
+        teacher ? "code-name-before-teaching" : "untaught-code-name",
+        "warn",
+        step.lessonId,
+        step.id,
+        stepLabel(step) + " " + field.field + " line " + use.line + " spends " + use.text + " (" + use.name + ")" +
+          (teacher
+            ? " before it is taught at " + stepLabel(teacher) + ". Teach or seed it before this spend, or move the spend."
+            : ", which no concept records teaching. Introduce it where it is first spent, record the teaching, or remove the spend."),
+        { name: use.name, field: field.field, line: use.line }
+      );
+    });
+  });
+
   var coverage = lessons.map(function (lesson) {
     var mine = steps.filter(function (s) { return s.lessonId === lesson.id; });
     function has(type) {
@@ -1078,14 +1255,14 @@ export function teachingChecks(lessons, graph, options) {
     summary.seededAtLabel = state && state.seedStep ? stepLabel(state.seedStep) : entry.seededAt || null;
     summary.fullTeachingLabel = state && state.fullStep ? stepLabel(state.fullStep) : entry.fullTeaching || null;
     summary.status = !state || !state.ok ? "broken" : entry.contentGap ? "content-gap" : "ok";
-    // Recorded uses only: concept edges and mystery usesNames. Uses no
-    // edge records (exercise, rules, quiz, sugar text) are not counted.
+    // Recorded seed uses: concept edges and mystery usesNames. Code
+    // spends are counted by the code-name audit, not here.
     summary.recordedSeedUses = state ? state.recordedSeedUses : 0;
     summary.recordedBeforeSeedUses = state ? state.recordedBeforeSeedUses : 0;
     return summary;
   });
 
-  return { steps: steps, problems: problems, infos: infos, nameSeeds: nameSeedSummary, payoffs: payoffs, coverage: coverage };
+  return { steps: steps, problems: problems, infos: infos, nameSeeds: nameSeedSummary, payoffs: payoffs, coverage: coverage, codeNames: codeNameSummary };
 }
 
 // The problems that block CLI validate/merge and count as blocking in

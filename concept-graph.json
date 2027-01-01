@@ -19,6 +19,10 @@
         {
           "name": "typeof null returns object (the 1995 bug)",
           "glossed": true
+        },
+        {
+          "name": "undefined",
+          "glossed": true
         }
       ]
     },
@@ -51,7 +55,12 @@
       ]
     },
     "L1:8": {
-      "newNames": []
+      "newNames": [
+        {
+          "name": "globalThis",
+          "glossed": true
+        }
+      ]
     },
     "L1:11": {
       "newNames": [
@@ -180,6 +189,10 @@
         {
           "name": "function object",
           "glossed": false
+        },
+        {
+          "name": "function.length",
+          "glossed": true
         }
       ]
     },
@@ -190,11 +203,11 @@
           "glossed": false
         },
         {
-          "name": "Object.getOwnPropertyNames",
+          "name": "Object.assign",
           "glossed": true
         },
         {
-          "name": "Object.assign",
+          "name": "function.name",
           "glossed": true
         }
       ]
@@ -212,6 +225,10 @@
         {
           "name": "arguments",
           "glossed": false
+        },
+        {
+          "name": "arguments.length",
+          "glossed": true
         }
       ]
     },
@@ -220,10 +237,6 @@
         {
           "name": "array-like",
           "glossed": false
-        },
-        {
-          "name": "Array.prototype.slice.call conversion",
-          "glossed": true
         }
       ]
     },
@@ -421,6 +434,10 @@
         {
           "name": "hint (numeric vs string)",
           "glossed": true
+        },
+        {
+          "name": "String",
+          "glossed": true
         }
       ]
     },
@@ -515,10 +532,6 @@
         {
           "name": "call stack",
           "glossed": false
-        },
-        {
-          "name": "setTimeout (used one section early)",
-          "glossed": true
         }
       ]
     },
@@ -577,6 +590,10 @@
         {
           "name": "then (first appearance)",
           "glossed": true
+        },
+        {
+          "name": "fetch",
+          "glossed": true
         }
       ]
     },
@@ -633,7 +650,12 @@
       "newNames": []
     },
     "L15:1": {
-      "newNames": []
+      "newNames": [
+        {
+          "name": "Array.prototype.slice",
+          "glossed": true
+        }
+      ]
     },
     "L15:3": {
       "newNames": [
@@ -738,6 +760,10 @@
         {
           "name": "throw / catch (unwinding)",
           "glossed": false
+        },
+        {
+          "name": "Error",
+          "glossed": true
         }
       ]
     },
@@ -761,7 +787,12 @@
       ]
     },
     "L14:0": {
-      "newNames": []
+      "newNames": [
+        {
+          "name": "iterator.next",
+          "glossed": false
+        }
+      ]
     },
     "L14:1": {
       "newNames": []
@@ -773,7 +804,12 @@
       "newNames": []
     },
     "L14:8": {
-      "newNames": []
+      "newNames": [
+        {
+          "name": "Symbol.iterator",
+          "glossed": true
+        }
+      ]
     },
     "L6:4": {
       "newNames": [
@@ -788,6 +824,18 @@
         {
           "name": "[] == ![] derivation",
           "glossed": false
+        },
+        {
+          "name": "Boolean",
+          "glossed": true
+        },
+        {
+          "name": "Number",
+          "glossed": true
+        },
+        {
+          "name": "String",
+          "glossed": true
         }
       ]
     },
@@ -822,6 +870,14 @@
         },
         {
           "name": "Date (built-in)",
+          "glossed": true
+        },
+        {
+          "name": "JSON.parse",
+          "glossed": true
+        },
+        {
+          "name": "JSON.stringify",
           "glossed": true
         }
       ]
@@ -863,6 +919,10 @@
         {
           "name": "settledValue",
           "glossed": false
+        },
+        {
+          "name": "queueMicrotask",
+          "glossed": true
         }
       ]
     },
@@ -871,10 +931,6 @@
         {
           "name": "reactions list",
           "glossed": false
-        },
-        {
-          "name": "queueMicrotask",
-          "glossed": true
         }
       ]
     },
@@ -907,6 +963,22 @@
         {
           "name": "structuredClone",
           "glossed": false
+        }
+      ]
+    },
+    "L8:10": {
+      "newNames": [
+        {
+          "name": "string.length",
+          "glossed": true
+        }
+      ]
+    },
+    "L11:4": {
+      "newNames": [
+        {
+          "name": "RangeError",
+          "glossed": true
         }
       ]
     }
@@ -1321,6 +1393,9 @@
           "previews": [
             "L8:2",
             "L8:4",
+            "L8:5",
+            "L8:6",
+            "L8:7",
             "L8:9",
             "L8:10",
             "L8:11"
@@ -1693,6 +1768,78 @@
         "fullTeaching": "L14:8",
         "source": "explicit",
         "note": "Lesson 7 property-keys concept seeds Symbol as a key kind and points at lesson 14; full teaching is the iterable protocol at L14:8 after the Batch C yield splits."
+      },
+      {
+        "name": "array.length",
+        "seededAt": "L1:2",
+        "seedKind": "seed",
+        "meaning": "An array has a built-in length property counting its elements; writing at index length appends. Lesson 8 builds arrays from that rule.",
+        "fullTeaching": "L8:0",
+        "source": "explicit",
+        "note": "Lesson 1 reference-copy concept seeds array.length before lettersAlias[lettersAlias.length] spends it; full teaching is Lesson 8 Concept 1."
+      },
+      {
+        "name": "String",
+        "seededAt": "L1:exercise",
+        "seedKind": "seed",
+        "meaning": "String(value) turns a value into text for printing. Lesson 7 teaches conversion properly.",
+        "fullTeaching": "L7:1",
+        "source": "explicit",
+        "note": "Lesson 1 exercise starter seeds String(value) in its header comment before the sample loop spends it; full teaching is the ToPrimitive concept."
+      },
+      {
+        "name": "Array.isArray",
+        "seededAt": "L1:exercise",
+        "seedKind": "seed",
+        "meaning": "Array.isArray(value) is the built-in yes/no test for an array, needed because typeof an array is object. Lesson 16 uses it to clone branches.",
+        "fullTeaching": "L16:3",
+        "source": "explicit",
+        "note": "Lesson 1 typeof-classifier solution seeds Array.isArray in its note and code comment; full use lands in the deep-copy concept."
+      },
+      {
+        "name": "setTimeout",
+        "seededAt": "L4:sugar",
+        "seedKind": "seed",
+        "meaning": "setTimeout(callback, 0) schedules callback to run later; it does not run it now. Lesson 10 teaches the timer queue.",
+        "fullTeaching": "L10:1",
+        "source": "explicit",
+        "note": "Lesson 4 Sugar first seeds setTimeout as scheduling only, so the arrow-this preview is readable before Lesson 10."
+      },
+      {
+        "name": "Object.keys",
+        "seededAt": "L6:1",
+        "seedKind": "seed",
+        "meaning": "Object.keys(person) returns an array of the enumerable own property names.",
+        "fullTeaching": "L6:3",
+        "source": "explicit",
+        "note": "Lesson 6 missing-flags concept seeds Object.keys before spending it to show invisibility; Concept 4 gives the full rule."
+      },
+      {
+        "name": "Number",
+        "seededAt": "L7:sugar",
+        "seedKind": "seed",
+        "meaning": "Number(text) explicitly converts text to a number.",
+        "fullTeaching": "L7:2",
+        "source": "explicit",
+        "note": "Lesson 7 Sugar first seeds Number(text) in its preview text; the derivation concept records the conversion functions in full."
+      },
+      {
+        "name": "error.message",
+        "seededAt": "L11:sugar",
+        "seedKind": "seed",
+        "meaning": "An error object's message property carries the detail text.",
+        "fullTeaching": "L11:3",
+        "source": "explicit",
+        "note": "Lesson 11 Sugar first seeds error.message before the preview reports it; Concept 1 spends err.message after throw."
+      },
+      {
+        "name": "fetch",
+        "seededAt": "L12:sugar",
+        "seedKind": "seed",
+        "meaning": "fetch(url) starts a request and returns a promise for the response.",
+        "fullTeaching": "L12:1",
+        "source": "explicit",
+        "note": "Lesson 12 Sugar first seeds fetch as request-plus-promise; the promise state-machine concept names it again in full."
       }
     ]
   },

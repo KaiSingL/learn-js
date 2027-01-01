@@ -112,11 +112,20 @@ Working rules for this repo, learned the hard way.
   properly. Recorded use before the seed warns (`use-before-seed`),
   recorded use on the seed is info (`seed-use`), and a `contentGap`
   keeps places where the content has not caught up with the seed
-  visible as a warning. Seed-use counts are recorded counts only
+  visible as a warning. Seed-use counts are recorded counts
   (concept edges and mystery `usesNames`, labelled
   `recordedSeedUses`/`recordedBeforeSeedUses` in the model, UI and
-  CLI), never a token scan: unrecorded uses in exercises, rules, quiz
-  or sugar text are not counted. Example: `===` and `!==` seed at L1:1 ("no conversion: same primitive
+  CLI). Separately, the code-name audit (`src/studio/codeNames.js`)
+  scans learner-facing code fields (mystery, sugarPreview, concept
+  codeSugar/code, exercise starter/solutions, quiz code) for catalogued
+  built-in/API names, including receiver-sensitive properties such as a
+  declared function's `.length`, and warns (`untaught-code-name` /
+  `code-name-before-teaching`) when the first spend has no recorded
+  teaching or seed at or before that step. Mystery/sugar spends covered
+  by recorded resolvers/previews are info. When code spends a new
+  built-in, add it to the catalog and record its teaching in the graph
+  in the same change; do not silence the warning by deleting the catalog
+  entry. Example: `===` and `!==` seed at L1:1 ("no conversion: same primitive
   value, except NaN, which is not equal to itself, or same object
   reference"; "not equal with no conversion"), full teaching L7:0, with
   no content gap because the L1:1 text gives that meaning before any

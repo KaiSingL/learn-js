@@ -30,9 +30,14 @@ export default function ChecksPanel(props) {
   const warningCount = problems.filter(function (p) { return p.severity === "warn"; }).length;
   const seedInfos = teaching.infos || [];
   const nameSeeds = teaching.nameSeeds || [];
+  const codeNameWarnings = problems.filter(function (p) {
+    return p.kind === "untaught-code-name" || p.kind === "code-name-before-teaching" || p.kind === "code-name-catalog-broken";
+  });
+  const codeNameInfos = seedInfos.filter(function (p) { return p.kind.indexOf("code-name-") === 0; });
+  const recordedSeedInfos = seedInfos.filter(function (p) { return p.kind.indexOf("code-name-") !== 0; });
   const teachingWarnings = problems.filter(function (p) {
     return (
-      ["forward-ref", "use-before-seed", "orphan-name", "quiz-tag", "broken-edge", "cycle", "stale-graph-entry"].indexOf(p.kind) === -1 &&
+      ["forward-ref", "use-before-seed", "orphan-name", "quiz-tag", "broken-edge", "cycle", "stale-graph-entry", "untaught-code-name", "code-name-before-teaching", "code-name-catalog-broken"].indexOf(p.kind) === -1 &&
       p.kind.indexOf("seed-") !== 0
     );
   });
@@ -44,7 +49,7 @@ export default function ChecksPanel(props) {
     <div className="text-sm">
       <h2 className="font-display text-xl font-bold">Discipline check</h2>
       <p className="text-[11px] text-cs-muted mt-0.5 leading-relaxed">
-        {all} concepts · {(teaching.steps || []).length} teaching steps · {errorCount} error(s) · {warningCount} curriculum warning(s) · {seedInfos.length} recorded allowed seed use(s)
+        {all} concepts · {(teaching.steps || []).length} teaching steps · {errorCount} error(s) · {warningCount} curriculum warning(s) · {recordedSeedInfos.length} recorded allowed seed use(s) · {codeNameWarnings.length} code-name warning(s)
         <br />
         <span style={{ color: "#059669" }}>{totals.ok} one-idea</span> ·{" "}
         <span style={{ color: "#0284c7" }}>{totals.consolidation} consolidation</span> ·{" "}
@@ -95,7 +100,7 @@ export default function ChecksPanel(props) {
           );
         })}
         {nameSeeds.length > 0 && (
-          <p className="text-[10px] text-cs-faint px-1">Counts are recorded uses only (concept edges and mystery usesNames), not a token scan: unrecorded uses in exercises, rules, quiz or sugar text are not counted.</p>
+          <p className="text-[10px] text-cs-faint px-1">Seed counts above are recorded uses (concept edges and mystery usesNames). The code-name audit below separately scans learner-facing code fields for catalogued built-in/API names.</p>
         )}
         {seedWarnings.map(function (p, i) {
           return (
@@ -104,9 +109,33 @@ export default function ChecksPanel(props) {
             </ProblemRow>
           );
         })}
-        {seedInfos.map(function (info, i) {
+        {recordedSeedInfos.map(function (info, i) {
           return (
             <ProblemRow key={"seed-info-" + i} onClick={info.nodeId ? function () { onWarnClick(info.nodeId); } : undefined}>
+              <span className="font-mono text-[9px] text-cs-faint group-hover:text-cs-chip-faint">{info.kind}</span> {info.reason}
+            </ProblemRow>
+          );
+        })}
+      </Section>
+
+      <Section title="Code names in lesson code" count={codeNameWarnings.length} tone={codeNameWarnings.some(function (p) { return p.severity === "error"; }) ? "bad" : codeNameWarnings.length ? "warn" : "good"}>
+        <p className="text-[10px] text-cs-faint px-1">
+          Scanned {(teaching.codeNames || {}).scannedFields || 0} code fields, {(teaching.codeNames || {}).scannedUses || 0} catalogued built-in/API uses. Warnings report the first spend per name and are included in the curriculum warning total above.
+          Baseline: {((teaching.codeNames || {}).baseline || []).join(", ") || "none"}.
+        </p>
+        {codeNameWarnings.length === 0 && (
+          <p className="text-[11px] text-cs-muted">Every catalogued built-in/API name in code is taught, seeded, or a recorded mystery/sugar preview before it is spent.</p>
+        )}
+        {codeNameWarnings.map(function (p, i) {
+          return (
+            <ProblemRow key={"code-name-" + i} onClick={p.nodeId ? function () { onWarnClick(p.nodeId); } : undefined}>
+              <span className="font-mono text-[9px] text-cs-faint group-hover:text-cs-chip-faint">{p.kind}</span> {p.reason}
+            </ProblemRow>
+          );
+        })}
+        {codeNameInfos.map(function (info, i) {
+          return (
+            <ProblemRow key={"code-name-info-" + i} onClick={info.nodeId ? function () { onWarnClick(info.nodeId); } : undefined}>
               <span className="font-mono text-[9px] text-cs-faint group-hover:text-cs-chip-faint">{info.kind}</span> {info.reason}
             </ProblemRow>
           );

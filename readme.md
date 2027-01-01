@@ -77,10 +77,12 @@ Names that must be usable before their full teaching carry a seed in
 is the concept that teaches the name properly. Recorded use before the
 seed warns, recorded use on the seed is reported as info, and a
 `contentGap` keeps early uses the content has not caught up with
-visible. Seed-use counts are recorded counts only (concept edges and
-mystery `usesNames`), not a token scan of the lesson text, so
-unrecorded uses in exercises, rules, quiz or sugar previews are not
-counted. `===` and `!==` seed at Lesson 1 Concept 2 (no conversion:
+visible. Seed-use counts are recorded counts (concept edges and
+mystery `usesNames`). A separate code-name audit scans learner-facing
+code fields for catalogued built-in/API names, including
+receiver-sensitive properties such as a declared function's `.length`,
+and warns when code spends one before any recorded teaching or seed;
+recorded mystery/sugar previews are info, not warnings. `===` and `!==` seed at Lesson 1 Concept 2 (no conversion:
 same primitive value, except NaN, which is not equal to itself, or the
 same object reference) and land at Lesson 7 Concept 1; `==` is
 named-only, conversion-first, from the Lesson 7 mystery until the same

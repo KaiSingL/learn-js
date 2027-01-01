@@ -23,10 +23,10 @@
 // that teaches the name properly. Recorded uses before the seed warn,
 // recorded uses on the seed are info, and a contentGap keeps the places
 // where the content itself has not caught up visible as a warning.
-// Seed-use counts everywhere count recorded uses only (concept `uses`
-// edges and mystery `usesNames`), never a token scan of the lesson
-// text: a use in an exercise, checklist, quiz or sugar preview that no
-// edge records is not counted, so the counts are a floor, not a census.
+// Seed-use counts count recorded uses (concept `uses` edges and mystery
+// `usesNames`). The code-name audit in codeNames.js separately scans
+// learner-facing code fields for catalogued built-in/API names, so an
+// unrecorded spend in code is warned on even when no edge records it.
 
 export var TEACHING_SEED = {
   "lessons": {
@@ -292,6 +292,9 @@ export var TEACHING_SEED = {
         "previews": [
           "L8:2",
           "L8:4",
+          "L8:5",
+          "L8:6",
+          "L8:7",
           "L8:9",
           "L8:10",
           "L8:11"
@@ -620,50 +623,123 @@ export var TEACHING_SEED = {
     }
   },
   "nameSeeds": [
-    {
-      "name": "===",
-      "seededAt": "L1:1",
-      "seedKind": "seed",
-      "meaning": "No conversion: same primitive value (except NaN, which is not equal to itself), or the same object reference.",
-      "fullTeaching": "L7:0",
-      "source": "explicit",
-      "note": "Lesson 1 Concept 2 seeds === and !== in plain words before either is spent; full equality rules land at L7:0."
-    },
-    {
-      "name": "!==",
-      "seededAt": "L1:1",
-      "seedKind": "seed",
-      "meaning": "Not equal, compared with no conversion: the negation of ===.",
-      "fullTeaching": "L7:0",
-      "source": "explicit",
-      "note": "Lesson 1 Concept 2 seeds !== beside === before either is spent; full equality rules land at L7:0."
-    },
-    {
-      "name": "==",
-      "seededAt": "L7:mystery",
-      "seedKind": "named-only",
-      "meaning": "Named only, conversion-first: == converts operands before comparing. Not for use yet; full rules in Lesson 7 Concept 1.",
-      "fullTeaching": "L7:0",
-      "source": "explicit",
-      "note": "No loose == use is recorded in lessons 1 to 6. It is first named in the lesson 7 intro and mystery ([] == ![]), as a pointer into Concept 1, not as a tool to use."
-    },
-    {
-      "name": "strict mode (code comment)",
-      "seededAt": "L1:9",
-      "seedKind": "seed",
-      "meaning": "Strict mode is the opt-in stricter rule set; in it, a bare function call gets this as undefined. Lesson 9 teaches it in full.",
-      "fullTeaching": "L9:1",
-      "source": "explicit",
-      "note": "Lesson 1 bare-assignment concept names sloppy mode and seeds strict mode with the bare-call this consequence before lesson 4 spends it."
-    },
-    {
-      "name": "Symbol",
-      "seededAt": "L7:5",
-      "seedKind": "seed",
-      "meaning": "Symbol is the second property-key kind beside strings; lesson 14 uses Symbol.iterator as a key and teaches the protocol.",
-      "fullTeaching": "L14:8",
-      "source": "explicit",
-      "note": "Lesson 7 property-keys concept seeds Symbol as a key kind and points at lesson 14; full teaching is the iterable protocol at L14:8 after the Batch C yield splits."
-    }
+      {
+          "name": "===",
+          "seededAt": "L1:1",
+          "seedKind": "seed",
+          "meaning": "No conversion: same primitive value (except NaN, which is not equal to itself), or the same object reference.",
+          "fullTeaching": "L7:0",
+          "source": "explicit",
+          "note": "Lesson 1 Concept 2 seeds === and !== in plain words before either is spent; full equality rules land at L7:0."
+      },
+      {
+          "name": "!==",
+          "seededAt": "L1:1",
+          "seedKind": "seed",
+          "meaning": "Not equal, compared with no conversion: the negation of ===.",
+          "fullTeaching": "L7:0",
+          "source": "explicit",
+          "note": "Lesson 1 Concept 2 seeds !== beside === before either is spent; full equality rules land at L7:0."
+      },
+      {
+          "name": "==",
+          "seededAt": "L7:mystery",
+          "seedKind": "named-only",
+          "meaning": "Named only, conversion-first: == converts operands before comparing. Not for use yet; full rules in Lesson 7 Concept 1.",
+          "fullTeaching": "L7:0",
+          "source": "explicit",
+          "note": "No loose == use is recorded in lessons 1 to 6. It is first named in the lesson 7 intro and mystery ([] == ![]), as a pointer into Concept 1, not as a tool to use."
+      },
+      {
+          "name": "strict mode (code comment)",
+          "seededAt": "L1:9",
+          "seedKind": "seed",
+          "meaning": "Strict mode is the opt-in stricter rule set; in it, a bare function call gets this as undefined. Lesson 9 teaches it in full.",
+          "fullTeaching": "L9:1",
+          "source": "explicit",
+          "note": "Lesson 1 bare-assignment concept names sloppy mode and seeds strict mode with the bare-call this consequence before lesson 4 spends it."
+      },
+      {
+          "name": "Symbol",
+          "seededAt": "L7:5",
+          "seedKind": "seed",
+          "meaning": "Symbol is the second property-key kind beside strings; lesson 14 uses Symbol.iterator as a key and teaches the protocol.",
+          "fullTeaching": "L14:8",
+          "source": "explicit",
+          "note": "Lesson 7 property-keys concept seeds Symbol as a key kind and points at lesson 14; full teaching is the iterable protocol at L14:8 after the Batch C yield splits."
+      },
+      {
+          "name": "array.length",
+          "seededAt": "L1:2",
+          "seedKind": "seed",
+          "meaning": "An array has a built-in length property counting its elements; writing at index length appends. Lesson 8 builds arrays from that rule.",
+          "fullTeaching": "L8:0",
+          "source": "explicit",
+          "note": "Lesson 1 reference-copy concept seeds array.length before lettersAlias[lettersAlias.length] spends it; full teaching is Lesson 8 Concept 1."
+      },
+      {
+          "name": "String",
+          "seededAt": "L1:exercise",
+          "seedKind": "seed",
+          "meaning": "String(value) turns a value into text for printing. Lesson 7 teaches conversion properly.",
+          "fullTeaching": "L7:1",
+          "source": "explicit",
+          "note": "Lesson 1 exercise starter seeds String(value) in its header comment before the sample loop spends it; full teaching is the ToPrimitive concept."
+      },
+      {
+          "name": "Array.isArray",
+          "seededAt": "L1:exercise",
+          "seedKind": "seed",
+          "meaning": "Array.isArray(value) is the built-in yes/no test for an array, needed because typeof an array is object. Lesson 16 uses it to clone branches.",
+          "fullTeaching": "L16:3",
+          "source": "explicit",
+          "note": "Lesson 1 typeof-classifier solution seeds Array.isArray in its note and code comment; full use lands in the deep-copy concept."
+      },
+      {
+          "name": "setTimeout",
+          "seededAt": "L4:sugar",
+          "seedKind": "seed",
+          "meaning": "setTimeout(callback, 0) schedules callback to run later; it does not run it now. Lesson 10 teaches the timer queue.",
+          "fullTeaching": "L10:1",
+          "source": "explicit",
+          "note": "Lesson 4 Sugar first seeds setTimeout as scheduling only, so the arrow-this preview is readable before Lesson 10."
+      },
+      {
+          "name": "Object.keys",
+          "seededAt": "L6:1",
+          "seedKind": "seed",
+          "meaning": "Object.keys(person) returns an array of the enumerable own property names.",
+          "fullTeaching": "L6:3",
+          "source": "explicit",
+          "note": "Lesson 6 missing-flags concept seeds Object.keys before spending it to show invisibility; Concept 4 gives the full rule."
+      },
+      {
+          "name": "Number",
+          "seededAt": "L7:sugar",
+          "seedKind": "seed",
+          "meaning": "Number(text) explicitly converts text to a number.",
+          "fullTeaching": "L7:2",
+          "source": "explicit",
+          "note": "Lesson 7 Sugar first seeds Number(text) in its preview text; the derivation concept records the conversion functions in full."
+      },
+      {
+          "name": "error.message",
+          "seededAt": "L11:sugar",
+          "seedKind": "seed",
+          "meaning": "An error object's message property carries the detail text.",
+          "fullTeaching": "L11:3",
+          "source": "explicit",
+          "note": "Lesson 11 Sugar first seeds error.message before the preview reports it; Concept 1 spends err.message after throw."
+      },
+      {
+          "name": "fetch",
+          "seededAt": "L12:sugar",
+          "seedKind": "seed",
+          "meaning": "fetch(url) starts a request and returns a promise for the response.",
+          "fullTeaching": "L12:1",
+          "source": "explicit",
+          "note": "Lesson 12 Sugar first seeds fetch as request-plus-promise; the promise state-machine concept names it again in full."
+      }
   ]
+
 };

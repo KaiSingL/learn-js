@@ -22,8 +22,8 @@ __checkTest("isFalsy rejects truthy lookalikes", function () {
     __checkEqual(isFalsy(values[i]), false, "isFalsy(" + __checkShow(values[i]) + ")");
   }
 });
-__checkTest("isFalsy does not call Boolean()", function () {
-  __checkAssert(!/\\bBoolean\\s*\\(/.test(__checkCodeOnly), "Boolean() was used");
+__checkTest("isFalsy writes the checks itself", function () {
+  __checkAssert(!/\\bBoolean\\s*\\(/.test(__checkCodeOnly), "a built-in truthiness conversion was used");
 });
 `,
   2: `

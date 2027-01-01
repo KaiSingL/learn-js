@@ -79,7 +79,7 @@ describe("graph migration v1 to v2", () => {
     // recorded extra equality uses, so its edge count grew past v1's.
     // Batch C splits added node entries for new split parts and dropped
     // one stale try/catch entry that sat on the L15 import/export concept.
-    expect(counts(GRAPH)).toEqual({ nodes: 98, edges: 14, newNames: 135, overrides: 16 });
+    expect(counts(GRAPH)).toEqual({ nodes: 100, edges: 14, newNames: 150, overrides: 16 });
     expect(Object.keys(GRAPH.teaching.lessons).length).toBe(16);
     // The stale L13:4 entry was dropped by the warning-fix remap.
     expect(GRAPH.nodes["L13:4"]).toBeUndefined();
@@ -193,8 +193,14 @@ describe("teachingChecks", () => {
     expect(kinds.filter((k) => k === "mystery-unresolved").length).toBe(0);
   });
 
-  test("shipped curriculum has zero warnings and complete coverage", () => {
+  test("shipped curriculum has complete coverage and no code-name warnings", () => {
+    // The code-name audit scans lesson code itself. Every catalogued
+    // built-in first spend now has a genuine seed, a teaching record at
+    // or before the spend, a recorded sugar/mystery preview, or was
+    // replaced with already-taught primitives.
     expect(result.problems).toEqual([]);
+    expect(result.codeNames.scannedFields).toBe(223);
+    expect(result.codeNames.warnings).toBe(0);
     expect(blockingProblems(result)).toEqual([]);
     for (const c of result.coverage) {
       expect(c.mystery && c.sugar && c.exercise && c.checker && c.solutions && c.rules && c.model).toBe(true);
@@ -384,9 +390,9 @@ describe("seeded names: seed vs full teaching", () => {
   });
 
   test("recorded uses on the seed are info and none warn before it", () => {
-    expect(result.problems).toEqual([]);
+    expect(result.problems.filter((p) => p.kind === "use-before-seed" || p.kind.indexOf("seed-") === 0)).toEqual([]);
     const seedUses = result.infos.filter((p) => p.kind === "seed-use");
-    expect(seedUses.length).toBe(15);
+    expect(seedUses.length).toBe(16);
     expect(seedUses.every((p) => p.severity === "info" && p.reason.includes("recorded use"))).toBe(true);
     const summary = Object.fromEntries(result.nameSeeds.map((s) => [s.name, s]));
     expect(summary["==="]).toMatchObject({ status: "ok", recordedSeedUses: 10, recordedBeforeSeedUses: 0 });
@@ -666,7 +672,7 @@ describe("studio CLI", () => {
     return JSON.parse(JSON.stringify(GRAPH));
   }
 
-  test("validate reports the teaching structure with zero curriculum warnings", () => {
+  test("validate reports the teaching structure with no code-name warnings", () => {
     const { status, out } = runCli(["validate"]);
     expect(status).toBe(0);
     expect(out).toContain("mystery payoff:");
@@ -679,7 +685,8 @@ describe("studio CLI", () => {
     expect(out).toContain("seeded name: == named-only at L7 mystery");
     expect(out).toContain("14 recorded uses edges");
     expect(out).toContain("0 error(s), 0 curriculum warning(s)");
-    expect(out).toContain("15 recorded allowed seed use(s)");
+    expect(out).toContain("0 code-name warning(s) from 223 scanned code fields");
+    expect(out).toContain("16 recorded allowed seed use(s)");
   });
 
   test("validate exits nonzero on a synthetic broken seed or broken edge", () => {
@@ -724,7 +731,7 @@ describe("studio CLI", () => {
     expect(out).not.toContain("dropped stale graph entries");
     expect(out).toContain("seeded name: === seed at L1 C2");
     expect(out).toContain("0 recorded use-before-seed");
-    expect(out).toContain("15 recorded allowed seed use(s)");
+    expect(out).toContain("16 recorded allowed seed use(s)");
     expect(out).toContain("0 error(s)");
     expect(out).toContain("curriculum warning(s)");
   });
@@ -745,5 +752,145 @@ describe("studio CLI", () => {
     expect(edgeResult.out).toContain("MERGE ABORTED");
     expect(edgeResult.out).toContain("broken-edge");
     expect(edgeResult.out).not.toContain("merge plan verified");
+  });
+});
+
+
+describe("code-name audit", () => {
+  function syntheticLessons(concepts) {
+    return [{
+      id: 1,
+      title: "Synthetic",
+      sugarPreview: { text: "sugar", code: "var shown = 1;" },
+      concepts,
+      exerciseTask: "do it",
+      starter: "var start = 1;",
+      solutions: [{ title: "sol", code: "var done = 1;" }],
+      checklist: ["rule"],
+      realTalk: "talk",
+      quiz: [{ q: "q?", options: ["a"], answer: 0, tests: concepts[0].heading }],
+    }];
+  }
+  function syntheticGraph(nodes) {
+    return migrateGraph({
+      version: 2,
+      nodes,
+      overrides: {},
+      edges: [],
+      teaching: {
+        lessons: {
+          1: {
+            mystery: { resolvedBy: ["L1:0"], usesNames: [], source: "explicit" },
+            sugarPreview: { previews: ["L1:0"], source: "explicit" },
+            exercise: { practises: ["L1:0"], source: "explicit" },
+          },
+        },
+        nameSeeds: [],
+      },
+    }, null);
+  }
+  const opts = { mysteries: { 1: { q: "why?", code: "var mysteryValue = 1;" } }, exerciseCheckLessonIds: [1] };
+  const joinConcept = {
+    heading: "arguments holds the actual values passed",
+    text: "arguments",
+    purpose: "watch",
+    code: "function joinArguments() { return arguments.length; }\nconsole.log(joinArguments.length);",
+  };
+
+  test("untaught built-in property in code warns: joinArguments.length", () => {
+    const lessons = syntheticLessons([
+      { heading: "A function is a callable object", text: "object", purpose: "watch", code: "function add(a, b) { return a + b; }" },
+      joinConcept,
+    ]);
+    const checked = teachingChecks(lessons, syntheticGraph({ "L1:0": { newNames: [{ name: "function object", glossed: false }] } }), opts);
+    const warning = checked.problems.find((p) => p.name === "function.length");
+    expect(warning.kind).toBe("untaught-code-name");
+    expect(warning.nodeId).toBe("L1:1");
+    expect(warning.field).toBe("code");
+    expect(warning.line).toBe(2);
+    expect(warning.severity).toBe("warn");
+  });
+
+  test("recorded teaching before the spend passes", () => {
+    const lessons = syntheticLessons([
+      { heading: "A function is a callable object", text: "built-in length", purpose: "watch", code: "function add(a, b) { return a + b; }\nconsole.log(add.length);" },
+      joinConcept,
+    ]);
+    const checked = teachingChecks(lessons, syntheticGraph({
+      "L1:0": { newNames: [{ name: "function object", glossed: false }, { name: "function.length", glossed: true }] },
+      "L1:1": { newNames: [{ name: "arguments", glossed: false }, { name: "arguments.length", glossed: true }] },
+    }), opts);
+    expect(checked.problems.filter((p) => p.kind.includes("code-name"))).toEqual([]);
+  });
+
+  test("use before recorded teaching warns", () => {
+    const lessons = syntheticLessons([
+      joinConcept,
+      { heading: "Built-in length lands here", text: "length", purpose: "watch", code: "function add(a, b) { return a + b; }" },
+    ]);
+    const checked = teachingChecks(lessons, syntheticGraph({
+      "L1:0": { newNames: [{ name: "arguments", glossed: false }] },
+      "L1:1": { newNames: [{ name: "function.length", glossed: true }] },
+    }), opts);
+    const warning = checked.problems.find((p) => p.name === "function.length");
+    expect(warning.kind).toBe("code-name-before-teaching");
+    expect(warning.reason).toContain("before it is taught");
+  });
+
+  test("removing a shipped seed or teaching record brings the warning back", () => {
+    const withoutArrayLengthSeed = JSON.parse(JSON.stringify(GRAPH));
+    withoutArrayLengthSeed.teaching.nameSeeds =
+      withoutArrayLengthSeed.teaching.nameSeeds.filter((seed) => seed.name !== "array.length");
+    const seedChecked = teachingChecks(LESSONS, migrateGraph(withoutArrayLengthSeed, TEACHING_SEED), OPTS);
+    expect(seedChecked.problems.find((p) => p.name === "array.length").kind)
+      .toBe("code-name-before-teaching");
+
+    const withoutQueueMicrotask = JSON.parse(JSON.stringify(GRAPH));
+    withoutQueueMicrotask.nodes["L12:6"].newNames =
+      withoutQueueMicrotask.nodes["L12:6"].newNames.filter((n) => n.name !== "queueMicrotask");
+    const recordChecked = teachingChecks(LESSONS, migrateGraph(withoutQueueMicrotask, TEACHING_SEED), OPTS);
+    expect(recordChecked.problems.find((p) => p.name === "queueMicrotask").kind)
+      .toBe("untaught-code-name");
+  });
+
+  test("local variables and own properties do not warn", () => {
+    const lessons = syntheticLessons([
+      {
+        heading: "Own names",
+        text: "own",
+        purpose: "watch",
+        code: "var box = { length: 3, push: function () { return 1; } };\nbox.description = 'mine';\nconsole.log(box.length, box.description, box.push());",
+      },
+    ]);
+    const checked = teachingChecks(lessons, syntheticGraph({ "L1:0": { newNames: [] } }), opts);
+    expect(checked.problems.filter((p) => p.kind.includes("code-name"))).toEqual([]);
+  });
+
+  test("broken catalog data is an error, curriculum warnings are not", () => {
+    const lessons = syntheticLessons([{ heading: "Plain", text: "plain", purpose: "watch", code: "var x = 1;" }]);
+    const checked = teachingChecks(lessons, syntheticGraph({ "L1:0": { newNames: [] } }), {
+      ...opts,
+      codeNameCatalog: [
+        null,
+        { name: "widget", kind: "global", aliases: ["widget"], taughtAt: "L99:0" },
+        { name: "widget", kind: "global", aliases: ["widget"] },
+      ],
+    });
+    expect(checked.problems.filter((p) => p.kind === "code-name-catalog-broken").length).toBe(3);
+    expect(blockingProblems(checked).length).toBe(3);
+  });
+});
+
+
+describe("code-name scanner shapes", () => {
+  test("chained receivers, arrow callback hints and arguments.length are scanned", async () => {
+    const { scanCodeNames } = await import("../src/studio/codeNames.js");
+    expect(scanCodeNames("box.items.push(1); user.name.toUpperCase(); x.y.then();").map((u) => u.name))
+      .toEqual(["Array.prototype.push", "String.prototype.toUpperCase", "Promise.then"]);
+    expect(scanCodeNames("(callback) => callback.length").map((u) => u.name)).toEqual(["function.length"]);
+    expect(scanCodeNames("function f() { return arguments.length; }").map((u) => u.name))
+      .toContain("arguments.length");
+    expect(scanCodeNames("names.filter((name) => name.length > 3)").map((u) => u.name))
+      .toContain("string.length");
   });
 });

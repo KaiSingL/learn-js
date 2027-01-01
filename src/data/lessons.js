@@ -71,7 +71,7 @@ console.log(text); // -> hi, strings behave the same way`,
       },
       {
         heading: "= copies the reference for objects and arrays",
-        text: "When the right side is an object or array, = does not copy the object, it copies the reference: the address where the object lives. Both names then point at the same object, so a change through either name is visible through both.",
+        text: "When the right side is an object or array, = does not copy the object, it copies the reference: the address where the object lives. Both names then point at the same object, so a change through either name is visible through both. One array fact is needed for the last lines: an array has a built-in length property counting its elements, so lettersAlias[lettersAlias.length] writes at the first empty index and appends. Lesson 8 builds arrays from that rule.",
         purpose: "Watch one object change through its alias, and the original see it.",
         code: `var user = { name: "Lydia" };
 var alias = user; // copies the reference, the address, not the object
@@ -82,7 +82,7 @@ console.log(alias === user); // -> true, still one object behind two names
 
 var letters = ["a", "b"];
 var lettersAlias = letters; // arrays are objects: the same rule applies
-lettersAlias[lettersAlias.length] = "c";
+lettersAlias[lettersAlias.length] = "c"; // length is 2, so this appends at index 2
 console.log(letters); // -> ["a", "b", "c"], the original array grew too`,
         diagram: "reference",
         diagramTitle: "Reference copy: two names, one object",
@@ -320,6 +320,8 @@ console.log(typeof global); // -> undefined
     starter: `// Exercise: isFalsy(value)
 // Return true only for false, 0, "", null, undefined and NaN.
 // Only === comparisons and value !== value are allowed.
+// String(value) below only turns each sample into text for printing;
+// lesson 7 teaches conversion properly.
 
 function isFalsy(value) {
   // your code here
@@ -332,14 +334,14 @@ for (var i = 0; i < samples.length; i = i + 1) {
 }`,
 
     exercise:
-      "Write isFalsy(v) that returns true only for false, 0, \"\", null, undefined and NaN. Use === and the self-check v !== v. Do not call Boolean().",
+      "Write isFalsy(v) that returns true only for false, 0, \"\", null, undefined and NaN. Use === and the self-check v !== v. Do not use a built-in truthiness conversion; write the checks yourself.",
 
     notePrompt: "In your own words: what does = copy for a primitive, and what does it copy for an object? Name one surprise that follows.",
     noteTerms: ["value copy", "reference copy", "typeof", "undefined", "global object"],
     exerciseTask: "Write isFalsy(v) returning true only for false, 0, \"\", null, undefined and NaN.",
     exerciseConstraints: [
       "Use === checks and the self-check v !== v for NaN.",
-      "Do not call Boolean().",
+      "Do not use a built-in truthiness conversion; write the checks yourself.",
     ],
     exerciseDoneWhen: [
       "isFalsy returns true for each of the six falsy values.",
@@ -366,12 +368,12 @@ for (var i = 0; i < samples.length; i = i + 1) {
       },
       {
         title: "A typeof classifier",
-        note: "Every special value is checked with === before typeof gets a turn, truthiness would have misclassified 0 and \"\".",
+        note: "Every special value is checked with === before typeof gets a turn, truthiness would have misclassified 0 and \"\". Array.isArray(value) is the built-in yes/no test for an array, needed because typeof an array is \"object\"; lesson 16 uses it to clone branches.",
         code: `function describe(value) {
   if (value === undefined) { return "undefined"; }
   if (value === null) { return "null"; }
   if (value !== value) { return "NaN"; }
-  if (Array.isArray(value)) { return "array"; }
+  if (Array.isArray(value)) { return "array"; } // built-in array test
   return typeof value;
 }
 
@@ -478,7 +480,7 @@ console.log(describe("hi")); // -> string`,
       text: "In everyday code const holds the collection while for (let i ...) gives each callback its own i to remember, and the lesson below takes apart scope, hoisting and the TDZ underneath.",
       code: `const callbacksToRunLater = [];
 for (let scheduledIndex = 0; scheduledIndex < 3; scheduledIndex++) {
-  callbacksToRunLater.push(() => scheduledIndex);
+  callbacksToRunLater[scheduledIndex] = () => scheduledIndex;
 }
 console.log(callbacksToRunLater[0]()); // -> 0
 console.log(callbacksToRunLater[2]()); // -> 2, each callback kept its own index`,
@@ -608,7 +610,7 @@ console.log(callbacks[0](), callbacks[1](), callbacks[2]()); // -> 0 1 2`,
         codeSugar: `const limit = 3;
 const callbacks = [];
 for (let i = 0; i < limit; i++) {
-  callbacks.push(() => i);
+  callbacks[i] = () => i;
 }
 console.log(callbacks[0](), callbacks[1](), callbacks[2]()); // -> 0 1 2`,
         code: `var limit = 3;
@@ -838,7 +840,11 @@ console.log(typeof a.count); // -> undefined`,
       text: "In everyday code arrow functions, rest parameters and default parameters shorten function writing, and the lesson below takes apart the function object and arguments they replace.",
       code: `const doublePrice = (priceToDouble) => priceToDouble * 2;
 function totalPrices(...pricesToAdd) {
-  return pricesToAdd.reduce((runningTotal, priceToAdd) => runningTotal + priceToAdd, 0);
+  let runningTotal = 0;
+  for (let index = 0; index < pricesToAdd.length; index = index + 1) {
+    runningTotal = runningTotal + pricesToAdd[index];
+  }
+  return runningTotal;
 }
 function greetCustomer(customerName = "friend") {
   return "hi " + customerName;
@@ -850,20 +856,22 @@ console.log(greetCustomer()); // -> hi friend`,
     concepts: [
       {
         heading: "A function is a callable object",
-        text: "typeof answers \"function\" for functions, a special case for callable objects. Being an object means a function can do everything objects can: carry properties, be stored in variables, passed around, returned.",
-        purpose: "Watch typeof name the type, and a property live on the function itself.",
+        text: "typeof answers \"function\" for functions, a special case for callable objects. Being an object means a function can carry properties. Some properties are built in: when the engine creates a function, it gives that function object its own length property, counting the parameters declared before the first default or rest parameter. A property nobody created still reads as undefined; length already has a value because the engine created it at function birth, before any call.",
+        purpose: "Watch a built-in property exist before the call, while a missing property reads as undefined.",
         code: `function add(a, b) {
   return a + b;
 }
 
 console.log(typeof add); // -> function, callable, and still an object
+console.log(add.length); // -> 2, built in: two declared parameters
+console.log(add.missingProperty); // -> undefined, nobody created this property
 
-add.description = "adds two numbers"; // functions carry properties
+add.description = "adds two numbers"; // you can attach your own property too
 console.log(add.description); // -> adds two numbers`,
       },
       {
         heading: "arguments holds the actual values passed",
-        text: "Every real function has an arguments object: the values that actually arrived, whether or not they match the parameter list. Extra arguments are not lost, they are right there. arguments.length counts what arrived; the function's own length counts what was declared.",
+        text: "Every real function call creates an arguments object holding the values that actually arrived, whether or not they match the parameter list. Extra arguments are not lost, they are right there. Do not mix up the two lengths: arguments.length counts values received in this call; the function object's built-in length, from the previous concept, counts parameters declared when the function was defined.",
         purpose: "Watch a function read more values than it declared parameters for.",
         code: `function joinArguments() {
   var joinedText = "";
@@ -874,7 +882,7 @@ console.log(add.description); // -> adds two numbers`,
 }
 
 console.log(joinArguments("a", "b", "c")); // -> a b c
-console.log(joinArguments.length); // -> 0, declared parameters, not received values`,
+console.log(joinArguments.length); // -> 0, built in: zero declared parameters`,
       },
       {
         heading: "arguments is array-like, not an Array",
@@ -894,15 +902,16 @@ console.log(collectedArray[1]); // -> y, a real array, not just array-like`,
       },
       {
         heading: "Callability is not a property",
-        text: "Every property a function owns is visible: length, name, prototype, anything you attach. Callability is not among them, it is an internal engine trait, created at function birth and impossible to list, copy or inherit. Copy every property onto a plain object and typeof still says object.",
+        text: "Every property a function owns is visible: length, name, the shared-object property lesson 5 names, anything you attach. Callability is not among them, it is an internal engine trait, created at function birth and impossible to list, copy or inherit. Copy every property onto a plain object and typeof still says object.",
         purpose: "Watch enumerable own properties travel with Object.assign, while callability and non-enumerable properties stay behind.",
         code: `function add(a, b) {
   return a + b;
 }
 add.description = "adds two numbers";
 
-console.log(Object.getOwnPropertyNames(add).sort().join(", "));
-// -> description, length, name, prototype, callability is not listed
+console.log(add.length); // -> 2, a visible built-in property
+console.log(add.name); // -> add, another visible built-in property
+console.log(add.description); // -> adds two numbers, your attached property
 
 var plainObjectCopy = Object.assign({}, add); // copy enumerable own properties to a plain object
 console.log(plainObjectCopy.description); // -> adds two numbers, the properties traveled
@@ -911,7 +920,7 @@ console.log(typeof plainObjectCopy); // -> object, callability did not make the 
           q: "var plainObjectCopy = Object.assign({}, add) copies a function's enumerable own properties. What does plainObjectCopy(1, 2) do?",
           options: ["Returns 3, callability was copied with the rest","TypeError, callability is an internal trait, not a property","undefined, the copy lost its body","3, but only the first time"],
           answer: 1,
-          why: "Object.assign copies enumerable own properties only, not length, name or prototype. Callability lives in the engine's internal [[Call]] slot, and typeof is the direct way to test it without calling the value, so plainObjectCopy is a dead object.",
+          why: "Object.assign copies enumerable own properties only, not length, name or the shared-object property lesson 5 names. Callability lives in the engine's internal [[Call]] slot, and typeof is the direct way to test it without calling the value, so plainObjectCopy is a dead object.",
         },
       },
       {
@@ -1094,13 +1103,13 @@ console.log(toArray("a", "b").length); // -> 2`,
       "Know that declarations hoist and expressions do not",
     ],
     realTalk:
-      "Arrow functions (sugar this course shows only in translation) have no own this, no arguments, and no reach for the shared object every real function carries, the one lesson 5 names the prototype. A real function has all three. That is the difference the syntax was hiding.",
+      "Arrow functions (sugar this course shows only in translation) have no own this, no arguments, and cannot be used as constructors. A real function gets this from its call site, carries arguments, and can build objects with new, the pattern lesson 5 teaches. That is the difference the syntax was hiding.",
     quiz: [
       {
         q: "What does typeof function () {} return?",
         options: ["\"object\"", "\"function\"", "\"callable\"", "\"undefined\""],
         answer: 1,
-        why: "typeof has a special case for callable objects and reports \"function\". It is the direct way to test callability without calling the value, a trait Object.getOwnPropertyNames never lists and Object.assign can never copy.",
+        why: "typeof has a special case for callable objects and reports \"function\". It is the direct way to test callability without calling the value, a trait no property list names and Object.assign can never copy.",
         tests: "A function is a callable object",
       },
       {
@@ -1152,7 +1161,7 @@ console.log(toArray("a", "b").length); // -> 2`,
     intro:
       "A real function does not own this, every call supplies it. The object before the dot, call, apply or bind: four ways to set it, each with a different way of passing the rest of the arguments. And when a nested call would lose the right this, an ordinary variable holds onto it. None of these are new syntax: call, apply and bind come with every function, found on one shared object rather than written onto each one.",
     sugarPreview: {
-      text: "In everyday code an arrow callback inside a method keeps the method's this, and the lesson below takes apart how this is decided by the call site.",
+      text: "In everyday code an arrow callback inside a method keeps the method's this. setTimeout(callback, 0) only schedules that callback to run later; lesson 10 teaches the queue behind it. The lesson below takes apart how this is decided by the call site.",
       code: `const counterToIncrement = {
   countSoFar: 0,
   scheduleIncrement() {
@@ -1342,12 +1351,21 @@ console.log(helloKai("?"));`,
     solutions: [
       {
         title: "myBind with preset arguments",
-        note: "arguments is array-like, so Array.prototype.slice.call is the real conversion. concat merges preset and call-time values.",
+        note: "arguments is array-like, so copy the values you need into real arrays with loops: preset values first, then call-time values.",
         code: `function myBind(fn, ctx) {
-  var preset = Array.prototype.slice.call(arguments, 2);
+  var presetArgs = [];
+  for (var i = 2; i < arguments.length; i = i + 1) {
+    presetArgs[presetArgs.length] = arguments[i];
+  }
   return function () {
-    var args = preset.concat(Array.prototype.slice.call(arguments));
-    return fn.apply(ctx, args);
+    var argsToPass = [];
+    for (var j = 0; j < presetArgs.length; j = j + 1) {
+      argsToPass[argsToPass.length] = presetArgs[j];
+    }
+    for (var k = 0; k < arguments.length; k = k + 1) {
+      argsToPass[argsToPass.length] = arguments[k];
+    }
+    return fn.apply(ctx, argsToPass);
   };
 }
 
@@ -1356,8 +1374,8 @@ function greet(greeting, punct) {
 }
 
 var helloKai = myBind(greet, { name: "Kai" }, "Hello");
-console.log(helloKai("!")); // -> Hello Kai
-console.log(helloKai("?")); // -> Hello Kai
+console.log(helloKai("!")); // -> Hello Kai!
+console.log(helloKai("?")); // -> Hello Kai?
 console.log(typeof helloKai); // -> function`,
       },
       {
@@ -1428,10 +1446,10 @@ console.log(detached.call({ name: "Borrowed" }, "works")); // -> Borrowed: works
           "arguments is array-like, exactly the shape apply's second argument expects",
           "arguments is a real Array",
           "apply converts strings automatically",
-          "It cannot, slice.call is required first",
+          "It cannot, converting arguments to a true array is required first",
         ],
         answer: 0,
-        why: "apply's second parameter only needs length and indexes, and arguments has both. Forwarding needs no conversion, slice.call is required only when a true array is needed.",
+        why: "apply's second parameter only needs length and indexes, and arguments has both. Forwarding needs no conversion; conversion is needed only when a true array is required.",
         tests: "arguments is array-like, not an Array",
       },
     ],
@@ -1772,7 +1790,7 @@ console.log(s instanceof Person); // -> true`,
       text: "In everyday code plain assignment stores a property while get and set syntax runs code on read and write, and the lesson below takes apart the descriptors behind both.",
       code: `const accountToUpdate = {
   balanceInDollars: 100,
-  get balanceInCents() { return Math.round(this.balanceInDollars * 100); },
+  get balanceInCents() { return this.balanceInDollars * 100; },
   set balanceInCents(centsToSet) { this.balanceInDollars = centsToSet / 100; },
 };
 accountToUpdate.balanceInCents = 250;
@@ -1794,8 +1812,8 @@ console.log(descriptor.configurable); // -> true`,
       },
       {
         heading: "Missing flags default to false on a new property",
-        text: "defineProperty with only a value leaves every flag false. The property exists and reads fine, but it cannot be written, it hides from Object.keys and for-in, and it cannot be deleted or redefined.",
-        purpose: "Watch a defined property exist, read, and stay invisible to Object.keys.",
+        text: "defineProperty with only a value leaves every flag false. The property exists and reads fine, but it cannot be written, it hides from Object.keys and for-in, and it cannot be deleted or redefined. Object.keys(person) returns an array of the enumerable own property names; Concept 4 gives that rule in full.",
+        purpose: "Watch a defined property exist, read, and stay invisible to Object.keys, the list of enumerable own names.",
         code: `var person = { name: "Lydia" };
 Object.defineProperty(person, "age", { value: 21 });
 
@@ -1862,7 +1880,7 @@ try {
         code: `var account = { balance: 100 };
 Object.defineProperty(account, "cents", {
   get: function () {
-    return Math.round(this.balance * 100);
+    return this.balance * 100;
   },
   set: function (centsToSet) {
     this.balance = centsToSet / 100;
@@ -1885,7 +1903,7 @@ console.log(account.cents); // -> 250, get ran`,
         purpose: "Watch defineProperty build the same enumerable, configurable accessor the syntax above spells shorter.",
         codeSugar: `const account = {
   balance: 100,
-  get cents() { return Math.round(this.balance * 100); },
+  get cents() { return this.balance * 100; },
   set cents(centsToSet) { this.balance = centsToSet / 100; },
 };
 account.cents = 250;
@@ -1893,7 +1911,7 @@ console.log(account.balance); // -> 2.5, set ran
 console.log(account.cents); // -> 250, get ran`,
         code: `var account = { balance: 100 };
 Object.defineProperty(account, "cents", {
-  get: function () { return Math.round(this.balance * 100); },
+  get: function () { return this.balance * 100; },
   set: function (centsToSet) { this.balance = centsToSet / 100; },
   enumerable: true,
   configurable: true,
@@ -2050,7 +2068,7 @@ console.log(config.version); // -> 2`,
     intro:
       "JavaScript converts types in more places than you notice. + flips between adding and joining, == converts before comparing while === refuses to, and property keys become strings or Symbols, so the object you used as a key became \"[object Object]\". The mechanism has a name, ToPrimitive, and objects can control it.",
     sugarPreview: {
-      text: "In everyday code template literals build strings with embedded values and === compares without converting types, and the lesson below takes apart the coercion rules behind both.",
+      text: "In everyday code template literals build strings with embedded values and === compares without converting types. Number(text) explicitly converts text to a number; the lesson below takes apart the coercion rules behind both.",
       code: `const enteredCodeAsText = "42";
 console.log(\`entered code: \${enteredCodeAsText}\`); // -> entered code: 42
 console.log(enteredCodeAsText === 42); // -> false, string is not number
@@ -2090,7 +2108,7 @@ console.log(String(wallet)); // -> 2 dollars, string hint: toString ran`,
       },
       {
         heading: "Deriving [] == ![] one conversion at a time",
-        text: "Start with truthiness: an array is an object, so [] is truthy and ![] is false. Loose equality then converts false to 0, converts [] through ToPrimitive to the empty string, and converts that empty string to 0. Both sides meet at 0, so [] == ![] is true even though === would refuse every conversion.",
+        text: "Start with truthiness: Boolean(value) asks whether a value is truthy, and an array is an object, so Boolean([]) is true and ![] is false. Number(value) and String(value) make the next conversions explicit. Loose equality then converts false to 0, converts [] through ToPrimitive to the empty string, and converts that empty string to 0. Both sides meet at 0, so [] == ![] is true even though === would refuse every conversion.",
         purpose: "Watch each side of [] == ![] become 0 before the comparison.",
         code: `console.log(Boolean([])); // -> true, an object is truthy
 console.log(![]); // -> false
@@ -2527,8 +2545,8 @@ console.log(indexOf(["a", "b", "c"], "z")); // -> -1, the loop finished`,
         text: "In real code the method hangs off the array itself: the array is the receiver before the dot, and the callback is the argument. names.map(transform) is this lesson's map(names, transform) with the array moved in front. The contract is unchanged: a new array, same length, input untouched.",
         purpose: "Watch the standalone loop do the same job the receiver spelling above hides.",
         codeSugar: `const names = ["ada", "grace", "edsger"];
-const uppercaseNames = names.map((name) => name.toUpperCase());
-console.log(uppercaseNames); // -> ["ADA", "GRACE", "EDSGER"]`,
+const taggedNames = names.map((name, index) => index + ":" + name);
+console.log(taggedNames); // -> ["0:ada", "1:grace", "2:edsger"]`,
         code: `function map(array, transform) {
   var mappedValues = [];
   for (var i = 0; i < array.length; i = i + 1) {
@@ -2537,9 +2555,9 @@ console.log(uppercaseNames); // -> ["ADA", "GRACE", "EDSGER"]`,
   return mappedValues;
 }
 var names = ["ada", "grace", "edsger"];
-console.log(map(names, function (name) {
-  return name.toUpperCase();
-})); // -> ["ADA", "GRACE", "EDSGER"]`,
+console.log(map(names, function (name, index) {
+  return index + ":" + name;
+})); // -> ["0:ada", "1:grace", "2:edsger"]`,
         sugarMap: [
           { sugar: "names.map(transform)", real: "map(names, transform), the array moved in front of the dot" },
         ],
@@ -2552,7 +2570,7 @@ console.log(map(names, function (name) {
       },
       {
         heading: "The sugar you'll meet: names.filter(shouldKeep)",
-        text: "names.filter(shouldKeep) is this lesson's filter(names, shouldKeep) with the array as receiver. The contract is unchanged: every element is tested, passing elements are collected into a new array, and the original keeps all of its elements.",
+        text: "names.filter(shouldKeep) is this lesson's filter(names, shouldKeep) with the array as receiver. The contract is unchanged: every element is tested, passing elements are collected into a new array, and the original keeps all of its elements. The test uses a string fact: a string has a built-in length property counting its characters, so name.length > 3 keeps names longer than three characters.",
         purpose: "Watch the standalone loop do the same job the receiver spelling above hides.",
         codeSugar: `const names = ["ada", "grace", "edsger"];
 const longNames = names.filter((name) => name.length > 3);
@@ -3262,7 +3280,7 @@ console.log("done"); // -> done
     intro:
       "A function that cannot keep its promise to return a value has one loud option: throw. A throw stops the current line and unwinds the running call stack until a catch accepts the thrown value, the same call-stack rule lesson 10 taught, running backwards. This lesson builds the full path: throw, catch, finally, and custom error types as ordinary constructors linked to Error.prototype. Lesson 12's promise rejections reuse this exact vocabulary, so it lands here first.",
     sugarPreview: {
-      text: "In everyday code you call a function, catch the specific error it throws, and report it. The lesson below takes apart throw, catch and finally underneath.",
+      text: "In everyday code you call a function, catch the specific error it throws, and report it. An error object's message property carries the detail text; the lesson below takes apart throw, catch and finally underneath.",
       code: `try {
   const parsedAge = parseAge(ageTextFromForm);
   console.log("age accepted: " + parsedAge);
@@ -3362,7 +3380,7 @@ console.log(err.name + ": " + err.message);
       },
       {
         heading: "instanceof in catch branches on the error type",
-        text: "Because instanceof recognizes the type, a catch can branch: recover the error type it understands, and handle or rethrow the rest. The branch is ordinary program logic on the caught value; the engine only delivered it here.",
+        text: "Because instanceof recognizes the type, a catch can branch: recover the error type it understands, and handle or rethrow the rest. RangeError is a built-in Error subtype for a value outside its allowed range, here a negative age. The branch is ordinary program logic on the caught value; the engine only delivered it here.",
         purpose: "Watch one catch recover ValidationError and report the other type differently.",
         code: `function ValidationError(message) {
   this.name = "ValidationError";
@@ -3594,7 +3612,7 @@ console.log(safeDivide(10, 0));
     intro:
       "Asynchronous code is a function you hand to code that runs later. A promise makes that hand-off composable: an object holding a state and a list of waiting functions, the state calls them reactions, built once by the function you hand to new Promise, the executor, which runs immediately. then chains those reactions. The next lesson names the spelling modern code uses for exactly this machine.",
     sugarPreview: {
-      text: "In everyday code then chains the next step onto a promise and catch handles a rejection. The lesson below takes apart the promise state machine and reactions underneath.",
+      text: "In everyday code fetch(url) starts a request and returns a promise for the response; then chains the next step onto that promise and catch handles a rejection. The lesson below takes apart the promise state machine and reactions underneath.",
       code: `fetch("/api/user")
   .then((response) => response.json())
   .then((loadedUser) => {
@@ -3624,7 +3642,7 @@ console.log("after");
       },
       {
         heading: "A promise is an object with a state machine inside",
-        text: "A promise is a three-state machine: pending, fulfilled, rejected. new Promise(executor) runs the executor immediately, with resolve and reject as its two functions. The first of them to run moves the promise out of pending, and that move is final. Calling then registers a reaction callback on the machine; a reaction never runs synchronously, even when the promise is already settled.",
+        text: "A promise is a three-state machine: pending, fulfilled, rejected. new Promise(executor) runs the executor immediately, with resolve and reject as its two functions. The first of them to run moves the promise out of pending, and that move is final. Calling then registers a reaction callback on the machine; a reaction never runs synchronously, even when the promise is already settled. fetch(url) from Sugar first is a host function that starts a request and returns such a promise; it fulfills with a response or rejects when the request fails.",
         purpose: "Watch the executor run right away, then the reaction run after the sync code.",
         code: `var readyPromise = new Promise(function (resolve, reject) {
   console.log("executor runs now"); // synchronous, not later
@@ -3709,7 +3727,7 @@ delay(20, "first").then(function (finishedLabel) {
       },
       {
         heading: "Build the promise engine by hand: state and settled value",
-        text: "Now assemble the machine this lesson used, one store at a time. First store: state remembers whether the result arrived, and settledValue remembers the result itself, so a then that arrives after settling can still read it. settle is one-way: the first resolve or reject call locks the outcome, later calls return without changing anything. This step's then only handles the late arrival; reactions that arrive early are the next concept.",
+        text: "Now assemble the machine this lesson used, one store at a time. First store: state remembers whether the result arrived, and settledValue remembers the result itself, so a then that arrives after settling can still read it. settle is one-way: the first resolve or reject call locks the outcome, later calls return without changing anything. queueMicrotask(callback) queues callback as a microtask job, the same queue Concept 3 used, so this step's late then still never runs synchronously. Reactions that arrive early are the next concept.",
         purpose: "Watch a late then read the stored value, while the second resolve is ignored.",
         code: `function ManualPromise(executor) {
   var state = "pending";
@@ -3932,7 +3950,10 @@ readPromise("theme").then(function (value) {
         note: "The callback appended to the argument list is the bridge between the callback world and the promise world.",
         code: `function promisify(fn) {
   return function () {
-    var args = Array.prototype.slice.call(arguments);
+    var args = [];
+    for (var i = 0; i < arguments.length; i = i + 1) {
+      args[args.length] = arguments[i];
+    }
     return new Promise(function (resolve, reject) {
       args[args.length] = function (err, value) {
         if (err) { reject(err); return; }
@@ -4802,7 +4823,7 @@ console.log(b.events.ping); // -> undefined, b has its own map`,
       },
       {
         heading: "emit forwards arguments with apply",
-        text: "emit declares only event, yet callers pass more: JavaScript allows that. Fewer arguments leave parameters undefined; extra ones are still kept. Every ordinary function call automatically receives arguments, the array-like from lesson 3 holding everything that actually arrived, declared or not. slice.call grabs everything after the event name, and apply spreads it into each listener. apply exists for exactly this job.",
+        text: "emit declares only event, yet callers pass more: JavaScript allows that. Fewer arguments leave parameters undefined; extra ones are still kept. Every ordinary function call automatically receives arguments, the array-like from lesson 3 holding everything that actually arrived, declared or not. Array.prototype.slice.call(arguments, 1) borrows the array slice method to copy everything after the event name into a true array, and apply spreads it into each listener. apply exists for exactly this job.",
         purpose: "Watch three extra arguments reach a listener intact.",
         code: `function Emitter() { this.events = {}; }
 Emitter.prototype.on = function (event, listener) {
@@ -5349,7 +5370,7 @@ console.log(shallowCopy.branch === original.branch); // -> true`,
       },
       {
         heading: "A deep copy clones every branch",
-        text: "A deep copy recurses: the function calls itself on every nested value. Primitives copy as-is, arrays clone element by element, plain objects clone key by key. Nothing is shared afterwards, so changing the copy can never reach the original, at any depth.",
+        text: "A deep copy recurses: the function calls itself on every nested value. Primitives copy as-is, arrays clone element by element, plain objects clone key by key. Array.isArray(valueToCopy) is the built-in yes or no test that tells an array branch from a plain-object branch, which typeof cannot do. Nothing is shared afterwards, so changing the copy can never reach the original, at any depth.",
         purpose: "Watch the deep clone mutate freely while the original stands still.",
         code: `function deepCopy(valueToCopy) {
   if (valueToCopy === null || typeof valueToCopy !== "object") {

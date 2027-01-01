@@ -301,7 +301,8 @@ async function cmdMerge(exportPath, dryRun) {
       countKind("forward-ref") + " recorded forward ref(s), " + countKind("orphan-name") + " recorded orphan name(s), " +
       countKind("cycle") + " cycle(s), " + countKind("mystery-late-payoff") + " late mystery payoff(s), " +
       countKind("mystery-unresolved") + " unresolved mystery(ies), " + countKind("exercise-untaught") + " exercise-untaught, " +
-      countKind("use-before-seed") + " recorded use-before-seed, " + (teaching.infos || []).length + " recorded allowed seed use(s), " +
+      countKind("use-before-seed") + " recorded use-before-seed, " + (teaching.infos || []).filter((i) => i.kind.indexOf("code-name-") !== 0).length + " recorded allowed seed use(s), " +
+      (teaching.codeNames ? teaching.codeNames.warnings : 0) + " code-name warning(s) from " + (teaching.codeNames ? teaching.codeNames.scannedFields : 0) + " scanned code fields, " +
       "0 error(s), " + teaching.problems.filter((p) => p.severity === "warn").length + " curriculum warning(s)"
   );
   for (const seed of teaching.nameSeeds || []) {
@@ -326,8 +327,8 @@ function relativeDisplay(path) {
 // ---------------------------------------------------------------------------
 
 // One line per seeded name: seed point and kind, full teaching, and how
-// recorded uses currently read against them. Counts are recorded uses
-// only (edges / usesNames), not a token scan of the lesson text.
+// recorded uses currently read against them. Seed counts are recorded
+// uses (edges / usesNames); the code-name audit separately scans code.
 function seedLine(seed) {
   const bits = [
     seed.name + " " + (seed.seedKind === "named-only" ? "named-only" : "seed") + " at " + seed.seededAtLabel,
@@ -419,7 +420,9 @@ async function cmdValidate(graphPathArg) {
     graphLabel + " v" + graph.version + ": " + (graph.edges || []).length + " recorded uses edges, " +
     teaching.steps.length + " teaching steps, full step coverage in " + covered + "/" + lessons.length + " lessons, " +
     errors.length + " error(s), " + warnings + " curriculum warning(s), " +
-    (teaching.infos || []).length + " recorded allowed seed use(s)";
+    (teaching.infos || []).filter((i) => i.kind.indexOf("code-name-") !== 0).length + " recorded allowed seed use(s), " +
+    (teaching.codeNames ? teaching.codeNames.warnings : 0) + " code-name warning(s) from " +
+    (teaching.codeNames ? teaching.codeNames.scannedFields : 0) + " scanned code fields";
   if (errors.length > 0) {
     console.error("✗ " + summary);
     console.error("  broken seed/edge/reference records must be fixed; curriculum warnings alone would not fail validate.");
