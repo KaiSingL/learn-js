@@ -40,8 +40,8 @@ console.log(age); // -> 25
 age = 26;
 console.log(age); // -> 26, the same name, a new value
 
-var name = "Lydia";
-console.log(name); // -> Lydia, a name can hold any type`,
+age = "twenty-six";
+console.log(age); // -> twenty-six, a var binding can hold any type`,
       },
       {
         heading: "typeof reads the type: with one famous bug",
