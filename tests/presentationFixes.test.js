@@ -272,7 +272,7 @@ describe("presentation cascade and studio awareness", function () {
     const css = readFileSync(new URL("../src/index.css", import.meta.url), "utf8");
     expect(css).toContain("--safe-left: env(safe-area-inset-left, 0px)");
     expect(css).toContain("--safe-right: env(safe-area-inset-right, 0px)");
-    expect(css).toContain("textarea.code-editor:focus-visible");
+    expect(css).toContain(".editor-surface:focus-within");
   });
 
   test("studio, CLI and page titles carry no em dashes", function () {
