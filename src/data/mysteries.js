@@ -9,11 +9,11 @@ export const MYSTERIES = {
     why: "Assignment copied the reference, not the object. Two names now reach one object, so writing through either name is visible through both.",
   },
   2: {
-    q: "What do the three timers print?",
-    code: `for (var i = 0; i < 3; i = i + 1) {\n  setTimeout(function () { console.log(i); }, 0);\n}`,
-    options: ["0, 1, 2", "3, 3, 3", "2, 2, 2", "Nothing, the loop already ended"],
+    q: "Three callbacks are stored in a loop, then called after it. What do they print?",
+    code: `var callbacks = [];\nfor (var i = 0; i < 3; i = i + 1) {\n  callbacks[callbacks.length] = function () { return i; };\n}\nconsole.log(callbacks[0](), callbacks[1](), callbacks[2]());`,
+    options: ["0 1 2", "3 3 3", "2 2 2", "Nothing, the loop already ended"],
     answer: 1,
-    why: "var creates one i for the whole loop. By the time any timer callback runs, that shared binding already holds 3.",
+    why: "var creates one i for the whole loop. Every stored callback closes over that same binding, and by the time they are called it holds 3.",
   },
   3: {
     q: "The function declares one parameter. What happens to the extra values?",
@@ -100,11 +100,11 @@ export const MYSTERIES = {
     why: "Calling a generator function creates the generator object without running the body. The first next() starts it and runs until yield.",
   },
   15: {
-    q: "Why does the second emit not run the listener again?",
-    code: `emitter.once("ready", function () {\n  console.log("ready");\n});\nemitter.emit("ready");\nemitter.emit("ready");`,
-    options: ["once runs the listener immediately at registration", "A wrapper removes itself before delegating on the first emit", "emit can only be called once per event", "The listener watches state and turns itself off"],
+    q: "Two listeners are registered, then one is removed by reference. Who runs on emit?",
+    code: `function firstListener() { console.log("first"); }\nfunction secondListener() { console.log("second"); }\nemitter.on("ready", firstListener);\nemitter.on("ready", secondListener);\nemitter.off("ready", firstListener);\nemitter.emit("ready");`,
+    options: ["first, second, off only marks it for later", "second only, off removed the exact firstListener reference", "first only, off removes the newest listener", "Neither, off clears the whole event"],
     answer: 1,
-    why: "once registers a wrapper, not the original listener. On the first emit the wrapper removes itself, then calls the listener; the second emit finds an empty list.",
+    why: "on stores listener references in the ready list. off rebuilds that list without the exact firstListener reference, so emit calls only secondListener. once later automates this same removal.",
   },
   16: {
     q: "A shallow copy has a new outer object. Why does the nested value still change?",

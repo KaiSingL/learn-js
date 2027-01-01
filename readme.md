@@ -62,9 +62,9 @@ The studio models the whole teaching structure, not only concepts: per
 lesson, in learner order, Mystery, Sugar first, each Concept with its
 inline Quick check, the Exercise (solutions and answer checker as
 metadata), Rules (checklist plus Real talk), Final Check quiz items, and
-My model. Typed references connect them: mystery `resolvedBy` concepts,
+My note. Typed references connect them: mystery `resolvedBy` concepts,
 sugar `previews`, concept `uses` edges, quick-check and quiz `tests`,
-exercise `practises`, model `recalls`. Checks report mystery payoff
+exercise `practises`, My note `recalls`. Checks report mystery payoff
 distance (warn after Concept 3, or unresolved), names a mystery spends
 before its payoff, exercise practise of untaught concepts, missing step
 coverage, plus the original forward-reference, orphan-name, cycle and
@@ -80,12 +80,11 @@ seed warns, recorded use on the seed is reported as info, and a
 visible. Seed-use counts are recorded counts only (concept edges and
 mystery `usesNames`), not a token scan of the lesson text, so
 unrecorded uses in exercises, rules, quiz or sugar previews are not
-counted. `===` seeds at Lesson 1 Concept 7 (no conversion: same
-primitive value, except NaN, which is not equal to itself, or the same
-object reference) and lands at Lesson 7 Concept 2, with a content gap
-for its recorded uses in Concepts 2 to 4; `!==` seeds at Concept 8
-with a content gap for its recorded Concept 7 use; `==` is named-only,
-conversion-first, from the Lesson 7 mystery until the same concept.
+counted. `===` and `!==` seed at Lesson 1 Concept 2 (no conversion:
+same primitive value, except NaN, which is not equal to itself, or the
+same object reference) and land at Lesson 7 Concept 1; `==` is
+named-only, conversion-first, from the Lesson 7 mystery until the same
+concept. Strict mode and Symbol carry the same seed treatment.
 Severity `error` problems (broken seed/edge or other unresolvable
 reference, quiz tags) fail `studio:validate` and refuse
 `studio:merge`; curriculum warnings (forward refs, recorded use

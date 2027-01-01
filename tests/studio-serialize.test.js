@@ -109,10 +109,10 @@ describe("serializer round-trip gate", function () {
 describe("field editing", function () {
   test("rewriting an edited concept keeps check, diagram and field order intact", function () {
     const scan = scanLessons(SOURCE);
-    // Lesson 1, concept 4 has code + diagram + check together.
+    // Lesson 1, concept 11 has code + diagram + check together.
     const block = SOURCE.slice(
-      scan.lessons[0].concepts[3].start,
-      scan.lessons[0].concepts[3].end + 1
+      scan.lessons[0].concepts[10].start,
+      scan.lessons[0].concepts[10].end + 1
     );
     const rewritten = rewriteConceptBlock(block, {
       heading: "Renamed heading",

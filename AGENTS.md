@@ -83,7 +83,7 @@ Working rules for this repo, learned the hard way.
 
 - The studio timeline is the whole lesson, in learner order: Mystery,
   Sugar first, Concepts with inline Quick checks, Exercise, Rules, Final
-  Check quiz items, My model. Do not regress it to concepts only.
+  Check quiz items, My note. Do not regress it to concepts only.
 - `concept-graph.json` v2 adds `teaching.lessons["{id}"]` with curated
   mystery `resolvedBy` and `usesNames`, sugar `previews`, and exercise
   `practises` concept ids, on top of the concept nodes/edges/layout.
@@ -96,7 +96,7 @@ Working rules for this repo, learned the hard way.
   graphs and exports migrate in memory via `migrateGraph` with the seed
   in `src/studio/teachingSeed.js`. Migration preserves whatever graph it
   is given verbatim, but the shipped graph is not the original v1 file:
-  its Symbol edge was intentionally corrected (L7:2 now points at
+  its Symbol edge was intentionally corrected (L7:5 now points at
   L14:5, not L13:3, and the matching newName pointer says lesson 14)
   and extra equality `uses` edges were intentionally recorded, so
   shipped node/edge counts are not "v1 counts intact".
@@ -116,12 +116,12 @@ Working rules for this repo, learned the hard way.
   (concept edges and mystery `usesNames`, labelled
   `recordedSeedUses`/`recordedBeforeSeedUses` in the model, UI and
   CLI), never a token scan: unrecorded uses in exercises, rules, quiz
-  or sugar text are not counted. Example: `===` seeds at L1:6 ("no
-  conversion: same primitive value, except NaN, which is not equal to
-  itself, or same object reference", full teaching L7:1) with a
-  content gap for its recorded L1:1 to L1:3 uses; `!==` seeds at L1:7
-  with a content gap for its recorded L1:6 use; `==` is named-only at
-  the L7 mystery ("conversion-first") until L7:1. Do not silence an
+  or sugar text are not counted. Example: `===` and `!==` seed at L1:1 ("no conversion: same primitive
+  value, except NaN, which is not equal to itself, or same object
+  reference"; "not equal with no conversion"), full teaching L7:0, with
+  no content gap because the L1:1 text gives that meaning before any
+  recorded use; `==` is named-only at the L7 mystery
+  ("conversion-first") until L7:0. Do not silence an
   early use by backdating a seed the content does not actually give.
 - Severity is the CLI contract: `error` problems (broken seed record,
   broken edge, seed/edge disagreement, quiz tag, unresolvable teaching

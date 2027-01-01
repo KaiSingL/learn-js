@@ -35,7 +35,7 @@ export default function LessonCard({
       { id: "exercise", label: "Exercise" },
       { id: "rules", label: "Rules" },
       { id: "quiz", label: "Check" },
-      { id: "model", label: "My model" },
+      { id: "model", label: "My note" },
     ]);
   const [stepIndex, setStepIndex] = useState(function () {
     if (typeof window === "undefined") return 0;

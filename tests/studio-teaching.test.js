@@ -77,24 +77,24 @@ describe("graph migration v1 to v2", () => {
     // Not "v1 counts intact": migration preserves a graph verbatim, but
     // the shipped graph intentionally corrected the Symbol edge and
     // recorded extra equality uses, so its edge count grew past v1's.
-    expect(counts(GRAPH)).toEqual({ nodes: 88, edges: 17, newNames: 122, overrides: 17 });
+    expect(counts(GRAPH)).toEqual({ nodes: 90, edges: 14, newNames: 125, overrides: 16 });
     expect(Object.keys(GRAPH.teaching.lessons).length).toBe(16);
-    // Stale entry preserved by migration, surfaced by checks, not deleted.
-    expect(GRAPH.nodes["L13:4"]).toBeDefined();
+    // The stale L13:4 entry was dropped by the warning-fix remap.
+    expect(GRAPH.nodes["L13:4"]).toBeUndefined();
     // Corrected edge: Symbol is taught at L14:5 (Symbol.iterator), not
     // L13:3 (async rejection) as the v1 graph had it.
-    const symbolEdge = GRAPH.edges.find((e) => e.from === "L7:2" && e.names.includes("Symbol"));
+    const symbolEdge = GRAPH.edges.find((e) => e.from === "L7:5" && e.names.includes("Symbol"));
     expect(symbolEdge.to).toBe("L14:5");
     expect(LESSONS[13].concepts[5].heading).toContain("protocols");
-    // Recorded equality uses before the L7:1 full teaching, including
-    // !== spent at L1:6, one concept before its L1:7 seed.
+    // Recorded equality uses before the L7:0 full teaching, all after
+    // the L1:1 seed.
     const equalityUses = GRAPH.edges
-      .filter((e) => e.to === "L7:1")
+      .filter((e) => e.to === "L7:0")
       .map((e) => e.from + " " + e.names.join(","))
       .sort();
     expect(equalityUses).toEqual([
-      "L1:1 ===", "L1:10 ===", "L1:2 ===", "L1:3 ===", "L1:6 !==", "L1:6 ===",
-      "L1:7 !==", "L1:7 ===", "L1:9 ===", "L2:1 ===", "L3:6 ===", "L4:0 ===",
+      "L1:10 ===", "L1:2 ===", "L1:3 ===", "L1:5 ===", "L1:6 !==", "L1:6 ===",
+      "L1:7 !==", "L1:7 ===", "L1:9 ===", "L2:0 ===", "L3:6 ===", "L4:0 ===",
     ]);
   });
 
@@ -104,14 +104,14 @@ describe("graph migration v1 to v2", () => {
     LESSONS.forEach((lesson) => {
       lesson.concepts.forEach((_, i) => remap.set("L" + lesson.id + ":" + i, "L" + lesson.id + ":" + i));
     });
-    remap.set("L1:9", "L1:2"); // pretend the resolver moved to Concept 3
+    remap.set("L1:2", "L1:5"); // pretend the resolver moved to Concept 6
     const { graph, dropped } = remapGraph(migrated, remap);
-    expect(graph.teaching.lessons["1"].mystery.resolvedBy).toEqual(["L1:2"]);
-    expect(graph.teaching.lessons["1"].mystery.usesNames[0].taughtBy).toBe("L1:2");
+    expect(graph.teaching.lessons["1"].mystery.resolvedBy).toEqual(["L1:5"]);
+    expect(graph.teaching.lessons["1"].mystery.usesNames[0].taughtBy).toBe("L1:5");
     expect(graph.teaching.lessons["1"].exercise.practises).toEqual(["L1:6", "L1:7"]);
-    expect(dropped).toContain("L13:4");
+    expect(dropped).not.toContain("L13:4");
     expect(graph.nodes["L13:4"]).toBeUndefined();
-    expect(counts(graph).edges).toBe(17);
+    expect(counts(graph).edges).toBe(14);
   });
 });
 
@@ -119,7 +119,7 @@ describe("flattenTeaching: learner order", () => {
   const graph = migrateGraph(GRAPH, TEACHING_SEED);
   const steps = flattenTeaching(LESSONS, { ...OPTS, graph });
 
-  test("every lesson runs Mystery, Sugar, Concepts, Exercise, Rules, Quiz, My model", () => {
+  test("every lesson runs Mystery, Sugar, Concepts, Exercise, Rules, Quiz, My note", () => {
     for (const lesson of LESSONS) {
       const mine = steps.filter((s) => s.lessonId === lesson.id);
       expect(mine[0].type).toBe("mystery");
@@ -164,9 +164,9 @@ describe("flattenTeaching: learner order", () => {
     expect(quiz.every((s) => s.refs[0].kind === "tests" && s.refs[0].to !== null)).toBe(true);
   });
 
-  test("typed references exist for mystery, sugar and model", () => {
+  test("typed references exist for mystery, sugar and My note", () => {
     const mystery = steps.find((s) => s.id === "L1:mystery");
-    expect(mystery.refs.some((r) => r.kind === "resolvedBy" && r.to === "L1:9")).toBe(true);
+    expect(mystery.refs.some((r) => r.kind === "resolvedBy" && r.to === "L1:2")).toBe(true);
     const sugar = steps.find((s) => s.id === "L1:sugar");
     expect(sugar.refs.every((r) => r.kind === "previews")).toBe(true);
     const model = steps.find((s) => s.id === "L1:model");
@@ -180,33 +180,19 @@ describe("teachingChecks", () => {
   const result = teachingChecks(LESSONS, graph, OPTS);
   const kinds = result.problems.map((p) => p.kind);
 
-  test("mystery payoffs match the lesson-order audit", () => {
+  test("every mystery payoff lands by Concept 3", () => {
     const payoff = Object.fromEntries(result.payoffs.map((p) => [p.lessonId, p.payoff]));
     expect(payoff).toEqual({
-      1: 10, 2: 4, 3: 4, 4: 1, 5: 2, 6: 4, 7: null, 8: 7,
-      9: 2, 10: 2, 11: 2, 12: 6, 13: 2, 14: 3, 15: 4, 16: 2,
+      1: 3, 2: 3, 3: 2, 4: 1, 5: 2, 6: 3, 7: 3, 8: 3,
+      9: 2, 10: 2, 11: 2, 12: 3, 13: 2, 14: 3, 15: 3, 16: 2,
     });
-    expect(kinds.filter((k) => k === "mystery-late-payoff").length).toBe(7);
-    expect(kinds.filter((k) => k === "mystery-unresolved").length).toBe(1);
+    expect(kinds.filter((k) => k === "mystery-late-payoff").length).toBe(0);
+    expect(kinds.filter((k) => k === "mystery-unresolved").length).toBe(0);
   });
 
-  test("known structural warnings surface, coverage is complete", () => {
-    // L2 mystery spends setTimeout, taught in lesson 10.
-    expect(result.problems.some((p) => p.kind === "mystery-untaught-name" && p.lessonId === 2)).toBe(true);
-    // L12 exercise asks for an async rewrite before lesson 13.
-    expect(result.problems.filter((p) => p.kind === "exercise-untaught").length).toBe(2);
-    // The v1 checks are retained. Recorded seeded equality uses no
-    // longer read as forward refs: recorded uses on their seed are info,
-    // and recorded uses before the seed (=== at L1:1 to L1:3, !== at
-    // L1:6) warn as use-before-seed instead. All of it is curriculum
-    // warning, none of it blocks: the shipped graph has no errors.
-    expect(kinds.filter((k) => k === "forward-ref").length).toBe(5);
-    expect(kinds.filter((k) => k === "use-before-seed").length).toBe(4);
-    expect(kinds.filter((k) => k === "seed-content-gap").length).toBe(2);
+  test("shipped curriculum has zero warnings and complete coverage", () => {
+    expect(result.problems).toEqual([]);
     expect(blockingProblems(result)).toEqual([]);
-    expect(result.problems.every((p) => p.severity === "warn")).toBe(true);
-    expect(kinds).toContain("stale-graph-entry");
-    expect(kinds).not.toContain("quiz-tag");
     for (const c of result.coverage) {
       expect(c.mystery && c.sugar && c.exercise && c.checker && c.solutions && c.rules && c.model).toBe(true);
       expect(c.quiz).toBeGreaterThan(0);
@@ -214,18 +200,18 @@ describe("teachingChecks", () => {
   });
 
   test("reordering concepts updates the payoff", () => {
-    // Move L1's resolver (origin L1:9) to Concept 3 in the rearranged view.
+    // Move L1's resolver (origin L1:2) to Concept 6 in the rearranged view.
     const moved = LESSONS.map((lesson) => ({
       ...lesson,
       concepts: lesson.concepts.map((c, i) => ({ ...c, originId: "L" + lesson.id + ":" + i })),
     }));
-    const [resolver] = moved[0].concepts.splice(9, 1);
-    moved[0].concepts.splice(2, 0, resolver);
+    const [resolver] = moved[0].concepts.splice(2, 1);
+    moved[0].concepts.splice(5, 0, resolver);
     const payoffs = mysteryPayoffs(moved, graph);
-    expect(payoffs[0].payoff).toBe(3);
-    expect(payoffs[0].late).toBe(false);
+    expect(payoffs[0].payoff).toBe(6);
+    expect(payoffs[0].late).toBe(true);
     const rechecked = teachingChecks(moved, graph, OPTS);
-    expect(rechecked.problems.some((p) => p.kind === "mystery-late-payoff" && p.lessonId === 1)).toBe(false);
+    expect(rechecked.problems.some((p) => p.kind === "mystery-late-payoff" && p.lessonId === 1)).toBe(true);
   });
 
   test("moving the resolver to another lesson breaks the payoff", () => {
@@ -233,7 +219,7 @@ describe("teachingChecks", () => {
       ...lesson,
       concepts: lesson.concepts.map((c, i) => ({ ...c, originId: "L" + lesson.id + ":" + i })),
     }));
-    const [resolver] = moved[0].concepts.splice(9, 1);
+    const [resolver] = moved[0].concepts.splice(2, 1);
     moved[1].concepts.push(resolver);
     const rechecked = teachingChecks(moved, graph, OPTS);
     expect(rechecked.payoffs[0].moved).toBe(true);
@@ -326,7 +312,7 @@ describe("teachingChecks", () => {
       ...lesson,
       concepts: lesson.concepts.map((c, i) => ({ ...c, originId: "L" + lesson.id + ":" + i })),
     }));
-    const [resolver] = moved[1].concepts.splice(3, 1); // L2 mystery resolver L2:3
+    const [resolver] = moved[1].concepts.splice(2, 1); // L2 mystery resolver L2:2
     moved[0].concepts.push(resolver);
     const rechecked = teachingChecks(moved, graph, OPTS);
     expect(rechecked.payoffs[1].moved).toBe(true);
@@ -374,65 +360,48 @@ describe("seeded names: seed vs full teaching", () => {
   const graph = migrateGraph(GRAPH, TEACHING_SEED);
   const result = teachingChecks(LESSONS, graph, OPTS);
 
-  test("the shipped graph seeds === and !== early, == named-only, all landing at L7:1", () => {
+  test("the shipped graph seeds === and !== early, == named-only, all landing at L7:0", () => {
     expect(GRAPH.teaching.nameSeeds).toEqual(TEACHING_SEED.nameSeeds);
     const byName = Object.fromEntries(GRAPH.teaching.nameSeeds.map((s) => [s.name, s]));
-    expect(byName["==="].seededAt).toBe("L1:6"); // undefined/null concept
+    expect(byName["==="].seededAt).toBe("L1:1");
     expect(byName["==="].seedKind).toBe("seed");
     expect(byName["==="].meaning).toContain("No conversion");
-    expect(byName["==="].meaning).toContain("same primitive value");
-    expect(byName["==="].meaning).toContain("same object reference");
-    // The NaN exception is part of the seed meaning, not a later surprise.
     expect(byName["==="].meaning).toContain("except NaN, which is not equal to itself");
-    expect(byName["==="].fullTeaching).toBe("L7:1");
-    expect(byName["==="].contentGap).toContain("L1:1");
-    expect(byName["!=="].seededAt).toBe("L1:7");
-    expect(byName["!=="].fullTeaching).toBe("L7:1");
-    // !== is spent at L1:6, before its seed: recorded honestly as a gap.
-    expect(byName["!=="].contentGap).toContain("L1:6");
+    expect(byName["==="].fullTeaching).toBe("L7:0");
+    expect(byName["==="].contentGap).toBeUndefined();
+    expect(byName["!=="].seededAt).toBe("L1:1");
+    expect(byName["!=="].fullTeaching).toBe("L7:0");
+    expect(byName["!=="].contentGap).toBeUndefined();
     expect(byName["=="].seededAt).toBe("L7:mystery");
     expect(byName["=="].seedKind).toBe("named-only");
-    expect(byName["=="].meaning).toContain("conversion-first");
-    expect(byName["=="].fullTeaching).toBe("L7:1");
-    expect(LESSONS[6].concepts[1].heading).toBe("== coerces, === does not");
+    expect(byName["=="].fullTeaching).toBe("L7:0");
+    expect(byName["strict mode (code comment)"].seededAt).toBe("L1:9");
+    expect(byName["Symbol"].seededAt).toBe("L7:5");
+    expect(LESSONS[6].concepts[0].heading).toBe("== coerces, === does not");
   });
 
-  test("recorded uses on the seed are info, recorded uses before it warn, neither is a forward ref", () => {
-    const forward = result.problems.filter((p) => p.kind === "forward-ref");
-    expect(forward.some((p) => p.reason.includes("===") || p.reason.includes("!=="))).toBe(false);
-    const beforeSeed = result.problems.filter((p) => p.kind === "use-before-seed");
-    expect(beforeSeed.map((p) => p.nodeId + " " + p.name)).toEqual(["L1:1 ===", "L1:2 ===", "L1:3 ===", "L1:6 !=="]);
-    expect(beforeSeed.every((p) => p.severity === "warn" && p.reason.includes("recorded use"))).toBe(true);
+  test("recorded uses on the seed are info and none warn before it", () => {
+    expect(result.problems).toEqual([]);
     const seedUses = result.infos.filter((p) => p.kind === "seed-use");
-    expect(seedUses.map((p) => p.nodeId + " " + p.name).sort()).toEqual([
-      "L1:10 ===", "L1:6 ===", "L1:7 !==", "L1:7 ===", "L1:9 ===",
-      "L2:1 ===", "L3:6 ===", "L4:0 ===", "L7:mystery ==",
-    ]);
+    expect(seedUses.length).toBe(15);
     expect(seedUses.every((p) => p.severity === "info" && p.reason.includes("recorded use"))).toBe(true);
-    // Info never inflates the warning list.
-    expect(result.problems.some((p) => p.kind === "seed-use")).toBe(false);
-    // Counts are recorded uses only (edges / usesNames), labelled as
-    // such in the model summary; unrecorded exercise/rules/quiz/sugar
-    // uses of === and !== exist in the content and are not counted.
     const summary = Object.fromEntries(result.nameSeeds.map((s) => [s.name, s]));
-    expect(summary["==="]).toMatchObject({ status: "content-gap", recordedSeedUses: 7, recordedBeforeSeedUses: 3 });
-    expect(summary["==="].seededAtLabel).toContain("L1 C7");
-    expect(summary["==="].fullTeachingLabel).toContain("L7 C2");
-    expect(summary["!=="]).toMatchObject({ status: "content-gap", recordedSeedUses: 1, recordedBeforeSeedUses: 1 });
+    expect(summary["==="]).toMatchObject({ status: "ok", recordedSeedUses: 10, recordedBeforeSeedUses: 0 });
+    expect(summary["==="].seededAtLabel).toContain("L1 C2");
+    expect(summary["==="].fullTeachingLabel).toContain("L7 C1");
+    expect(summary["!=="]).toMatchObject({ status: "ok", recordedSeedUses: 2, recordedBeforeSeedUses: 0 });
     expect(summary["=="]).toMatchObject({ status: "ok", seedKind: "named-only", recordedSeedUses: 1, recordedBeforeSeedUses: 0 });
-    expect(summary["=="].seededAtLabel).toContain("L7 mystery");
-    expect(summary["==="].seedUses).toBeUndefined();
   });
 
   test("seed and full teaching land on their timeline steps", () => {
     const steps = flattenTeaching(LESSONS, { ...OPTS, graph });
-    const seedStep = steps.find((s) => s.id === "L1:6");
-    expect(seedStep.meta.seeds.map((s) => s.name)).toEqual(["==="]);
-    const fullStep = steps.find((s) => s.id === "L7:1");
+    const seedStep = steps.find((s) => s.id === "L1:1");
+    expect(seedStep.meta.seeds.map((s) => s.name)).toEqual(["===", "!=="]);
+    const fullStep = steps.find((s) => s.id === "L7:0");
     expect(new Set(fullStep.meta.fullTeaching.map((s) => s.name))).toEqual(new Set(["===", "!==", "=="]));
     const mysteryStep = steps.find((s) => s.id === "L7:mystery");
     expect(mysteryStep.meta.seeds).toEqual([
-      expect.objectContaining({ name: "==", seedKind: "named-only", fullTeaching: "L7:1" }),
+      expect.objectContaining({ name: "==", seedKind: "named-only", fullTeaching: "L7:0" }),
     ]);
   });
 
@@ -625,21 +594,21 @@ describe("seeded names: seed vs full teaching", () => {
     LESSONS.forEach((lesson) => {
       lesson.concepts.forEach((_, i) => remap.set("L" + lesson.id + ":" + i, "L" + lesson.id + ":" + i));
     });
-    remap.set("L1:6", "L1:0"); // seed concept moves
-    remap.set("L7:1", "L7:0"); // full teaching moves
+    remap.set("L1:1", "L1:0"); // seed concept moves
+    remap.set("L7:0", "L7:1"); // full teaching moves
     const { graph: remapped } = remapGraph(graph, remap);
     const byName = Object.fromEntries(remapped.teaching.nameSeeds.map((s) => [s.name, s]));
     expect(byName["==="].seededAt).toBe("L1:0");
-    expect(byName["==="].fullTeaching).toBe("L7:0");
+    expect(byName["==="].fullTeaching).toBe("L7:1");
     expect(byName["=="].seededAt).toBe("L7:mystery"); // step id, lesson-scoped
-    expect(byName["=="].fullTeaching).toBe("L7:0");
+    expect(byName["=="].fullTeaching).toBe("L7:1");
     expect(byName["==="].meaning).toContain("No conversion");
 
-    remap.delete("L7:1");
+    remap.delete("L7:0");
     const droppedResult = remapGraph(graph, remap);
     const droppedByName = Object.fromEntries(droppedResult.graph.teaching.nameSeeds.map((s) => [s.name, s]));
     expect(droppedByName["==="].fullTeaching).toBeNull();
-    expect(droppedResult.dropped).toContain("L7:1");
+    expect(droppedResult.dropped).toContain("L7:0");
     // The broken full teaching then surfaces in checks instead of vanishing.
     const checked = teachingChecks(LESSONS, droppedResult.graph, OPTS);
     expect(checked.problems.some((p) => p.kind === "seed-full-missing" && p.name === "===")).toBe(true);
@@ -694,29 +663,20 @@ describe("studio CLI", () => {
     return JSON.parse(JSON.stringify(GRAPH));
   }
 
-  test("validate reports the teaching structure and exits clean despite curriculum warnings", () => {
+  test("validate reports the teaching structure with zero curriculum warnings", () => {
     const { status, out } = runCli(["validate"]);
     expect(status).toBe(0);
     expect(out).toContain("mystery payoff:");
-    expect(out).toContain("L1 C10");
-    expect(out).toContain("L7 unresolved");
-    expect(out).toContain("teaching steps");
+    expect(out).toContain("L1 C3");
+    expect(out).toContain("L7 C3");
+    expect(out).toContain("327 teaching steps");
     expect(out).toContain("full step coverage in 16/16 lessons");
-    // Seed vs full teaching is printed, recorded seed use is info,
-    // recorded early use and content gaps warn without failing validate.
-    expect(out).toContain("seeded name: === seed at L1 C7");
-    expect(out).toContain("full teaching L7 C2");
-    expect(out).toContain("seeded name: !== seed at L1 C8");
+    expect(out).toContain("seeded name: === seed at L1 C2");
+    expect(out).toContain("full teaching L7 C1");
     expect(out).toContain("seeded name: == named-only at L7 mystery");
-    expect(out).toContain("ℹ seed-use:");
-    expect(out).toContain("⚠ use-before-seed:");
-    expect(out).toContain("⚠ seed-content-gap:");
-    expect(out).toContain("17 recorded uses edges");
-    expect(out).toContain("0 error(s)");
-    expect(out).toContain("curriculum warning(s)");
-    expect(out).toContain("9 recorded allowed seed use(s)");
-    expect(out).toContain("7 recorded allowed seed use(s) · 3 recorded use(s) before seed");
-    expect(out).toContain("1 recorded allowed seed use(s) · 1 recorded use(s) before seed");
+    expect(out).toContain("14 recorded uses edges");
+    expect(out).toContain("0 error(s), 0 curriculum warning(s)");
+    expect(out).toContain("15 recorded allowed seed use(s)");
   });
 
   test("validate exits nonzero on a synthetic broken seed or broken edge", () => {
@@ -736,9 +696,9 @@ describe("studio CLI", () => {
 
   test("validate exits clean when the only problems are curriculum warnings", () => {
     const curriculumOnly = cloneGraph();
-    // A recorded forward reference on top of the shipped content gaps
-    // and recorded use-before-seed warnings: all warn, none block.
-    curriculumOnly.edges.push({ from: "L1:0", to: "L7:1", names: ["widget"], kind: "uses", source: "explicit" });
+    // Synthetic forward-reference and use-before-seed warnings: all warn, none block.
+    curriculumOnly.edges.push({ from: "L1:0", to: "L7:0", names: ["widget"], kind: "uses", source: "explicit" });
+    curriculumOnly.edges.push({ from: "L1:0", to: "L7:0", names: ["==="], kind: "uses", source: "explicit" });
     const { status, out } = runCli(["validate", writeTempJson("curriculum.json", curriculumOnly)]);
     expect(status).toBe(0);
     expect(out).toContain("⚠ forward-ref:");
@@ -756,15 +716,12 @@ describe("studio CLI", () => {
     });
     expect(out).toContain("merge plan verified (dry run");
     expect(out).toContain("graph v2:");
-    expect(out).toContain("17 recorded uses edges");
+    expect(out).toContain("14 recorded uses edges");
     expect(out).toContain("teaching steps");
-    expect(out).toContain("dropped stale graph entries: L13:4");
-    // A v1 export gains the seeded names through migration and remap.
-    // Curriculum warnings (recorded use before seed, content gaps) are
-    // reported in the plan and do not refuse the merge.
-    expect(out).toContain("seeded name: === seed at L1 C7");
-    expect(out).toContain("4 recorded use-before-seed");
-    expect(out).toContain("9 recorded allowed seed use(s)");
+    expect(out).not.toContain("dropped stale graph entries");
+    expect(out).toContain("seeded name: === seed at L1 C2");
+    expect(out).toContain("0 recorded use-before-seed");
+    expect(out).toContain("15 recorded allowed seed use(s)");
     expect(out).toContain("0 error(s)");
     expect(out).toContain("curriculum warning(s)");
   });

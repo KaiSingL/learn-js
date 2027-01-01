@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-23T08:03:53.073Z",
+  "updatedAt": "2027-01-01T04:05:52.419Z",
   "nodes": {
     "L1:0": {
       "newNames": [
@@ -10,7 +10,7 @@
         }
       ]
     },
-    "L1:1": {
+    "L1:5": {
       "newNames": [
         {
           "name": "typeof",
@@ -22,7 +22,7 @@
         }
       ]
     },
-    "L1:2": {
+    "L1:9": {
       "newNames": [
         {
           "name": "implicit global (bare assignment)",
@@ -42,7 +42,7 @@
         }
       ]
     },
-    "L1:3": {
+    "L1:10": {
       "newNames": [
         {
           "name": "function scope for var",
@@ -50,10 +50,10 @@
         }
       ]
     },
-    "L1:4": {
+    "L1:8": {
       "newNames": []
     },
-    "L1:5": {
+    "L1:11": {
       "newNames": [
         {
           "name": "window",
@@ -89,7 +89,7 @@
         }
       ]
     },
-    "L1:8": {
+    "L1:1": {
       "newNames": [
         {
           "name": "value copy (primitives)",
@@ -97,7 +97,7 @@
         }
       ]
     },
-    "L1:9": {
+    "L1:2": {
       "newNames": [
         {
           "name": "reference copy",
@@ -105,7 +105,7 @@
         }
       ]
     },
-    "L1:10": {
+    "L1:3": {
       "newNames": [
         {
           "name": "reference equality",
@@ -113,7 +113,7 @@
         }
       ]
     },
-    "L2:0": {
+    "L2:5": {
       "newNames": [
         {
           "name": "hoisting",
@@ -125,10 +125,10 @@
         }
       ]
     },
-    "L2:1": {
+    "L2:0": {
       "newNames": []
     },
-    "L2:2": {
+    "L2:1": {
       "newNames": [
         {
           "name": "closure",
@@ -144,10 +144,10 @@
         }
       ]
     },
-    "L2:3": {
+    "L2:2": {
       "newNames": []
     },
-    "L2:4": {
+    "L2:3": {
       "newNames": [
         {
           "name": "IIFE",
@@ -159,7 +159,7 @@
         }
       ]
     },
-    "L2:5": {
+    "L2:6": {
       "newNames": [
         {
           "name": "let",
@@ -183,7 +183,7 @@
         }
       ]
     },
-    "L3:1": {
+    "L3:3": {
       "newNames": [
         {
           "name": "callability is an internal trait",
@@ -199,7 +199,7 @@
         }
       ]
     },
-    "L3:2": {
+    "L3:5": {
       "newNames": [
         {
           "name": "function expression",
@@ -207,7 +207,7 @@
         }
       ]
     },
-    "L3:3": {
+    "L3:1": {
       "newNames": [
         {
           "name": "arguments",
@@ -215,7 +215,7 @@
         }
       ]
     },
-    "L3:4": {
+    "L3:2": {
       "newNames": [
         {
           "name": "array-like",
@@ -227,7 +227,7 @@
         }
       ]
     },
-    "L3:5": {
+    "L3:4": {
       "newNames": []
     },
     "L4:0": {
@@ -360,7 +360,7 @@
         }
       ]
     },
-    "L6:4": {
+    "L6:5": {
       "newNames": [
         {
           "name": "accessor property",
@@ -372,7 +372,7 @@
         }
       ]
     },
-    "L7:0": {
+    "L7:3": {
       "newNames": [
         {
           "name": "coercion (+ concatenation rule)",
@@ -380,7 +380,7 @@
         }
       ]
     },
-    "L7:1": {
+    "L7:0": {
       "newNames": [
         {
           "name": "== (loose equality)",
@@ -392,7 +392,7 @@
         }
       ]
     },
-    "L7:2": {
+    "L7:5": {
       "newNames": [
         {
           "name": "string keys",
@@ -404,7 +404,7 @@
         }
       ]
     },
-    "L7:3": {
+    "L7:1": {
       "newNames": [
         {
           "name": "ToPrimitive",
@@ -448,7 +448,7 @@
         }
       ]
     },
-    "L8:1": {
+    "L8:3": {
       "newNames": [
         {
           "name": "map",
@@ -460,7 +460,7 @@
         }
       ]
     },
-    "L8:2": {
+    "L8:4": {
       "newNames": [
         {
           "name": "filter",
@@ -468,7 +468,7 @@
         }
       ]
     },
-    "L8:3": {
+    "L8:5": {
       "newNames": [
         {
           "name": "reduce",
@@ -480,7 +480,7 @@
         }
       ]
     },
-    "L8:4": {
+    "L8:6": {
       "newNames": [
         {
           "name": "early return",
@@ -580,7 +580,7 @@
         }
       ]
     },
-    "L12:2": {
+    "L12:3": {
       "newNames": [
         {
           "name": "new promise per then",
@@ -592,7 +592,7 @@
         }
       ]
     },
-    "L12:3": {
+    "L12:4": {
       "newNames": [
         {
           "name": "catch",
@@ -604,7 +604,7 @@
         }
       ]
     },
-    "L12:4": {
+    "L12:5": {
       "newNames": []
     },
     "L13:0": {
@@ -629,16 +629,13 @@
     "L13:3": {
       "newNames": []
     },
-    "L13:4": {
-      "newNames": []
-    },
     "L15:0": {
       "newNames": []
     },
     "L15:1": {
       "newNames": []
     },
-    "L15:2": {
+    "L15:3": {
       "newNames": [
         {
           "name": "splice (named, not taught)",
@@ -646,7 +643,7 @@
         }
       ]
     },
-    "L15:3": {
+    "L15:2": {
       "newNames": [
         {
           "name": "once",
@@ -725,7 +722,7 @@
         }
       ]
     },
-    "L6:1": {
+    "L6:3": {
       "newNames": [
         {
           "name": "Object.keys",
@@ -737,7 +734,7 @@
         }
       ]
     },
-    "L6:2": {
+    "L6:1": {
       "newNames": [
         {
           "name": "flag defaults (false)",
@@ -749,7 +746,7 @@
         }
       ]
     },
-    "L6:3": {
+    "L6:2": {
       "newNames": [
         {
           "name": "non-writable property",
@@ -760,7 +757,7 @@
     "L9:3": {
       "newNames": []
     },
-    "L12:5": {
+    "L12:2": {
       "newNames": [
         {
           "name": "microtask queue",
@@ -817,14 +814,38 @@
           "glossed": false
         }
       ]
+    },
+    "L6:4": {
+      "newNames": [
+        {
+          "name": "configurable: false",
+          "glossed": false
+        }
+      ]
+    },
+    "L7:2": {
+      "newNames": [
+        {
+          "name": "[] == ![] derivation",
+          "glossed": false
+        }
+      ]
+    },
+    "L8:1": {
+      "newNames": [
+        {
+          "name": "manual array copy (new shell, same elements)",
+          "glossed": false
+        }
+      ]
     }
   },
   "overrides": {
-    "L1:4": "consolidation",
-    "L1:5": "consolidation",
-    "L2:1": "consolidation",
-    "L2:3": "consolidation",
-    "L3:5": "consolidation",
+    "L1:8": "consolidation",
+    "L1:11": "consolidation",
+    "L2:0": "consolidation",
+    "L2:2": "consolidation",
+    "L3:4": "consolidation",
     "L4:4": "consolidation",
     "L5:4": "consolidation",
     "L9:0": "consolidation",
@@ -833,132 +854,23 @@
     "L10:3": "consolidation",
     "L11:4": "consolidation",
     "L12:1": "consolidation",
-    "L12:4": "consolidation",
+    "L12:5": "consolidation",
     "L13:0": "consolidation",
-    "L13:1": "consolidation",
-    "L13:4": "consolidation"
+    "L13:1": "consolidation"
   },
   "edges": [
     {
-      "from": "L3:4",
-      "to": "L4:1",
-      "names": [
-        "call"
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L3:4",
-      "to": "L5:1",
-      "names": [
-        "prototype"
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L10:0",
-      "to": "L10:1",
-      "names": [
-        "setTimeout"
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L1:1",
-      "to": "L7:1",
+      "from": "L1:5",
+      "to": "L7:0",
       "names": [
         "==="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L1:2",
-      "to": "L7:1",
-      "names": [
-        "==="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L1:3",
-      "to": "L7:1",
-      "names": [
-        "==="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L1:6",
-      "to": "L7:1",
-      "names": [
-        "==="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L1:6",
-      "to": "L7:1",
-      "names": [
-        "!=="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L1:7",
-      "to": "L7:1",
-      "names": [
-        "==="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L2:1",
-      "to": "L7:1",
-      "names": [
-        "==="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L3:6",
-      "to": "L7:1",
-      "names": [
-        "==="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L4:0",
-      "to": "L7:1",
-      "names": [
-        "==="
-      ],
-      "kind": "uses",
-      "source": "explicit"
-    },
-    {
-      "from": "L1:7",
-      "to": "L7:1",
-      "names": [
-        "!=="
       ],
       "kind": "uses",
       "source": "explicit"
     },
     {
       "from": "L1:9",
-      "to": "L7:1",
+      "to": "L7:0",
       "names": [
         "==="
       ],
@@ -967,7 +879,88 @@
     },
     {
       "from": "L1:10",
-      "to": "L7:1",
+      "to": "L7:0",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:6",
+      "to": "L7:0",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:6",
+      "to": "L7:0",
+      "names": [
+        "!=="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:7",
+      "to": "L7:0",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L2:0",
+      "to": "L7:0",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L3:6",
+      "to": "L7:0",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L4:0",
+      "to": "L7:0",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:7",
+      "to": "L7:0",
+      "names": [
+        "!=="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:2",
+      "to": "L7:0",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:3",
+      "to": "L7:0",
       "names": [
         "==="
       ],
@@ -984,7 +977,7 @@
       "source": "explicit"
     },
     {
-      "from": "L7:2",
+      "from": "L7:5",
       "to": "L14:5",
       "names": [
         "Symbol"
@@ -993,32 +986,27 @@
       "source": "explicit"
     }
   ],
-  "layout": {
-    "positions": {},
-    "collapsedLessons": []
-  },
-  "migratedFrom": 1,
   "teaching": {
     "lessons": {
       "1": {
         "mystery": {
           "resolvedBy": [
-            "L1:9"
+            "L1:2"
           ],
           "usesNames": [
             {
               "name": "reference copy",
-              "taughtBy": "L1:9"
+              "taughtBy": "L1:2"
             }
           ],
           "source": "explicit",
-          "note": "Audit: payoff at Concept 10."
+          "note": "Payoff at Concept 3: primitive copy, then reference copy."
         },
         "sugarPreview": {
           "previews": [
-            "L1:8",
-            "L1:9",
-            "L1:11"
+            "L1:1",
+            "L1:2",
+            "L1:4"
           ],
           "source": "explicit",
           "note": "let/const spelling, copy mechanism underneath."
@@ -1035,25 +1023,21 @@
       "2": {
         "mystery": {
           "resolvedBy": [
-            "L2:3"
+            "L2:2"
           ],
           "usesNames": [
             {
               "name": "shared loop binding",
-              "taughtBy": "L2:3"
-            },
-            {
-              "name": "setTimeout",
-              "taughtBy": "L10:1"
+              "taughtBy": "L2:2"
             }
           ],
           "source": "explicit",
-          "note": "Audit: payoff at Concept 4. setTimeout is spent long before lesson 10 teaches it."
+          "note": "Payoff at Concept 3. Stored callbacks avoid spending setTimeout before lesson 10."
         },
         "sugarPreview": {
           "previews": [
-            "L2:3",
-            "L2:5",
+            "L2:2",
+            "L2:4",
             "L2:6"
           ],
           "source": "explicit",
@@ -1061,9 +1045,9 @@
         },
         "exercise": {
           "practises": [
+            "L2:1",
             "L2:2",
-            "L2:3",
-            "L2:4"
+            "L2:3"
           ],
           "source": "explicit",
           "note": "Fix the loop bug with closure plus IIFE capture."
@@ -1072,20 +1056,20 @@
       "3": {
         "mystery": {
           "resolvedBy": [
-            "L3:3"
+            "L3:1"
           ],
           "usesNames": [
             {
               "name": "arguments",
-              "taughtBy": "L3:3"
+              "taughtBy": "L3:1"
             }
           ],
           "source": "explicit",
-          "note": "Audit: payoff at Concept 4."
+          "note": "Payoff at Concept 2."
         },
         "sugarPreview": {
           "previews": [
-            "L3:3",
+            "L3:1",
             "L3:6"
           ],
           "source": "explicit",
@@ -1094,7 +1078,7 @@
         "exercise": {
           "practises": [
             "L3:0",
-            "L3:5"
+            "L3:4"
           ],
           "source": "explicit",
           "note": "Counter state stored on the function object."
@@ -1125,7 +1109,7 @@
         },
         "exercise": {
           "practises": [
-            "L3:3",
+            "L3:1",
             "L4:2",
             "L4:3",
             "L4:4"
@@ -1175,26 +1159,26 @@
       "6": {
         "mystery": {
           "resolvedBy": [
-            "L6:2",
-            "L6:3"
+            "L6:1",
+            "L6:2"
           ],
           "usesNames": [
             {
               "name": "defineProperty flag defaults",
-              "taughtBy": "L6:2"
+              "taughtBy": "L6:1"
             },
             {
               "name": "writable: false",
-              "taughtBy": "L6:3"
+              "taughtBy": "L6:2"
             }
           ],
           "source": "explicit",
-          "note": "Audit: payoff at Concept 4; defaults land one concept earlier."
+          "note": "Payoff at Concept 3; defaults land one concept earlier."
         },
         "sugarPreview": {
           "previews": [
-            "L6:4",
-            "L6:5"
+            "L6:5",
+            "L6:6"
           ],
           "source": "explicit",
           "note": "get/set syntax over accessor descriptors."
@@ -1203,7 +1187,7 @@
           "practises": [
             "L6:0",
             "L6:1",
-            "L6:2"
+            "L6:3"
           ],
           "source": "explicit",
           "note": "enumerable: true so Object.keys sees age."
@@ -1211,32 +1195,34 @@
       },
       "7": {
         "mystery": {
-          "resolvedBy": [],
+          "resolvedBy": [
+            "L7:2"
+          ],
           "usesNames": [
             {
               "name": "== coercion",
-              "taughtBy": "L7:1"
+              "taughtBy": "L7:0"
             },
             {
               "name": "ToPrimitive ([] to \"\")",
-              "taughtBy": "L7:3"
+              "taughtBy": "L7:1"
             }
           ],
           "source": "explicit",
-          "note": "Audit: never fully derived in concepts; the exact [] == ![] chain lives in the checklist."
+          "note": "Payoff at Concept 3, where the full [] == ![] derivation is taught."
         },
         "sugarPreview": {
           "previews": [
             "L7:0",
-            "L7:1",
-            "L7:5"
+            "L7:3",
+            "L7:6"
           ],
           "source": "explicit",
           "note": "Template literals and === without conversion."
         },
         "exercise": {
           "practises": [
-            "L7:1"
+            "L7:0"
           ],
           "source": "explicit",
           "note": "classify strict versus loose equality."
@@ -1245,28 +1231,28 @@
       "8": {
         "mystery": {
           "resolvedBy": [
-            "L8:6"
+            "L8:2"
           ],
           "usesNames": [
             {
               "name": "spread copy",
-              "taughtBy": "L8:6"
+              "taughtBy": "L8:2"
             },
             {
               "name": "reference copy",
-              "taughtBy": "L1:9"
+              "taughtBy": "L1:2"
             }
           ],
           "source": "explicit",
-          "note": "Audit: payoff at Concept 7; the spread thread sits after the array-methods thread."
+          "note": "Payoff at Concept 3: manual copy, then spread spelling."
         },
         "sugarPreview": {
           "previews": [
-            "L8:1",
             "L8:2",
             "L8:3",
+            "L8:4",
             "L8:5",
-            "L8:6"
+            "L8:7"
           ],
           "source": "explicit",
           "note": "map/filter/reduce/find/spread without hand loops."
@@ -1274,9 +1260,9 @@
         "exercise": {
           "practises": [
             "L8:0",
-            "L8:1",
-            "L8:2",
-            "L8:3"
+            "L8:3",
+            "L8:4",
+            "L8:5"
           ],
           "source": "explicit",
           "note": "Implement map, filter and reduce from loops."
@@ -1290,7 +1276,7 @@
           "usesNames": [
             {
               "name": "implicit global",
-              "taughtBy": "L1:2"
+              "taughtBy": "L1:9"
             },
             {
               "name": "\"use strict\"",
@@ -1391,7 +1377,7 @@
       "12": {
         "mystery": {
           "resolvedBy": [
-            "L12:5"
+            "L12:2"
           ],
           "usesNames": [
             {
@@ -1404,17 +1390,17 @@
             },
             {
               "name": "microtask queue",
-              "taughtBy": "L12:5"
+              "taughtBy": "L12:2"
             }
           ],
           "source": "explicit",
-          "note": "Audit: payoff at Concept 6; chaining branch delays the timing answer."
+          "note": "Payoff at Concept 3: state and registration, then microtask queueing."
         },
         "sugarPreview": {
           "previews": [
             "L12:1",
-            "L12:2",
-            "L12:3"
+            "L12:3",
+            "L12:4"
           ],
           "source": "explicit",
           "note": "then chains the next step, catch handles rejection."
@@ -1423,12 +1409,12 @@
           "practises": [
             "L12:0",
             "L12:1",
-            "L12:2",
-            "L13:0",
-            "L13:1"
+            "L12:3",
+            "L12:4",
+            "L12:5"
           ],
           "source": "explicit",
-          "note": "promisify plus chaining, then an async rewrite that lesson 13 has not taught yet."
+          "note": "promisify plus then/catch chaining; async rewrite belongs to lesson 13."
         }
       },
       "13": {
@@ -1508,24 +1494,24 @@
       "15": {
         "mystery": {
           "resolvedBy": [
-            "L15:3"
+            "L15:2"
           ],
           "usesNames": [
             {
-              "name": "emitter storage",
+              "name": "listener storage",
               "taughtBy": "L15:0"
             },
             {
-              "name": "emit",
+              "name": "emit trigger",
               "taughtBy": "L15:1"
             },
             {
-              "name": "once wrapper",
-              "taughtBy": "L15:3"
+              "name": "off exact-reference removal",
+              "taughtBy": "L15:2"
             }
           ],
           "source": "explicit",
-          "note": "Audit: payoff at Concept 4. The mystery also assumes an emitter already exists."
+          "note": "Mystery payoff is off exact-reference removal at Concept 3; once then automates that removal at Concept 4."
         },
         "sugarPreview": {
           "previews": [
@@ -1535,7 +1521,7 @@
             "L15:5"
           ],
           "source": "explicit",
-          "note": "Imported EventEmitter with once, modules with export/import."
+          "note": "Sugar first previews imported EventEmitter once usage, class spelling, and import/export module spelling."
         },
         "exercise": {
           "practises": [
@@ -1556,7 +1542,7 @@
           "usesNames": [
             {
               "name": "spread copy",
-              "taughtBy": "L8:6"
+              "taughtBy": "L8:2"
             },
             {
               "name": "shallow copy",
@@ -1577,7 +1563,7 @@
         },
         "exercise": {
           "practises": [
-            "L6:1",
+            "L6:3",
             "L16:1",
             "L16:3"
           ],
@@ -1589,33 +1575,54 @@
     "nameSeeds": [
       {
         "name": "===",
-        "seededAt": "L1:6",
+        "seededAt": "L1:1",
         "seedKind": "seed",
         "meaning": "No conversion: same primitive value (except NaN, which is not equal to itself), or the same object reference.",
-        "fullTeaching": "L7:1",
+        "fullTeaching": "L7:0",
         "source": "explicit",
-        "note": "Lesson 1 Concept 7 (undefined/null) is the first concept that prescribes === checks; Concept 11 states the seed meaning outright and points at lesson 7. Full equality rules land at L7:1.",
-        "contentGap": "=== is already used at L1:1 (quick-check why), L1:2 and L1:3 before this seed, and L1:6 prescribes === checks without spelling out no conversion; that wording arrives at L1:7 for !== and L1:10 for ===. Until the content seeds === earlier, the early recorded uses stay use-before-seed warnings."
+        "note": "Lesson 1 Concept 2 seeds === and !== in plain words before either is spent; full equality rules land at L7:0."
       },
       {
         "name": "!==",
-        "seededAt": "L1:7",
+        "seededAt": "L1:1",
         "seedKind": "seed",
         "meaning": "Not equal, compared with no conversion: the negation of ===.",
-        "fullTeaching": "L7:1",
+        "fullTeaching": "L7:0",
         "source": "explicit",
-        "note": "Lesson 1 Concept 8 (NaN) states this meaning in its text and points at lesson 7 for the full equality rules.",
-        "contentGap": "!== is already used at L1:6 (empty !== undefined, separating null from undefined) before this seed, and L1:6 does not spell out no conversion; that wording arrives at L1:7. Until the content seeds !== at or before L1:6, that early recorded use stays a use-before-seed warning."
+        "note": "Lesson 1 Concept 2 seeds !== beside === before either is spent; full equality rules land at L7:0."
       },
       {
         "name": "==",
         "seededAt": "L7:mystery",
         "seedKind": "named-only",
-        "meaning": "Named only, conversion-first: == converts operands before comparing. Not for use yet; full rules in Lesson 7 Concept 2.",
-        "fullTeaching": "L7:1",
+        "meaning": "Named only, conversion-first: == converts operands before comparing. Not for use yet; full rules in Lesson 7 Concept 1.",
+        "fullTeaching": "L7:0",
         "source": "explicit",
-        "note": "No loose == use is recorded in lessons 1 to 6. It is first named in the lesson 7 intro and mystery ([] == ![]), as a pointer into Concept 2, not as a tool to use."
+        "note": "No loose == use is recorded in lessons 1 to 6. It is first named in the lesson 7 intro and mystery ([] == ![]), as a pointer into Concept 1, not as a tool to use."
+      },
+      {
+        "name": "strict mode (code comment)",
+        "seededAt": "L1:9",
+        "seedKind": "seed",
+        "meaning": "Strict mode is the opt-in stricter rule set; in it, a bare function call gets this as undefined. Lesson 9 teaches it in full.",
+        "fullTeaching": "L9:1",
+        "source": "explicit",
+        "note": "Lesson 1 bare-assignment concept names sloppy mode and seeds strict mode with the bare-call this consequence before lesson 4 spends it."
+      },
+      {
+        "name": "Symbol",
+        "seededAt": "L7:5",
+        "seedKind": "seed",
+        "meaning": "Symbol is the second property-key kind beside strings; lesson 14 uses Symbol.iterator as a key and teaches the protocol.",
+        "fullTeaching": "L14:5",
+        "source": "explicit",
+        "note": "Lesson 7 property-keys concept seeds Symbol as a key kind and points at lesson 14; full teaching is the iterable protocol."
       }
     ]
-  }
+  },
+  "layout": {
+    "positions": {},
+    "collapsedLessons": []
+  },
+  "migratedFrom": 1
 }

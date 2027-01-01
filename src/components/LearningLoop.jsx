@@ -85,7 +85,7 @@ export function MyModel({ lesson }) {
           id: "model:" + lesson.id,
           lessonId: lesson.id,
           kind: "model",
-          prompt: "Explain Lesson " + lesson.id + ", " + lesson.title + ", in your own model.",
+          prompt: "Explain Lesson " + lesson.id + ", " + lesson.title + ", in your own words.",
           answer: model,
         });
       }
@@ -97,7 +97,7 @@ export function MyModel({ lesson }) {
   return (
     <div className="rounded-panel border border-line bg-card p-4">
       <div className="mono mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-        My model: say it without the lesson's words
+        My note: say it in your own words
       </div>
       <p className="mb-3 text-[12.5px] leading-[1.75] text-paper/80">
         In one or two lines: how does this machine work, and why is it designed this way? Saving
@@ -110,12 +110,12 @@ export function MyModel({ lesson }) {
           setSaved(false);
         }}
         rows={3}
-        placeholder="My model: …"
+        placeholder="My note: …"
         className="w-full resize-y rounded-md border border-line bg-card2 px-3 py-2 text-[13px] leading-[1.7] text-paper outline-none placeholder:text-muted focus:border-accent/50"
       />
       <div className="mt-2 flex items-center gap-3">
         <button type="button" onClick={save} disabled={!text.trim()} className="btn h-8 px-3 disabled:opacity-40">
-          Save my model
+          Save my note
         </button>
         {saved ? <span className="mono text-[10px] text-good">Saved · recall tomorrow</span> : null}
       </div>
@@ -168,7 +168,7 @@ export function ReviewQueue() {
           return (
             <div key={review.id} className="rounded-panel border border-line bg-card2 p-4">
               <div className="mono text-[10px] uppercase tracking-wide text-muted">
-                Lesson {review.lessonId} · {review.kind === "model" ? "my model" : "missed question"}
+                Lesson {review.lessonId} · {review.kind === "model" ? "my note" : "missed question"}
               </div>
               <p className="mt-1.5 text-[13.5px] leading-[1.7] text-paper">{review.prompt}</p>
               {isRevealed ? (

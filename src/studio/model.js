@@ -192,7 +192,7 @@ export function quizTagErrors(lessons) {
 // Sugar first, each Concept (with its inline Quick check attached), the
 // Exercise (solutions and the answer checker ride as metadata, they are
 // part of that step), Rules (checklist plus Real talk), the Final Check
-// quiz items, and My model. flattenTeaching models that timeline as typed
+// quiz items, and My note. flattenTeaching models that timeline as typed
 // nodes with typed references:
 //
 //   mystery       resolvedBy -> concept(s), uses-name -> teacher concept
@@ -219,7 +219,7 @@ export var STEP_TYPES = {
   exercise: { key: "exercise", label: "Exercise", color: "#059669" },
   rules: { key: "rules", label: "Rules", color: "#64748b" },
   quiz: { key: "quiz", label: "Final Check", color: "#e11d48" },
-  model: { key: "model", label: "My model", color: "#0f766e" },
+  model: { key: "model", label: "My note", color: "#0f766e" },
 };
 
 export var GRAPH_VERSION = 2;
@@ -452,7 +452,7 @@ function seedSummaryEntry(seedEntry) {
 // Concepts may carry `originId` (the studio's rearranged view); without it
 // the position id is the origin id. A step that the content does not have
 // is still emitted with present: false, so coverage checks and the UI can
-// show the hole instead of the step silently vanishing. My model is
+// show the hole instead of the step silently vanishing. My note is
 // rendered for every lesson by the app, so it is present unless a lesson
 // explicitly sets hasModel: false.
 export function flattenTeaching(lessons, options) {
@@ -622,7 +622,7 @@ export function flattenTeaching(lessons, options) {
     push({
       id: "L" + lesson.id + ":model",
       type: "model",
-      title: "My model: say it without the lesson's words",
+      title: "My note: say it in your own words",
       present: lesson.hasModel !== false,
       refs: refList("recalls", lessonConceptIds, "inferred"),
       meta: { conceptCount: lessonConceptIds.length },
@@ -1021,7 +1021,7 @@ export function teachingChecks(lessons, graph, options) {
       add("rules-missing", "warn", step.lessonId, step.id, lessonLabel + " has no Rules checklist or Real talk.");
     }
     if (step.type === "model" && !step.present) {
-      add("model-missing", "warn", step.lessonId, step.id, lessonLabel + " has no My model step.");
+      add("model-missing", "warn", step.lessonId, step.id, lessonLabel + " has no My note step.");
     }
   });
 

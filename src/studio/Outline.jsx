@@ -4,7 +4,7 @@ import { STEP_TYPES, VERDICTS } from "./model.js";
 
 // The whole teaching timeline per lesson, in learner order: Mystery, Sugar
 // first, concepts with their Quick checks, Exercise, Rules, Final Check
-// items, My model. Concept rows drag/reorder (that order is what the merge
+// items, My note. Concept rows drag/reorder (that order is what the merge
 // writes back); the other steps are fixed by the app structure and show
 // their typed references and warnings in place.
 export default function Outline(props) {
