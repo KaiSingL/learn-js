@@ -265,14 +265,14 @@ console.log(alias === obj1);    // -> true, the same single reference`,
       },
       {
         heading: "The sugar you'll meet: let and const",
-        text: "Modern code declares names with let and const instead of var. The binding machine is this lesson's: a name bound to a value, = re-pointing it, objects reached through a reference. const only locks the name, it cannot be re-pointed, while the object it points at can still change. Lesson 2 teaches where let and const bindings live; here, just recognize the spelling.",
+        text: "Modern code declares names with let and const instead of var. The binding machine is this lesson's: a name bound to a value, = re-pointing it, objects reached through a reference. const only locks the binding, it cannot be re-pointed, while the object it points at can still change. Lesson 2 teaches where let and const bindings live; here, just recognize the spelling.",
         purpose: "Watch var do the same binding job, including the reference const cannot lock.",
         codeSugar: `let count = 1;
 count = 2;
 const box = { n: 1 };
 box.n = 7;
 console.log(count); // -> 2
-console.log(box.n); // -> 7, const locked the name, not the object`,
+console.log(box.n); // -> 7, const locked the binding, not the object contents`,
         code: `var count = 1;
 count = 2;
 var box = { n: 1 };

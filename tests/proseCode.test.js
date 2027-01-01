@@ -139,6 +139,10 @@ describe("splitProse", function () {
     expect(codes("typeof null returns \"object\"")).toEqual(["typeof", "null", "\"object\""]);
     expect(codes("var never left the function")).toEqual(["var"]);
     expect(codes("leaves this without a home")).toEqual(["this"]);
+    expect(codes("The binding machine is this lesson's machine")).toEqual([]);
+    expect(codes("which is exactly why this is dangerous")).toEqual([]);
+    expect(codes("this is decided by the call site")).toEqual(["this", "call site"]);
+    expect(codes("an arrow has no this of its own")).toEqual(["this"]);
     expect(codes("A promise is an object with a state machine inside")).toEqual(["promise"]);
     expect(codes("then returns a new promise, so calls chain")).toEqual([
       "then",

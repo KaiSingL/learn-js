@@ -39,7 +39,7 @@ export const PROSE_CODE_TERMS = [
   "var", "let", "const", "typeof", "undefined", "null", "true", "false",
   "new", "delete", "globalThis", "window", "NaN", "TypeError",
   "ReferenceError", "SyntaxError", "setTimeout", "Symbol", "arguments",
-  "this", "promise", "prototype", "closure", "hoisting", "TDZ", "IIFE",
+  "promise", "prototype", "closure", "hoisting", "TDZ", "IIFE",
   "generator", "iterator", "executor", "microtask", "accumulator",
   "callback", "catch", "finally", "instanceof", "yield", "getter", "setter",
   "pending", "fulfilled", "rejected", "settled", "coercion", "await",
@@ -89,6 +89,10 @@ export const PROSE_CODE_RUN = new RegExp(
     // "from then"), and "catch is then with ...". Comma/"and then"/
     // "Then build..." stay plain.
     "(?:(?<=^|[.!?]\\s)then\\b|(?<=\\b(?:[Aa]|an|next|second|[Ww]hen|does|awaits|on|from|in)\\s)then\\b|(?<=\\bis\\s)then(?=\\s+with\\b))",
+    // bare this only in code contexts, never as an English determiner:
+    // "this lesson" and "this is dangerous" stay plain, while "own this",
+    // "sets this", "this inside" and "this is decided" chip
+    "(?:\\bthis(?=\\.|,|\\)|;|:|\\s+(?:is decided|inside|without|locked|first|or arguments)\\b)|(?<=\\b(?:own|a|the|keeps|sets|capture|lexical|different|whose|no|becomes|leaves|supplies|borrow)\\s)this\\b|(?<=\\b(?:method|site)'s\\s)this\\b)",
     // multi-word course terms
     "\\b(?:" + PROSE_CODE_PHRASES.map(termPattern).join("|") + ")\\b",
     // bare built-ins and course terms
