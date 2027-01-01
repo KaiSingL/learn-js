@@ -834,62 +834,8 @@ export default function Playground({
               </button>
           ) : null}
               </div>
-            </div>
-          ) : (
-            <div className="overflow-hidden rounded-card border border-line bg-card">
-              <div className="flex h-11 items-center justify-between border-b border-line bg-card2 px-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-good" />
-                  <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">
-                    Preview
-                  </span>
-                  <Pill tone={statusTone}>{statusLabel}</Pill>
-                </div>
-                <button type="button" onClick={function () { run(false); }} className="btn h-7 px-3" aria-label="Run preview">
-                  <Icon name="play" size={11} />
-                  Run
-                </button>
-              </div>
-              <div className="p-3">
-                <PreviewPane
-                  code={code}
-                  html={PREVIEW_HTML}
-                  runSignal={previewRun}
-                  onEvent={function (event) {
-                    handleEvent(previewGeneration, event);
-                  }}
-                  height={360}
-                  placeholder="Press Run to execute the code in a visible sandboxed frame."
-                />
-              </div>
-              <div className="border-t border-line px-4 py-2">
-                <p className="mono text-[10px] leading-[1.5] text-muted">
-                  Preview has a real DOM. A synchronous infinite loop cannot be interrupted here; use
-                  Console mode when you need the hard timeout.
-                </p>
-              </div>
-              {logs.length > 0 ? (
-                <div className="max-h-[100px] scrollbar-auto-hide overflow-y-auto border-t border-line bg-card2/50 px-4 py-2">
-                  {logs.slice(-4).map(function (log, index) {
-                    return (
-                      <div
-                        key={index}
-                        className={
-                          "mono truncate text-[10.5px] leading-[1.6] " +
-                          (log.kind === "error" ? "text-danger" : "text-muted")
-                        }
-                      >
-                        {log.text}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
-          )}
-
           {exerciseCheck ? (
-            <div className="mt-3 overflow-hidden rounded-card border border-line bg-card">
+            <div className="border-t border-line">
               <div className="flex h-10 items-center justify-between border-b border-line bg-card2 px-4">
                 <span className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   Answer check · Lesson {checkLessonId}
@@ -947,6 +893,60 @@ export default function Playground({
               )}
             </div>
           ) : null}
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-card border border-line bg-card">
+              <div className="flex h-11 items-center justify-between border-b border-line bg-card2 px-4">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-good" />
+                  <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">
+                    Preview
+                  </span>
+                  <Pill tone={statusTone}>{statusLabel}</Pill>
+                </div>
+                <button type="button" onClick={function () { run(false); }} className="btn h-7 px-3" aria-label="Run preview">
+                  <Icon name="play" size={11} />
+                  Run
+                </button>
+              </div>
+              <div className="p-3">
+                <PreviewPane
+                  code={code}
+                  html={PREVIEW_HTML}
+                  runSignal={previewRun}
+                  onEvent={function (event) {
+                    handleEvent(previewGeneration, event);
+                  }}
+                  height={360}
+                  placeholder="Press Run to execute the code in a visible sandboxed frame."
+                />
+              </div>
+              <div className="border-t border-line px-4 py-2">
+                <p className="mono text-[10px] leading-[1.5] text-muted">
+                  Preview has a real DOM. A synchronous infinite loop cannot be interrupted here; use
+                  Console mode when you need the hard timeout.
+                </p>
+              </div>
+              {logs.length > 0 ? (
+                <div className="max-h-[100px] scrollbar-auto-hide overflow-y-auto border-t border-line bg-card2/50 px-4 py-2">
+                  {logs.slice(-4).map(function (log, index) {
+                    return (
+                      <div
+                        key={index}
+                        className={
+                          "mono truncate text-[10.5px] leading-[1.6] " +
+                          (log.kind === "error" ? "text-danger" : "text-muted")
+                        }
+                      >
+                        {log.text}
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+          )}
+
         </div>
       </div>
 
