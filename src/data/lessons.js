@@ -265,7 +265,7 @@ console.log(alias === obj1);    // -> true, the same single reference`,
       },
       {
         heading: "The sugar you'll meet: let and const",
-        text: "Goal: recognize the two modern declaration spellings. let creates a binding you may re-point with =. const creates a binding you may not re-point. Neither spelling copies or freezes an object: a const binding can still reach an object whose contents change. Lesson 2 teaches where let and const bindings live and when they may be read.",
+        text: "Modern code declares names with let and const instead of var. Use let when = may later give the name a different value. Use const when = may not give the name a different value. const does not freeze an object: if the name reaches an object, properties inside that object may still change. Lesson 2 teaches the scope and reading rules for let and const.",
         purpose: "Watch let re-point its binding, then watch const keep its binding while the object contents change.",
         codeSugar: `let count = 1;
 count = 2;
