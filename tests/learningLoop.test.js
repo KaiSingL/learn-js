@@ -27,6 +27,8 @@ describe("mystery predictions", function () {
       expect(mystery.why.length).toBeGreaterThan(30);
       expect(mystery.code).not.toContain("// ->");
     });
+    // The options predict printed output, so the question asks for output.
+    expect(MYSTERIES[1].q).toBe("What does console.log(first.name) print?");
   });
 });
 

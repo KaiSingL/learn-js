@@ -79,7 +79,7 @@ describe("graph migration v1 to v2", () => {
     // recorded extra equality uses, so its edge count grew past v1's.
     // Batch C splits added node entries for new split parts and dropped
     // one stale try/catch entry that sat on the L15 import/export concept.
-    expect(counts(GRAPH)).toEqual({ nodes: 101, edges: 14, newNames: 152, overrides: 16 });
+    expect(counts(GRAPH)).toEqual({ nodes: 101, edges: 14, newNames: 153, overrides: 16 });
     expect(Object.keys(GRAPH.teaching.lessons).length).toBe(16);
     // The stale L13:4 entry was dropped by the warning-fix remap.
     expect(GRAPH.nodes["L13:4"]).toBeUndefined();
@@ -851,6 +851,35 @@ describe("code-name audit", () => {
     const recordChecked = teachingChecks(LESSONS, migrateGraph(withoutQueueMicrotask, TEACHING_SEED), OPTS);
     expect(recordChecked.problems.find((p) => p.name === "queueMicrotask").kind)
       .toBe("untaught-code-name");
+
+    const withoutObjectAssign = JSON.parse(JSON.stringify(GRAPH));
+    withoutObjectAssign.nodes["L3:3"].newNames =
+      withoutObjectAssign.nodes["L3:3"].newNames.filter((n) => n.name !== "Object.assign");
+    const assignChecked = teachingChecks(LESSONS, migrateGraph(withoutObjectAssign, TEACHING_SEED), OPTS);
+    const assignWarning = assignChecked.problems.find((p) => p.name === "Object.assign");
+    expect(assignWarning.kind).toBe("untaught-code-name");
+    expect(assignWarning.nodeId).toBe("L3:3");
+  });
+
+  test("enumerable is seeded in Lesson 3 before Object.assign spends it", () => {
+    const seed = TEACHING_SEED.nameSeeds.find((entry) => entry.name === "enumerable");
+    expect(seed).toMatchObject({ seededAt: "L3:3", seedKind: "seed", fullTeaching: "L6:3" });
+    expect(GRAPH.teaching.nameSeeds.find((entry) => entry.name === "enumerable")).toEqual(seed);
+    const concept = LESSONS[2].concepts[3];
+    expect(concept.heading).toBe("Callability is not a property");
+    for (const phrase of [
+      "own means directly on add itself",
+      "enumerable is a true/false flag",
+      "assignment-created description is enumerable",
+      "engine-created length and name are non-enumerable",
+      "Object.assign(target, source) is a built-in copy tool",
+      "copies the source object's own enumerable properties into the target and returns the target",
+      "lesson 6 teaches property flags in full",
+    ]) {
+      expect(concept.text.indexOf(phrase)).toBeGreaterThanOrEqual(0);
+    }
+    expect(concept.text.indexOf("enumerable is a true/false flag"))
+      .toBeLessThan(concept.text.indexOf("Object.assign(target, source)"));
   });
 
   test("local variables and own properties do not warn", () => {

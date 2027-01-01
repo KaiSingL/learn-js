@@ -902,25 +902,23 @@ console.log(collectedArray[1]); // -> y, a real array, not just array-like`,
       },
       {
         heading: "Callability is not a property",
-        text: "Every property a function owns is visible: length, name, the shared-object property lesson 5 names, anything you attach. Callability is not among them, it is an internal engine trait, created at function birth and impossible to list, copy or inherit. Copy every property onto a plain object and typeof still says object.",
-        purpose: "Watch enumerable own properties travel with Object.assign, while callability and non-enumerable properties stay behind.",
+        text: "Two words say which properties a copy takes: own means directly on add itself, and enumerable is a true/false flag on a property meaning it is included when properties are listed or copied, so assignment-created description is enumerable while engine-created length and name are non-enumerable (lesson 6 teaches property flags in full). Object.assign(target, source) is a built-in copy tool that copies the source object's own enumerable properties into the target and returns the target, so Object.assign({}, add) starts from a new plain object and description travels while length and name stay behind. Callability is not a property at all: it is an internal engine trait created at function birth, so the copy holds the travelled properties, typeof still says object, and calling the copy throws a TypeError.",
+        purpose: "Watch description travel into the new plain object, while length, name and callability stay behind.",
         code: `function add(a, b) {
   return a + b;
 }
 add.description = "adds two numbers";
 
-console.log(add.length); // -> 2, a visible built-in property
-console.log(add.name); // -> add, another visible built-in property
-console.log(add.description); // -> adds two numbers, your attached property
-
-var plainObjectCopy = Object.assign({}, add); // copy enumerable own properties to a plain object
-console.log(plainObjectCopy.description); // -> adds two numbers, the properties traveled
+console.log(add.length, add.name); // -> 2 add, built-in properties on add
+var plainObjectCopy = Object.assign({}, add); // {} is the target, add is the source
+console.log(plainObjectCopy.description); // -> adds two numbers, enumerable, so it traveled
+console.log(plainObjectCopy.length, plainObjectCopy.name); // -> undefined undefined, non-enumerable, so they stayed
 console.log(typeof plainObjectCopy); // -> object, callability did not make the trip`,
         check: {
           q: "var plainObjectCopy = Object.assign({}, add) copies a function's enumerable own properties. What does plainObjectCopy(1, 2) do?",
           options: ["Returns 3, callability was copied with the rest","TypeError, callability is an internal trait, not a property","undefined, the copy lost its body","3, but only the first time"],
           answer: 1,
-          why: "Object.assign copies enumerable own properties only, not length, name or the shared-object property lesson 5 names. Callability lives in the engine's internal [[Call]] slot, and typeof is the direct way to test it without calling the value, so plainObjectCopy is a dead object.",
+          why: "Object.assign({}, add) copied add's own enumerable properties into the new plain object: description traveled, while non-enumerable length and name stayed behind. Callability is an internal engine trait, not a property, so no copy operation reaches it and calling plainObjectCopy throws a TypeError.",
         },
       },
       {
@@ -1155,7 +1153,7 @@ console.log(toArray("a", "b").length); // -> 2`,
           "The assignment throws, functions cannot be copied",
         ],
         answer: 1,
-        why: "Properties are visible slots; callability is an internal engine trait no copy operation reaches. plainObjectCopy proves the split: object side traveled, callable side did not.",
+        why: "Object.assign copied nextCount's own enumerable properties, such as count, into the plain object. Non-enumerable built-in properties stayed behind, and callability is an internal engine trait rather than a property, so plainObjectCopy carries data but typeof says object and calling it would throw a TypeError.",
         tests: "Callability is not a property",
       },
       {

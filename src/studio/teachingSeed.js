@@ -697,6 +697,15 @@ export var TEACHING_SEED = {
           "note": "Lesson 1 typeof-classifier solution seeds Array.isArray in its note and code comment; full use lands in the deep-copy concept."
       },
       {
+          "name": "enumerable",
+          "seededAt": "L3:3",
+          "seedKind": "seed",
+          "meaning": "Enumerable is a property flag meaning the property is included when properties are listed or copied; assignment-created properties are enumerable, while a function's built-in length and name are non-enumerable. Lesson 6 teaches property flags in full.",
+          "fullTeaching": "L6:3",
+          "source": "explicit",
+          "note": "Lesson 3 callability concept seeds enumerable before Object.assign spends it to show which function properties travel; Lesson 6 Concept 4 gives the full Object.keys rule."
+      },
+      {
           "name": "setTimeout",
           "seededAt": "L4:sugar",
           "seedKind": "seed",

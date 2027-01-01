@@ -2,7 +2,7 @@
 // explains the mechanism; the wrong prediction is useful data, not failure.
 export const MYSTERIES = {
   1: {
-    q: "Why does changing second.name also change first.name?",
+    q: "What does console.log(first.name) print?",
     code: `var first = { name: "Ada" };\nvar second = first;\nsecond.name = "Grace";\nconsole.log(first.name);`,
     options: ["Grace, both names reach the same object", "Ada, assignment copied the object", "undefined, second replaced first", "It throws an error"],
     answer: 0,
