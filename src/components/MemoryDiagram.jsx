@@ -34,8 +34,8 @@ const DIAGRAMS = {
   reference: {
     caption: "Assignment copied the reference. Both names reach the same object.",
     source: `flowchart LR
-  A["original"] --> C["one shared object<br/>tags: dev, js"]
-  B["alias = original"] --> C`,
+  A["user"] --> C["one shared object<br/>name: Changed"]
+  B["alias = user"] --> C`,
   },
   scope: {
     caption: "var stays in its function. A loose assignment leaks to the global object.",
