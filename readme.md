@@ -70,20 +70,46 @@ before its payoff, exercise practise of untaught concepts, missing step
 coverage, plus the original forward-reference, orphan-name, cycle and
 quiz-tag checks. Reordering concepts in the timeline updates all of it.
 
+Names that must be usable before their full teaching carry a seed in
+`teaching.nameSeeds`: `seededAt` (a concept, or a step like
+`L7:mystery`) is where the learner gets a working meaning (`seedKind:
+"seed"`) or only a named pointer (`"named-only"`), and `fullTeaching`
+is the concept that teaches the name properly. Recorded use before the
+seed warns, recorded use on the seed is reported as info, and a
+`contentGap` keeps early uses the content has not caught up with
+visible. Seed-use counts are recorded counts only (concept edges and
+mystery `usesNames`), not a token scan of the lesson text, so
+unrecorded uses in exercises, rules, quiz or sugar previews are not
+counted. `===` seeds at Lesson 1 Concept 7 (no conversion: same
+primitive value, except NaN, which is not equal to itself, or the same
+object reference) and lands at Lesson 7 Concept 2, with a content gap
+for its recorded uses in Concepts 2 to 4; `!==` seeds at Concept 8
+with a content gap for its recorded Concept 7 use; `==` is named-only,
+conversion-first, from the Lesson 7 mystery until the same concept.
+Severity `error` problems (broken seed/edge or other unresolvable
+reference, quiz tags) fail `studio:validate` and refuse
+`studio:merge`; curriculum warnings (forward refs, recorded use
+before a seed, content gaps, late payoff) block neither.
+
 ```bash
 bun run dev               # studio page is served alongside the app in dev
-bun run studio:validate   # round-trip gate, quiz tags, teaching-structure warnings
+bun run studio:validate   # round-trip/quiz/error gates; curriculum warnings reported, not blocking
 bun run studio:build      # portable single-file studio in dist-studio/
 # In the studio: Export merge file, then:
 bun run studio:merge concept-studio-export.json [--dry-run]
 ```
 
-`concept-graph.json` is v2: the v1 concept nodes (`newNames`), overrides,
-`uses` edges and layout, plus a `teaching` section holding the curated
-mystery resolution, sugar previews and exercise practise per lesson
-(seeded in `src/studio/teachingSeed.js`, sources and limits noted there).
-v1 graph files and v1 exports still load and migrate in memory; a merge
-writes v2 back and remaps teaching reference ids when concepts move.
+`concept-graph.json` is v2: concept nodes (`newNames`), overrides,
+recorded `uses` edges and layout, plus a `teaching` section holding
+the curated mystery resolution, sugar previews and exercise practise
+per lesson and the seeded names (seed vs full teaching), seeded in
+`src/studio/teachingSeed.js`, sources and limits noted there.
+Migration preserves whatever graph it is given, but the shipped graph
+intentionally corrects the old Symbol edge (now L14:5, not L13:3) and
+records extra equality uses, so its counts are not the original v1
+counts. v1 graph files and v1 exports still load and migrate in
+memory; a merge writes v2 back and remaps teaching reference ids when
+concepts move.
 
 ## Deployment
 

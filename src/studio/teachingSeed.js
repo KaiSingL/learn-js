@@ -16,6 +16,17 @@
 // it touches, so a missing reference is not proof of no relationship.
 //
 // Concept ids are origin ids ("L{lesson}:{index}") at seed time.
+//
+// `nameSeeds` records names that are usable before their full teaching:
+// seededAt is where the learner gets a working meaning (seedKind "seed")
+// or only a named pointer ("named-only"), fullTeaching is the concept
+// that teaches the name properly. Recorded uses before the seed warn,
+// recorded uses on the seed are info, and a contentGap keeps the places
+// where the content itself has not caught up visible as a warning.
+// Seed-use counts everywhere count recorded uses only (concept `uses`
+// edges and mystery `usesNames`), never a token scan of the lesson
+// text: a use in an exercise, checklist, quiz or sugar preview that no
+// edge records is not counted, so the counts are a floor, not a census.
 
 function mystery(resolvedBy, usesNames, note) {
   return { resolvedBy: resolvedBy, usesNames: usesNames, source: "explicit", note: note };
@@ -28,6 +39,19 @@ function exercise(practises, note) {
 }
 function uses(name, taughtBy) {
   return { name: name, taughtBy: taughtBy };
+}
+function nameSeed(name, seededAt, seedKind, meaning, fullTeaching, note, contentGap) {
+  var entry = {
+    name: name,
+    seededAt: seededAt,
+    seedKind: seedKind,
+    meaning: meaning,
+    fullTeaching: fullTeaching,
+    source: "explicit",
+    note: note,
+  };
+  if (contentGap) entry.contentGap = contentGap;
+  return entry;
 }
 
 export var TEACHING_SEED = {
@@ -164,4 +188,32 @@ export var TEACHING_SEED = {
       exercise: exercise(["L6:1", "L16:1", "L16:3"], "deepCopy with Object.keys over every branch."),
     },
   },
+  nameSeeds: [
+    nameSeed(
+      "===",
+      "L1:6",
+      "seed",
+      "No conversion: same primitive value (except NaN, which is not equal to itself), or the same object reference.",
+      "L7:1",
+      "Lesson 1 Concept 7 (undefined/null) is the first concept that prescribes === checks; Concept 11 states the seed meaning outright and points at lesson 7. Full equality rules land at L7:1.",
+      "=== is already used at L1:1 (quick-check why), L1:2 and L1:3 before this seed, and L1:6 prescribes === checks without spelling out no conversion; that wording arrives at L1:7 for !== and L1:10 for ===. Until the content seeds === earlier, the early recorded uses stay use-before-seed warnings."
+    ),
+    nameSeed(
+      "!==",
+      "L1:7",
+      "seed",
+      "Not equal, compared with no conversion: the negation of ===.",
+      "L7:1",
+      "Lesson 1 Concept 8 (NaN) states this meaning in its text and points at lesson 7 for the full equality rules.",
+      "!== is already used at L1:6 (empty !== undefined, separating null from undefined) before this seed, and L1:6 does not spell out no conversion; that wording arrives at L1:7. Until the content seeds !== at or before L1:6, that early recorded use stays a use-before-seed warning."
+    ),
+    nameSeed(
+      "==",
+      "L7:mystery",
+      "named-only",
+      "Named only, conversion-first: == converts operands before comparing. Not for use yet; full rules in Lesson 7 Concept 2.",
+      "L7:1",
+      "No loose == use is recorded in lessons 1 to 6. It is first named in the lesson 7 intro and mystery ([] == ![]), as a pointer into Concept 2, not as a tool to use."
+    ),
+  ],
 };

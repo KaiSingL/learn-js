@@ -867,6 +867,87 @@
       "source": "explicit"
     },
     {
+      "from": "L1:1",
+      "to": "L7:1",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:2",
+      "to": "L7:1",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:3",
+      "to": "L7:1",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:6",
+      "to": "L7:1",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:6",
+      "to": "L7:1",
+      "names": [
+        "!=="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L1:7",
+      "to": "L7:1",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L2:1",
+      "to": "L7:1",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L3:6",
+      "to": "L7:1",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
+      "from": "L4:0",
+      "to": "L7:1",
+      "names": [
+        "==="
+      ],
+      "kind": "uses",
+      "source": "explicit"
+    },
+    {
       "from": "L1:7",
       "to": "L7:1",
       "names": [
@@ -1504,6 +1585,37 @@
           "note": "deepCopy with Object.keys over every branch."
         }
       }
-    }
+    },
+    "nameSeeds": [
+      {
+        "name": "===",
+        "seededAt": "L1:6",
+        "seedKind": "seed",
+        "meaning": "No conversion: same primitive value (except NaN, which is not equal to itself), or the same object reference.",
+        "fullTeaching": "L7:1",
+        "source": "explicit",
+        "note": "Lesson 1 Concept 7 (undefined/null) is the first concept that prescribes === checks; Concept 11 states the seed meaning outright and points at lesson 7. Full equality rules land at L7:1.",
+        "contentGap": "=== is already used at L1:1 (quick-check why), L1:2 and L1:3 before this seed, and L1:6 prescribes === checks without spelling out no conversion; that wording arrives at L1:7 for !== and L1:10 for ===. Until the content seeds === earlier, the early recorded uses stay use-before-seed warnings."
+      },
+      {
+        "name": "!==",
+        "seededAt": "L1:7",
+        "seedKind": "seed",
+        "meaning": "Not equal, compared with no conversion: the negation of ===.",
+        "fullTeaching": "L7:1",
+        "source": "explicit",
+        "note": "Lesson 1 Concept 8 (NaN) states this meaning in its text and points at lesson 7 for the full equality rules.",
+        "contentGap": "!== is already used at L1:6 (empty !== undefined, separating null from undefined) before this seed, and L1:6 does not spell out no conversion; that wording arrives at L1:7. Until the content seeds !== at or before L1:6, that early recorded use stays a use-before-seed warning."
+      },
+      {
+        "name": "==",
+        "seededAt": "L7:mystery",
+        "seedKind": "named-only",
+        "meaning": "Named only, conversion-first: == converts operands before comparing. Not for use yet; full rules in Lesson 7 Concept 2.",
+        "fullTeaching": "L7:1",
+        "source": "explicit",
+        "note": "No loose == use is recorded in lessons 1 to 6. It is first named in the lesson 7 intro and mystery ([] == ![]), as a pointer into Concept 2, not as a tool to use."
+      }
+    ]
   }
 }

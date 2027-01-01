@@ -252,9 +252,20 @@ export function migrateGraph(graph, seed) {
   out.layout.positions = out.layout.positions || {};
   out.layout.collapsedLessons = out.layout.collapsedLessons || [];
   if (!out.teaching || !out.teaching.lessons || Object.keys(out.teaching.lessons).length === 0) {
+    // Seeded names already on the graph survive even when the per-lesson
+    // teaching refs still need seeding.
+    var existingNameSeeds = out.teaching ? out.teaching.nameSeeds : undefined;
     out.teaching = seed ? cloneJson(seed) : { lessons: {} };
+    if (existingNameSeeds !== undefined) out.teaching.nameSeeds = existingNameSeeds;
   }
   out.teaching.lessons = out.teaching.lessons || {};
+  // Name seeds (seed meaning vs full teaching, below) arrived after the
+  // first v2 graphs: a graph with teaching lessons but no nameSeeds key
+  // backfills from the seed, while an explicit empty list is a deliberate
+  // "no seeded names" and is respected.
+  if (out.teaching.nameSeeds === undefined) {
+    out.teaching.nameSeeds = seed && seed.nameSeeds ? cloneJson(seed.nameSeeds) : [];
+  }
   return out;
 }
 
@@ -328,6 +339,28 @@ export function remapGraph(graph, idRemap) {
     if (entry.exercise) entry.exercise.practises = remapList(entry.exercise.practises);
     teachingLessons[lessonKey] = entry;
   });
+  // Name seeds remap like every other concept reference. A seededAt that
+  // names a teaching step ("L7:mystery") is lesson-scoped, not a concept,
+  // so it passes through; a dropped concept id becomes null so the check
+  // surfaces the broken seed instead of silently forgetting the name.
+  var remapSeedRef = function (id) {
+    if (id === null || id === undefined) return null;
+    if (!/^L\d+:\d+$/.test(id)) return id;
+    var next = get(id);
+    if (!next) dropped.push(id);
+    return next;
+  };
+  var nameSeeds = (((graph.teaching || {}).nameSeeds) || []).map(function (seedEntry) {
+    var copy = cloneJson(seedEntry) || {};
+    copy.seededAt = remapSeedRef(copy.seededAt);
+    copy.fullTeaching = remapSeedRef(copy.fullTeaching);
+    return copy;
+  });
+  // Preserve any other teaching keys the graph carries; only lessons and
+  // nameSeeds hold concept ids that need rewriting.
+  var teaching = cloneJson(graph.teaching || {});
+  teaching.lessons = teachingLessons;
+  teaching.nameSeeds = nameSeeds;
   return {
     graph: {
       version: GRAPH_VERSION,
@@ -335,7 +368,7 @@ export function remapGraph(graph, idRemap) {
       nodes: nodes,
       overrides: overrides,
       edges: edges,
-      teaching: { lessons: teachingLessons },
+      teaching: teaching,
       layout: { positions: positions, collapsedLessons: (layout.collapsedLessons || []).slice() },
     },
     dropped: dropped,
@@ -351,6 +384,64 @@ function refList(kind, ids, source) {
   return (ids || []).map(function (id) {
     return { kind: kind, to: id, source: source || "explicit" };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Seeded names: seed meaning vs full teaching
+//
+// Some names must be usable long before their full treatment: === is
+// spent all through lesson 1, but equality is lesson 7's subject. A
+// graph entry under teaching.nameSeeds records that split explicitly:
+//
+//   { name, seededAt, seedKind, meaning, fullTeaching, source, note?,
+//     contentGap? }
+//
+// seededAt is where the learner is first given enough to use the name:
+// a concept id, or a teaching step id ("L7:mystery") when the name is
+// only named there. seedKind "seed" means the seed carries a working
+// meaning; "named-only" means the name is pointed at ("conversion-first,
+// full rules in lesson 7") but not yet usable. fullTeaching is the
+// concept that teaches it properly. Checks then read a recorded use
+// three ways: before the seed is a forward warning, at/after the seed
+// but before the full teaching is a recorded allowed seed use (info,
+// not a warning), and after the full teaching is ordinary use. A contentGap
+// string records honestly where the content itself does not yet live up
+// to the seed (uses before it, meaning not spelled out) and surfaces as
+// a warning until the content catches up. Uses are the curated records
+// (concept edges, mystery usesNames), not a token scan, matching the
+// rest of the teaching metadata: absence of a recorded use is not proof
+// a step is clean, and every seed-use count is a recorded count
+// (recordedSeedUses / recordedBeforeSeedUses), a floor, not a census of
+// every token in the lesson text.
+
+export function nameSeedsOf(graph) {
+  var seeds = graph && graph.teaching ? graph.teaching.nameSeeds : null;
+  return Array.isArray(seeds) ? seeds : [];
+}
+
+// A recorded use name matches a seed when it is the name itself or the
+// name plus a qualifier ("== coercion" is a use of ==). The qualifier
+// must start with a space or bracket so === never matches the == seed.
+export function seedForName(seeds, useName) {
+  if (typeof useName !== "string") return null;
+  for (var i = 0; i < (seeds || []).length; i += 1) {
+    var name = seeds[i] && seeds[i].name;
+    if (typeof name !== "string" || name === "") continue;
+    if (useName === name) return seeds[i];
+    if (useName.indexOf(name) === 0 && " ([{".indexOf(useName.charAt(name.length)) !== -1) return seeds[i];
+  }
+  return null;
+}
+
+function seedSummaryEntry(seedEntry) {
+  return {
+    name: seedEntry.name,
+    seededAt: seedEntry.seededAt || null,
+    seedKind: seedEntry.seedKind || "seed",
+    meaning: seedEntry.meaning || null,
+    fullTeaching: seedEntry.fullTeaching || null,
+    source: seedEntry.source || "explicit",
+  };
 }
 
 // Flatten lessons into the learner-order timeline of typed steps.
@@ -400,6 +491,16 @@ export function flattenTeaching(lessons, options) {
     return best;
   }
 
+  // Seeded names land on the step that seeds them and the concept that
+  // teaches them fully, so the timeline can show seed vs full in place.
+  var seedsAtStep = {};
+  var fullAtStep = {};
+  nameSeedsOf(graph).forEach(function (seedEntry) {
+    if (!seedEntry || typeof seedEntry.name !== "string") return;
+    if (seedEntry.seededAt) (seedsAtStep[seedEntry.seededAt] = seedsAtStep[seedEntry.seededAt] || []).push(seedSummaryEntry(seedEntry));
+    if (seedEntry.fullTeaching) (fullAtStep[seedEntry.fullTeaching] = fullAtStep[seedEntry.fullTeaching] || []).push(seedSummaryEntry(seedEntry));
+  });
+
   lessons.forEach(function (lesson, lessonPos) {
     var entry = teachingEntry(graph, lesson.id);
     var stepIndex = 0;
@@ -412,6 +513,8 @@ export function flattenTeaching(lessons, options) {
       if (step.present === undefined) step.present = true;
       step.refs = step.refs || [];
       step.meta = step.meta || {};
+      if (seedsAtStep[step.id]) step.meta.seeds = seedsAtStep[step.id];
+      if (fullAtStep[step.id]) step.meta.fullTeaching = fullAtStep[step.id];
       steps.push(step);
       return step;
     }
@@ -572,10 +675,19 @@ export function mysteryPayoffs(lessons, graph) {
 }
 
 // All studio checks in one place: the v1 concept checks (forward refs,
-// orphan names, broken edges, cycles, quiz tags) plus teaching-structure
-// checks over the timeline. Problems carry severity ("error" blocks a
-// merge, "warn" is discipline feedback), kind, lessonId, nodeId (the
-// timeline step to blame, when one exists) and a plain reason.
+// orphan names, broken edges, cycles, quiz tags), seeded-name checks
+// (recorded use before seed, broken/missing/moved full teaching,
+// content gaps; recorded allowed seed use lands in `infos`, not
+// `problems`), plus
+// teaching-structure checks over the timeline. Problems carry severity:
+// "error" is a broken record or reference (broken seed, broken edge,
+// seed/edge disagreement, quiz tag, unresolvable teaching reference)
+// and blocks CLI validate/merge; "warn" is curriculum discipline
+// feedback (forward refs, recorded use before a seed, content gaps,
+// late payoff, untaught practise) and never blocks. Problems also carry kind,
+// lessonId, nodeId (the timeline step to blame, when one exists) and a
+// plain reason. `nameSeeds` in the result is the resolved seed vs full
+// teaching summary for display.
 export function teachingChecks(lessons, graph, options) {
   var opts = options || {};
   var steps = flattenTeaching(lessons, {
@@ -584,10 +696,19 @@ export function teachingChecks(lessons, graph, options) {
     exerciseCheckLessonIds: opts.exerciseCheckLessonIds,
   });
   var problems = [];
+  // Allowed seed use is information, not a warning: it lives in `infos`
+  // so problem counts, warning badges and the CLI warning total stay
+  // honest. Infos carry the same shape as problems, severity "info".
+  var infos = [];
   function add(kind, severity, lessonId, nodeId, reason, extra) {
     var problem = { kind: kind, severity: severity, lessonId: lessonId, nodeId: nodeId, reason: reason };
     if (extra) Object.keys(extra).forEach(function (k) { problem[k] = extra[k]; });
     problems.push(problem);
+  }
+  function addInfo(kind, lessonId, nodeId, reason, extra) {
+    var info = { kind: kind, severity: "info", lessonId: lessonId, nodeId: nodeId, reason: reason };
+    if (extra) Object.keys(extra).forEach(function (k) { info[k] = extra[k]; });
+    infos.push(info);
   }
 
   // Concept order keyed by origin id, for the v1 edge checks.
@@ -602,7 +723,174 @@ export function teachingChecks(lessons, graph, options) {
   var stepById = {};
   steps.forEach(function (step) { stepById[step.id] = step; });
 
-  edgeErrors((graph && graph.edges) || [], flat).forEach(function (p) {
+  // --- Seeded names -------------------------------------------------------
+  // Resolve each seed against the current timeline first: a seed whose
+  // seededAt or fullTeaching no longer exists, or whose full teaching
+  // has moved to at/before the seed, is a warning in its own right, and
+  // recorded uses of that name cannot be classified until it is fixed.
+  var seeds = nameSeedsOf(graph);
+  function stepLabel(step) {
+    if (!step) return "nowhere";
+    if (step.type === "concept") return "L" + step.lessonId + " C" + (step.conceptIndex + 1) + " (" + step.title + ")";
+    return "L" + step.lessonId + " " + step.type;
+  }
+  var seedState = {}; // name -> { entry, seedStep, fullStep, ok, recordedSeedUses, recordedBeforeSeedUses }
+  var seenSeedNames = {};
+  seeds.forEach(function (seedEntry) {
+    var entry = seedEntry || {};
+    var name = typeof entry.name === "string" ? entry.name : "";
+    var seedStep = entry.seededAt ? stepById[entry.seededAt] || null : null;
+    var fullStep = entry.fullTeaching ? stepById[entry.fullTeaching] || null : null;
+    var state = { entry: entry, seedStep: seedStep, fullStep: fullStep, ok: true, recordedSeedUses: 0, recordedBeforeSeedUses: 0 };
+    if (name) seedState[name] = state;
+    // A structurally broken seed record (no name/meaning/seed point, an
+    // unresolvable or missing full teaching, a duplicate) is an error:
+    // the graph data itself is wrong, so validate/merge refuse it. The
+    // one exception is seed-full-moved, an order problem a rearrangement
+    // created, which stays a curriculum warning.
+    function seedWarn(kind, reason) {
+      state.ok = false;
+      add(
+        kind,
+        kind === "seed-full-moved" ? "warn" : "error",
+        seedStep ? seedStep.lessonId : fullStep ? fullStep.lessonId : null,
+        seedStep ? seedStep.id : null,
+        reason,
+        { name: name || null }
+      );
+    }
+    if (!name) {
+      seedWarn("seed-broken", "A nameSeeds entry has no name, so no recorded use can match it.");
+      return;
+    }
+    if (seenSeedNames[name]) {
+      seedWarn("seed-duplicate", name + " has more than one nameSeeds entry; keep one seed and one full teaching per name.");
+    }
+    seenSeedNames[name] = true;
+    if (entry.seedKind && entry.seedKind !== "seed" && entry.seedKind !== "named-only") {
+      seedWarn("seed-broken", name + " seedKind \"" + entry.seedKind + "\" is neither \"seed\" nor \"named-only\".");
+    }
+    if (!entry.meaning) {
+      seedWarn("seed-meaning-missing", name + " is seeded with no recorded meaning, so the seed gives the learner nothing to use.");
+    }
+    if (!entry.seededAt) {
+      seedWarn("seed-broken", name + " has no seededAt, so there is no point from which its use is allowed.");
+    } else if (!seedStep) {
+      seedWarn("seed-broken", name + " seededAt " + entry.seededAt + " matches no current concept or teaching step.");
+    }
+    if (!entry.fullTeaching) {
+      seedWarn("seed-full-missing", name + " is seeded at " + stepLabel(seedStep) + " but records no fullTeaching concept, so the seed never lands.");
+    } else if (!fullStep) {
+      seedWarn("seed-full-broken", name + " fullTeaching " + entry.fullTeaching + " matches no current concept, so the seed at " + stepLabel(seedStep) + " never lands.");
+    } else if (seedStep && fullStep.order <= seedStep.order) {
+      seedWarn(
+        "seed-full-moved",
+        name + " full teaching at " + stepLabel(fullStep) + " now sits at or before its seed at " + stepLabel(seedStep) +
+          ", so the seed is stale: move the seed earlier, move the full teaching back, or drop the seed."
+      );
+    }
+    if (entry.contentGap) {
+      // The gap is a property of the content, not of the seed record, so
+      // it warns (curriculum, never blocking) without marking the seed
+      // itself unclassifiable.
+      add(
+        "seed-content-gap",
+        "warn",
+        seedStep ? seedStep.lessonId : null,
+        seedStep ? seedStep.id : null,
+        name + " seed content gap: " + entry.contentGap,
+        { name: name }
+      );
+    }
+  });
+
+  // Classify one recorded use of a seeded name by where the user sits
+  // relative to the seed and the full teaching.
+  function classifySeedUse(seedEntry, userStep, useName) {
+    var state = seedState[seedEntry.name];
+    if (!state || !state.seedStep || !state.fullStep) return; // structural warning already covers it
+    var entry = state.entry;
+    var kindLabel = entry.seedKind === "named-only" ? "named-only seed" : "seed";
+    if (userStep.order < state.seedStep.order) {
+      state.recordedBeforeSeedUses += 1;
+      add(
+        "use-before-seed",
+        "warn",
+        userStep.lessonId,
+        userStep.id,
+        stepLabel(userStep) + " has a recorded use of " + useName + " before its " + kindLabel + " at " + stepLabel(state.seedStep) +
+          " (full teaching " + stepLabel(state.fullStep) + "). Seed it earlier or remove the early use.",
+        { name: entry.name, seededAt: entry.seededAt, fullTeaching: entry.fullTeaching }
+      );
+    } else if (userStep.order < state.fullStep.order) {
+      state.recordedSeedUses += 1;
+      addInfo(
+        "seed-use",
+        userStep.lessonId,
+        userStep.id,
+        stepLabel(userStep) + " has a recorded use of " + useName + " on its " + kindLabel + " from " + stepLabel(state.seedStep) +
+          ": " + (entry.meaning || "no meaning recorded") + " Full teaching " + stepLabel(state.fullStep) + ".",
+        { name: entry.name, seededAt: entry.seededAt, fullTeaching: entry.fullTeaching }
+      );
+    }
+    // At/after the full teaching the use is ordinary and needs no note.
+  }
+
+  // Concept uses edges: seeded names are classified by the seed model,
+  // every other name keeps the v1 forward-ref / orphan / broken checks.
+  var plainEdges = [];
+  var seenSeedUses = {};
+  ((graph && graph.edges) || []).forEach(function (edge) {
+    var names = edge.names || [];
+    var plainNames = [];
+    names.forEach(function (useName) {
+      var seedEntry = seedForName(seeds, useName);
+      if (!seedEntry) {
+        plainNames.push(useName);
+        return;
+      }
+      var sig = edge.from + "|" + useName;
+      if (seenSeedUses[sig]) return;
+      seenSeedUses[sig] = true;
+      var user = conceptStep[edge.from] || null;
+      if (!user) {
+        add("broken-edge", "error", null, null, "Edge starts at unknown concept " + edge.from, { edge: edge });
+        return;
+      }
+      if (edge.to === null || edge.to === undefined) {
+        add(
+          "seed-full-mismatch",
+          "error",
+          user.lessonId,
+          user.id,
+          stepLabel(user) + " uses " + useName + " on an edge with no teacher, but its seed records full teaching at " +
+            (seedEntry.fullTeaching || "nowhere") + ". Point the edge at the full teaching.",
+          { name: seedEntry.name, edge: edge }
+        );
+      } else if (edge.to !== seedEntry.fullTeaching) {
+        if (!conceptStep[edge.to]) {
+          add("broken-edge", "error", user.lessonId, user.id, "Edge points at unknown concept " + edge.to, { edge: edge });
+        } else {
+          add(
+            "seed-full-mismatch",
+            "error",
+            user.lessonId,
+            user.id,
+            stepLabel(user) + " uses " + useName + " with teacher " + edge.to + ", but its seed records full teaching at " +
+              (seedEntry.fullTeaching || "nowhere") + ". The edge and the seed disagree about where the name lands.",
+            { name: seedEntry.name, edge: edge }
+          );
+        }
+      }
+      classifySeedUse(seedEntry, user, useName);
+    });
+    if (plainNames.length > 0 || names.length === 0) {
+      var copy = cloneJson(edge);
+      copy.names = plainNames;
+      plainEdges.push(copy);
+    }
+  });
+  edgeErrors(plainEdges, flat).forEach(function (p) {
     add(
       p.kind,
       p.kind === "broken-edge" ? "error" : "warn",
@@ -652,7 +940,9 @@ export function teachingChecks(lessons, graph, options) {
             : payoff.movedEarlier
               ? lessonLabel + " mystery resolver concept now sits in an earlier lesson, so it is resolved before the mystery is posed and the recorded payoff is stale."
               : lessonLabel + " mystery resolver concept now sits in a later lesson, so the payoff is gone.";
-        add("mystery-resolution-moved", "warn", step.lessonId, step.id, movedReason);
+        // An unresolvable resolver id is a broken reference (error); a
+        // resolver that merely moved lessons is curriculum order (warn).
+        add("mystery-resolution-moved", payoff.broken ? "error" : "warn", step.lessonId, step.id, movedReason);
       } else if (payoff.late) {
         add("mystery-late-payoff", "warn", step.lessonId, step.id, lessonLabel + " mystery pays off at Concept " + payoff.payoff + ", after Concept 3.");
       }
@@ -668,8 +958,18 @@ export function teachingChecks(lessons, graph, options) {
       step.refs.forEach(function (ref) {
         if (ref.kind !== "uses-name") return;
         var name = (ref.names || [])[0] || "a name";
+        // A seeded name spent in the mystery is read against its seed,
+        // not against the payoff: at/after the seed it is a recorded
+        // allowed seed use, before the seed it is a forward warning.
+        var mysterySeed = seedForName(seeds, name);
+        if (mysterySeed) {
+          classifySeedUse(mysterySeed, step, name);
+          return;
+        }
         if (!ref.to || !conceptStep[ref.to]) {
-          add("mystery-untaught-name", "warn", step.lessonId, step.id, lessonLabel + " mystery uses " + name + ", which no concept teaches.");
+          // taughtBy: null is a recorded orphan name (warn); a taughtBy id
+          // that resolves to nothing is a broken reference (error).
+          add("mystery-untaught-name", ref.to ? "error" : "warn", step.lessonId, step.id, lessonLabel + " mystery uses " + name + ", which no concept teaches.");
         } else if (payoffStep && conceptStep[ref.to].order > payoffStep.order) {
           add("mystery-untaught-name", "warn", step.lessonId, step.id, lessonLabel + " mystery uses " + name + ", taught at " + ref.to + " after the Concept " + payoff.payoff + " payoff.");
         } else if (!payoffStep && conceptStep[ref.to].lessonPos > step.lessonPos) {
@@ -686,7 +986,7 @@ export function teachingChecks(lessons, graph, options) {
       step.refs.forEach(function (ref) {
         var target = conceptStep[ref.to];
         if (!target) {
-          add("sugar-preview-broken", "warn", step.lessonId, step.id, lessonLabel + " Sugar first previews unknown concept " + ref.to + ".");
+          add("sugar-preview-broken", "error", step.lessonId, step.id, lessonLabel + " Sugar first previews unknown concept " + ref.to + ".");
         } else if (target.lessonPos > step.lessonPos) {
           add("sugar-preview-forward", "warn", step.lessonId, step.id, lessonLabel + " Sugar first previews " + ref.to + ", which now sits in a later lesson.");
         } else if (target.lessonPos < step.lessonPos) {
@@ -711,7 +1011,7 @@ export function teachingChecks(lessons, graph, options) {
       step.refs.forEach(function (ref) {
         var target = conceptStep[ref.to];
         if (!target) {
-          add("exercise-practises-broken", "warn", step.lessonId, step.id, lessonLabel + " exercise practises unknown concept " + ref.to + ".");
+          add("exercise-practises-broken", "error", step.lessonId, step.id, lessonLabel + " exercise practises unknown concept " + ref.to + ".");
         } else if (target.order > step.order) {
           add("exercise-untaught", "warn", step.lessonId, step.id, lessonLabel + " exercise practises " + ref.to + " (" + target.title + ") before it is taught.");
         }
@@ -758,5 +1058,28 @@ export function teachingChecks(lessons, graph, options) {
     };
   });
 
-  return { steps: steps, problems: problems, payoffs: payoffs, coverage: coverage };
+  var nameSeedSummary = seeds.map(function (seedEntry) {
+    var entry = seedEntry || {};
+    var state = entry.name ? seedState[entry.name] : null;
+    var summary = seedSummaryEntry(entry);
+    summary.note = entry.note || null;
+    summary.contentGap = entry.contentGap || null;
+    summary.seededAtLabel = state && state.seedStep ? stepLabel(state.seedStep) : entry.seededAt || null;
+    summary.fullTeachingLabel = state && state.fullStep ? stepLabel(state.fullStep) : entry.fullTeaching || null;
+    summary.status = !state || !state.ok ? "broken" : entry.contentGap ? "content-gap" : "ok";
+    // Recorded uses only: concept edges and mystery usesNames. Uses no
+    // edge records (exercise, rules, quiz, sugar text) are not counted.
+    summary.recordedSeedUses = state ? state.recordedSeedUses : 0;
+    summary.recordedBeforeSeedUses = state ? state.recordedBeforeSeedUses : 0;
+    return summary;
+  });
+
+  return { steps: steps, problems: problems, infos: infos, nameSeeds: nameSeedSummary, payoffs: payoffs, coverage: coverage };
+}
+
+// The problems that block CLI validate/merge and count as blocking in
+// the studio header: severity "error" only. Curriculum warnings and
+// recorded allowed seed uses (infos) never block.
+export function blockingProblems(teaching) {
+  return ((teaching && teaching.problems) || []).filter(function (p) { return p.severity === "error"; });
 }

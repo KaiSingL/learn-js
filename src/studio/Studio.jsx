@@ -3,7 +3,7 @@ import { ArrowLeftRight, Check, ChevronDown, Columns3, Download, FileDown, FileU
 import { LESSONS } from "../data/lessons.js";
 import { MYSTERIES } from "../data/mysteries.js";
 import { getExerciseCheck } from "../lib/exerciseChecks.js";
-import { STEP_TYPES, computeVerdict, emptyGraph, migrateGraph, parseConceptId, teachingChecks } from "./model.js";
+import { STEP_TYPES, blockingProblems, computeVerdict, emptyGraph, migrateGraph, parseConceptId, teachingChecks } from "./model.js";
 import { TEACHING_SEED } from "./teachingSeed.js";
 import { rewriteConceptBlock, roundTrip, scanLessons, getConceptBlock } from "./serialize.js";
 import Canvas from "./Canvas.jsx";
@@ -91,7 +91,7 @@ export default function Studio() {
           updateDoc(function (d) { return { ...d, graph: migrated }; }, false);
           setStatus(
             "Loaded concept-graph.json v" + g.version + (g.version === 1 ? " (migrated to v2 in memory)" : "") +
-            ": " + migrated.edges.length + " uses edges, " + Object.keys(migrated.nodes).length + " marked concepts, teaching refs for " +
+            ": " + migrated.edges.length + " recorded uses edges, " + Object.keys(migrated.nodes).length + " marked concepts, teaching refs for " +
             Object.keys(migrated.teaching.lessons).length + " lessons."
           );
         } else {
@@ -181,7 +181,7 @@ export default function Studio() {
         return teaching.problems.filter(function (p) { return p.kind === kind; });
       }
       return {
-        forward: ofKind("forward-ref"),
+        forward: ofKind("forward-ref").concat(ofKind("use-before-seed")),
         orphan: ofKind("orphan-name"),
         broken: ofKind("broken-edge"),
         quiz: ofKind("quiz-tag"),
@@ -559,7 +559,9 @@ export default function Studio() {
     selection && selection.type === "step"
       ? teaching.steps.find(function (step) { return step.id === selection.id; }) || null
       : null;
-  const blocking = problems.quiz.length + problems.broken.length;
+  // Blocking = severity "error" (broken seed/edge/reference, quiz tag),
+  // the same set CLI validate/merge refuse. Curriculum warnings pass.
+  const blocking = blockingProblems(teaching).length;
   const latePayoffs = teaching.payoffs.filter(function (p) { return p.late || p.unresolved || p.moved; }).length;
 
   const selectWarningTarget = useCallback(
@@ -588,9 +590,9 @@ export default function Studio() {
           <span className="hidden md:flex items-center gap-2.5 text-[11px] mr-1">
             <span className={(blocking ? "text-rose-700 font-medium" : "text-emerald-700") + " flex items-center gap-1"}>
               {blocking === 0 ? <Check size={12} /> : <X size={12} />}
-              {blocking === 0 ? "quiz tags resolve" : blocking + " blocking"}
+              {blocking === 0 ? "no blocking errors" : blocking + " blocking error(s)"}
             </span>
-            <span className="text-amber-700 flex items-center gap-1" title="Forward references, orphan names, late or unresolved mystery payoffs">
+            <span className="text-amber-700 flex items-center gap-1" title="Recorded forward references, recorded orphan names, late or unresolved mystery payoffs (curriculum warnings, not blocking)">
               <TriangleAlert size={12} /> {problems.forward.length} fwd · {problems.orphan.length} orphan · {latePayoffs} mystery
             </span>
           </span>
@@ -662,6 +664,7 @@ export default function Studio() {
                   verdict={verdictOf(selection.id)}
                   newNames={(doc.graph.nodes[selection.id] && doc.graph.nodes[selection.id].newNames) || []}
                   override={doc.graph.overrides[selection.id] || null}
+                  nameSeeds={teaching.nameSeeds}
                   edges={doc.graph.edges}
                   nodes={nodes}
                   flat={flat}
@@ -839,6 +842,15 @@ function StepInspector(props) {
     metaBits.push("Real talk: " + (step.meta.hasRealTalk ? "yes" : "missing"));
   }
   if (step.type === "model") metaBits.push("Recalls " + step.meta.conceptCount + " concepts in this lesson");
+  (step.meta.seeds || []).forEach(function (seed) {
+    metaBits.push(
+      "Seeds " + seed.name + " (" + (seed.seedKind === "named-only" ? "named only" : "seed meaning") + "): " +
+        (seed.meaning || "no meaning recorded") + " Full teaching " + (conceptLabel[seed.fullTeaching] || seed.fullTeaching || "nowhere") + "."
+    );
+  });
+  (step.meta.fullTeaching || []).forEach(function (seed) {
+    metaBits.push("Full teaching of " + seed.name + ", seeded at " + (conceptLabel[seed.seededAt] || seed.seededAt || "nowhere") + ".");
+  });
   if (step.meta.note) metaBits.push(step.meta.note);
   return (
     <div className="text-xs leading-relaxed">

@@ -20,6 +20,18 @@ export default function Outline(props) {
   const payoffByLesson = {};
   (payoffs || []).forEach(function (p) { payoffByLesson[p.lessonId] = p; });
 
+  // Seed vs full teaching, shown where each lands on the timeline.
+  function seedSummary(step) {
+    const bits = [];
+    ((step.meta && step.meta.seeds) || []).forEach(function (seed) {
+      bits.push((seed.seedKind === "named-only" ? "named-only " : "seed ") + seed.name);
+    });
+    ((step.meta && step.meta.fullTeaching) || []).forEach(function (seed) {
+      bits.push("full " + seed.name);
+    });
+    return bits.join(" · ");
+  }
+
   function refSummary(step) {
     const refs = step.refs || [];
     function targets(kind) {
@@ -103,9 +115,11 @@ export default function Outline(props) {
         const open = openLesson === null || openLesson === li;
         const lessonSteps = (steps || []).filter(function (s) { return s.lessonPos === li; });
         const payoff = payoffByLesson[lesson.id];
-        const warnCount = lessonSteps.reduce(function (acc, s) {
-          return acc + ((warningsByNode && warningsByNode[s.id]) || []).length;
-        }, 0);
+        const lessonProblems = lessonSteps.reduce(function (acc, s) {
+          return acc.concat((warningsByNode && warningsByNode[s.id]) || []);
+        }, []);
+        const warnCount = lessonProblems.length;
+        const errorCount = lessonProblems.filter(function (problem) { return problem.severity === "error"; }).length;
         return (
           <div key={lesson.id} className="mb-1.5">
             <button
@@ -126,7 +140,7 @@ export default function Outline(props) {
                 </span>
               )}
               {warnCount > 0 && (
-                <span className="text-amber-700 flex items-center gap-0.5 text-[9px] font-bold shrink-0" title={warnCount + " warning(s) in this lesson"}>
+                <span className={(errorCount ? "text-rose-700" : "text-amber-700") + " flex items-center gap-0.5 text-[9px] font-bold shrink-0"} title={errorCount + " error(s), " + (warnCount - errorCount) + " curriculum warning(s) in this lesson"}>
                   <TriangleAlert size={10} /> {warnCount}
                 </span>
               )}
@@ -135,7 +149,8 @@ export default function Outline(props) {
             {open &&
               lessonSteps.map(function (step) {
                 const warnings = (warningsByNode && warningsByNode[step.id]) || [];
-                const summary = refSummary(step);
+                const seeds = seedSummary(step);
+                const summary = [refSummary(step), seeds].filter(Boolean).join(" · ");
                 if (step.type === "concept") {
                   const ci = step.conceptIndex;
                   const item = items[step.id];
@@ -154,7 +169,7 @@ export default function Outline(props) {
                         (isSel ? "bg-indigo-50 text-cs-chip-ink ring-1 ring-indigo-300" : "hover:bg-cs-chip-soft hover:text-cs-chip-ink") +
                         (isOver ? " border-t-2 border-indigo-500" : "")
                       }
-                      title={warnings.length ? warnings.map(function (w) { return w.reason; }).join("\n") : item.heading}
+                      title={warnings.length ? warnings.map(function (w) { return w.reason; }).join("\n") : item.heading + (seeds ? "\n" + seeds : "")}
                     >
                       <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: VERDICTS[verdictOf(step.id)].color }} />
                       <span className={"text-[9px] font-code w-6 shrink-0 text-right " + (isSel ? "text-cs-chip-faint" : "text-cs-faint group-hover:text-cs-chip-faint")}>C{ci + 1}</span>
@@ -196,7 +211,7 @@ export default function Outline(props) {
                       (isStepSel ? "bg-indigo-50 text-cs-chip-ink ring-1 ring-indigo-300" : "hover:bg-cs-chip-soft hover:text-cs-chip-ink") +
                       (step.present ? "" : " opacity-60")
                     }
-                    title={warnings.length ? warnings.map(function (w) { return w.reason; }).join("\n") : step.title}
+                    title={warnings.length ? warnings.map(function (w) { return w.reason; }).join("\n") : step.title + (seeds ? "\n" + seeds : "")}
                   >
                     <span
                       className="text-[8.5px] font-bold uppercase tracking-wide shrink-0 w-[62px]"

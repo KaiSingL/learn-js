@@ -20,12 +20,21 @@ export default function ChecksPanel(props) {
   function ofKinds(kinds) {
     return problems.filter(function (p) { return kinds.indexOf(p.kind) !== -1; });
   }
-  const forward = ofKinds(["forward-ref"]);
+  const forward = ofKinds(["forward-ref", "use-before-seed"]);
   const orphan = ofKinds(["orphan-name"]);
   const quiz = ofKinds(["quiz-tag"]);
   const integrity = ofKinds(["broken-edge", "cycle", "stale-graph-entry"]);
+  const seedWarnings = problems.filter(function (p) { return p.kind.indexOf("seed-") === 0; });
+  const seedErrors = seedWarnings.filter(function (p) { return p.severity === "error"; });
+  const errorCount = problems.filter(function (p) { return p.severity === "error"; }).length;
+  const warningCount = problems.filter(function (p) { return p.severity === "warn"; }).length;
+  const seedInfos = teaching.infos || [];
+  const nameSeeds = teaching.nameSeeds || [];
   const teachingWarnings = problems.filter(function (p) {
-    return ["forward-ref", "orphan-name", "quiz-tag", "broken-edge", "cycle", "stale-graph-entry"].indexOf(p.kind) === -1;
+    return (
+      ["forward-ref", "use-before-seed", "orphan-name", "quiz-tag", "broken-edge", "cycle", "stale-graph-entry"].indexOf(p.kind) === -1 &&
+      p.kind.indexOf("seed-") !== 0
+    );
   });
   const lateOrUnresolved = (teaching.payoffs || []).filter(function (p) {
     return p.late || p.unresolved || p.moved;
@@ -35,7 +44,7 @@ export default function ChecksPanel(props) {
     <div className="text-sm">
       <h2 className="font-display text-xl font-bold">Discipline check</h2>
       <p className="text-[11px] text-cs-muted mt-0.5 leading-relaxed">
-        {all} concepts · {(teaching.steps || []).length} teaching steps · {problems.length} warning(s)
+        {all} concepts · {(teaching.steps || []).length} teaching steps · {errorCount} error(s) · {warningCount} curriculum warning(s) · {seedInfos.length} recorded allowed seed use(s)
         <br />
         <span style={{ color: "#059669" }}>{totals.ok} one-idea</span> ·{" "}
         <span style={{ color: "#0284c7" }}>{totals.consolidation} consolidation</span> ·{" "}
@@ -60,6 +69,48 @@ export default function ChecksPanel(props) {
             );
           })}
         </div>
+      </Section>
+
+      <Section
+        title="Seeded names: seed vs full teaching"
+        count={seedWarnings.length}
+        tone={seedErrors.length ? "bad" : seedWarnings.length ? "warn" : "good"}
+      >
+        {nameSeeds.length === 0 && (
+          <p className="text-[11px] text-cs-muted">No seeded names recorded. A recorded use before its full teaching reads as a forward reference.</p>
+        )}
+        {nameSeeds.map(function (seed) {
+          return (
+            <div key={seed.name} className="text-[11px] leading-snug text-cs-muted px-1 py-0.5">
+              <span className="font-code font-bold text-cs-ink">{seed.name}</span>{" "}
+              {seed.seedKind === "named-only" ? "named only" : "seed"} at {seed.seededAtLabel} → full teaching {seed.fullTeachingLabel}
+              <br />
+              <span className="text-cs-faint">
+                {seed.meaning || "no meaning recorded"} · {seed.recordedSeedUses} recorded allowed seed use(s)
+                {seed.recordedBeforeSeedUses ? " · " + seed.recordedBeforeSeedUses + " recorded use(s) before seed" : ""}
+                {seed.status === "content-gap" ? " · content gap" : ""}
+                {seed.status === "broken" ? " · broken seed record" : ""}
+              </span>
+            </div>
+          );
+        })}
+        {nameSeeds.length > 0 && (
+          <p className="text-[10px] text-cs-faint px-1">Counts are recorded uses only (concept edges and mystery usesNames), not a token scan: unrecorded uses in exercises, rules, quiz or sugar text are not counted.</p>
+        )}
+        {seedWarnings.map(function (p, i) {
+          return (
+            <ProblemRow key={"seed-warn-" + i} onClick={p.nodeId ? function () { onWarnClick(p.nodeId); } : undefined}>
+              <span className="font-mono text-[9px] text-cs-faint group-hover:text-cs-chip-faint">{p.kind}</span> {p.reason}
+            </ProblemRow>
+          );
+        })}
+        {seedInfos.map(function (info, i) {
+          return (
+            <ProblemRow key={"seed-info-" + i} onClick={info.nodeId ? function () { onWarnClick(info.nodeId); } : undefined}>
+              <span className="font-mono text-[9px] text-cs-faint group-hover:text-cs-chip-faint">{info.kind}</span> {info.reason}
+            </ProblemRow>
+          );
+        })}
       </Section>
 
       <Section title="Teaching structure" count={teachingWarnings.length} tone={teachingWarnings.length ? "warn" : "good"}>
@@ -107,7 +158,7 @@ export default function ChecksPanel(props) {
       </Section>
 
       <Section title="Forward references" count={forward.length} tone={forward.length ? "warn" : "good"}>
-        {forward.length === 0 && <p className="text-[11px] text-cs-muted">No name is used before its lesson. Clean.</p>}
+        {forward.length === 0 && <p className="text-[11px] text-cs-muted">No recorded name use sits before its lesson or its seed. Clean as recorded.</p>}
         {forward.map(function (p, i) {
           return (
             <ProblemRow key={i} onClick={function () { onWarnClick(p.nodeId); }}>
@@ -118,7 +169,7 @@ export default function ChecksPanel(props) {
       </Section>
 
       <Section title="Orphan names: never taught" count={orphan.length} tone={orphan.length ? "warn" : "good"}>
-        {orphan.length === 0 && <p className="text-[11px] text-cs-muted">Every used name has a homeland.</p>}
+        {orphan.length === 0 && <p className="text-[11px] text-cs-muted">Every recorded used name has a homeland.</p>}
         {orphan.map(function (p, i) {
           return (
             <ProblemRow key={i} onClick={function () { onWarnClick(p.nodeId); }}>
@@ -138,7 +189,7 @@ export default function ChecksPanel(props) {
       </Section>
 
       {integrity.length > 0 && (
-        <Section title="Graph integrity" count={integrity.length} tone="warn">
+        <Section title="Graph integrity" count={integrity.length} tone={integrity.some(function (p) { return p.severity === "error"; }) ? "bad" : "warn"}>
           {integrity.map(function (p, i) {
             return <ProblemRow key={i}>{p.reason}</ProblemRow>;
           })}
@@ -179,8 +230,10 @@ export default function ChecksPanel(props) {
         <p className="mt-1">
           Edits are not live: <b>Export merge file</b>, then{" "}
           <code className="font-code">npm run studio:merge concept-studio-export.json</code>, then refresh.
-          Mystery resolution, sugar previews and exercise practise are curated in concept-graph.json
-          (teaching section); edit them there, the merge remaps their concept ids when concepts move.
+          Mystery resolution, sugar previews, exercise practise and seeded names (seed vs full teaching)
+          are curated in concept-graph.json (teaching section); edit them there, the merge remaps their
+          concept ids when concepts move. Broken seed/edge records are errors and block validate/merge;
+          curriculum warnings do not.
         </p>
       </div>
     </div>
