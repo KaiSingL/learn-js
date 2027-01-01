@@ -813,29 +813,6 @@ export default function Playground({
             </div>
           )}
 
-          <div className="mt-3 grid gap-2 sm:grid-cols-3">
-            {[
-              {
-                title: "Isolated run",
-                body: "Console mode uses a dedicated worker and is terminated after 2.2s.",
-              },
-              {
-                title: "Rule checker",
-                body: "Tokenized, so strings and comments are ignored and positions are exact.",
-              },
-              {
-                title: "No build step",
-                body: "The site ships as one HTML file. The sandbox is created in the browser.",
-              },
-            ].map(function (card) {
-              return (
-                <div key={card.title} className="rounded-panel border border-line bg-card p-3">
-                  <div className="mono text-[10px] uppercase tracking-wide text-paper">{card.title}</div>
-                  <p className="mono mt-1 text-[10px] leading-[1.55] text-muted">{card.body}</p>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
 
