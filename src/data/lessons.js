@@ -266,19 +266,35 @@ console.log(alias === obj1);    // -> true, the same single reference`,
       {
         heading: "The sugar you'll meet: let and const",
         text: "Modern code declares names with let and const instead of var. Use let when = may later give the name a different value. Use const when = may not give the name a different value. const does not freeze an object: if the name reaches an object, properties inside that object may still change. Lesson 2 teaches the scope and reading rules for let and const.",
-        purpose: "Watch let re-point its binding, then watch const keep its binding while the object contents change.",
-        codeSugar: `let count = 1;
-count = 2;
-const box = { n: 1 };
-box.n = 7;
-console.log(count); // -> 2
-console.log(box.n); // -> 7, const locked the binding, not the object contents`,
-        code: `var count = 1;
-count = 2;
-var box = { n: 1 };
-box.n = 7;
-console.log(count); // -> 2
-console.log(box.n); // -> 7, = copied the reference, so the object still changes`,
+        purpose: "Compare var, let and const: which names may receive a different value, and what const still allows inside an object.",
+        codeSugar: `var oldCount = 1;
+oldCount = 2; // var: reassign allowed
+
+let newCount = 1;
+newCount = 2; // let: reassign allowed
+
+const limit = 3;
+// limit = 4; // TypeError: const binding cannot be re-pointed
+
+const box = { count: 1 };
+box.count = 2; // object contents can still change
+
+console.log(oldCount, newCount, limit, box.count);
+// -> 2 2 3 2`,
+        code: `var oldCount = 1;
+oldCount = 2; // var binding re-pointed
+
+var newCount = 1;
+newCount = 2; // let uses the same reassignable binding idea
+
+var limit = 3;
+// var cannot enforce const's no-reassign rule
+
+var box = { count: 1 };
+box.count = 2; // = copied the reference, so the object changes
+
+console.log(oldCount, newCount, limit, box.count);
+// -> 2 2 3 2`,
         check: {
           q: "You meet const user = { name: \"Ada\" }; user.name = \"Grace\"; in real code. Does it throw?",
           options: ["No, const locks the binding, not the object it references","Yes, const makes the object immutable","Yes, name is a reserved property","No, but name stays Ada"],
