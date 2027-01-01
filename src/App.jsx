@@ -16,6 +16,7 @@ import { readUnderlinePref, writeUnderlinePref } from "./lib/codeAid.js";
 import { clearLearningLoop } from "./lib/learningLoop.js";
 import { clearQuizStorage, QUIZ_RESET_EVENT } from "./lib/quizStorage.js";
 import { clearReadingStorage } from "./lib/readingPosition.js";
+import { clearExerciseCheckStorage } from "./lib/exerciseCheckStorage.js";
 import { useProgress } from "./lib/useProgress.js";
 import { isModalOpen } from "./lib/modalOwnership.js";
 
@@ -121,6 +122,7 @@ export default function App() {
       clearLearningLoop(window.localStorage);
       window.localStorage.removeItem("learnjs.lesson-step.v1");
       clearReadingStorage(window.localStorage);
+      clearExerciseCheckStorage(window.localStorage);
       window.dispatchEvent(new Event(QUIZ_RESET_EVENT));
     }
   }

@@ -12,6 +12,11 @@ import {
   getExerciseCheck,
   parseExerciseCheckResult,
 } from "../lib/exerciseChecks.js";
+import {
+  clearStoredExerciseCheck,
+  saveExerciseCheck,
+  storedExerciseCheck,
+} from "../lib/exerciseCheckStorage.js";
 import { navigate } from "../lib/router.js";
 import { applyEditorKey } from "../lib/editorIndent.js";
 import Icon from "./Icon.jsx";
@@ -92,8 +97,15 @@ export default function Playground({
   const [previewRun, setPreviewRun] = useState(0);
   const [previewGeneration, setPreviewGeneration] = useState(0);
   const [checkLessonId, setCheckLessonId] = useState(initial.checkLessonId || null);
-  const [checkResults, setCheckResults] = useState(null);
-  const [checkError, setCheckError] = useState(null);
+  const [initialCheck] = useState(function () {
+    try {
+      return storedExerciseCheck(window.localStorage, initial.checkLessonId, initial.code);
+    } catch (err) {
+      return null;
+    }
+  });
+  const [checkResults, setCheckResults] = useState(initialCheck ? initialCheck.results : null);
+  const [checkError, setCheckError] = useState(initialCheck ? initialCheck.error : null);
 
   const editorRef = useRef(null);
   const gutterRef = useRef(null);
@@ -103,6 +115,8 @@ export default function Playground({
   const startedRef = useRef(0);
   const lastRequestRef = useRef(0);
   const checkingRef = useRef(false);
+  const checkingCodeRef = useRef(null);
+  const checkingLessonRef = useRef(null);
   // Generation token for the in-flight run or answer check. Every edit,
   // request replacement, preset/reset/mode change and new run bumps it,
   // so a stale completion (queued worker message, preview event, the
@@ -165,8 +179,7 @@ export default function Playground({
       setLabel(request.label || "Custom code");
       setCheckLessonId(request.checkLessonId || null);
       setUndoCode(null);
-      setCheckResults(null);
-      setCheckError(null);
+      clearCheckState(request.checkLessonId || null);
       checkingRef.current = false;
       setLogs([]);
       setStatus("idle");
@@ -214,6 +227,14 @@ export default function Playground({
     [logs]
   );
 
+  function clearCheckState(lessonId) {
+    setCheckResults(null);
+    setCheckError(null);
+    try {
+      clearStoredExerciseCheck(window.localStorage, lessonId || checkLessonId);
+    } catch (err) {}
+  }
+
   // Every editor edit goes through here so a stale check result can
   // never survive a code change, whichever key produced the edit. An
   // in-flight run or answer check is stopped and invalidated too: its
@@ -228,8 +249,7 @@ export default function Playground({
       if (mode === "preview") setPreviewRun(0);
     }
     setCode(next);
-    setCheckResults(null);
-    setCheckError(null);
+    clearCheckState();
     setUndoCode(null);
   }
 
@@ -246,6 +266,15 @@ export default function Playground({
     } else if (event.type === "error") {
       if (checkingRef.current) {
         setCheckError(event.payload);
+        try {
+          saveExerciseCheck(
+            window.localStorage,
+            checkingLessonRef.current,
+            checkingCodeRef.current,
+            null,
+            event.payload
+          );
+        } catch (err) {}
       }
       setLogs(function (prev) {
         const next = prev.concat([{ kind: "error", text: event.payload }]);
@@ -269,6 +298,15 @@ export default function Playground({
       if (parsedCheck) {
         setCheckResults(parsedCheck);
         setCheckError(null);
+        try {
+          saveExerciseCheck(
+            window.localStorage,
+            checkingLessonRef.current,
+            checkingCodeRef.current,
+            parsedCheck,
+            null
+          );
+        } catch (err) {}
         return;
       }
       setLogs(function (prev) {
@@ -277,6 +315,15 @@ export default function Playground({
     } else if (event.type === "done") {
       if (checkingRef.current && event.timedOut) {
         setCheckError("The answer check timed out.");
+        try {
+          saveExerciseCheck(
+            window.localStorage,
+            checkingLessonRef.current,
+            checkingCodeRef.current,
+            null,
+            "The answer check timed out."
+          );
+        } catch (err) {}
       }
       checkingRef.current = false;
       setStatus(event.timedOut ? "timeout" : "done");
@@ -333,6 +380,8 @@ export default function Playground({
     setStatus("running");
     startedRef.current = Date.now();
     checkingRef.current = !!checkAnswer && !!exerciseCheck;
+    checkingCodeRef.current = checkingRef.current ? code : null;
+    checkingLessonRef.current = checkingRef.current ? checkLessonId : null;
     if (checkingRef.current) {
       setMode("console");
       setCheckResults(null);
@@ -379,8 +428,7 @@ export default function Playground({
     setLabel(next.label);
     changeCode(next.code);
     setCheckLessonId(next.checkLessonId || null);
-    setCheckResults(null);
-    setCheckError(null);
+    clearCheckState(next.checkLessonId || null);
     setLogs([]);
     setStatus("idle");
     setDuration(null);
@@ -397,8 +445,7 @@ export default function Playground({
     setCode(target.code);
     setLabel(target.label);
     setCheckLessonId(target.checkLessonId || null);
-    setCheckResults(null);
-    setCheckError(null);
+    clearCheckState(target.checkLessonId || null);
     setLogs([]);
     setStatus("idle");
     setDuration(null);
@@ -416,8 +463,7 @@ export default function Playground({
     invalidateRun();
     setCode(undoCode);
     setUndoCode(null);
-    setCheckResults(null);
-    setCheckError(null);
+    clearCheckState();
     setStatus("idle");
     setLogs([]);
     setPreviewRun(0);
