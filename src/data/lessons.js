@@ -265,8 +265,8 @@ console.log(alias === obj1);    // -> true, the same single reference`,
       },
       {
         heading: "The sugar you'll meet: let and const",
-        text: "Modern code declares names with let and const instead of var. The binding machine is this lesson's: a name bound to a value, = re-pointing it, objects reached through a reference. const only locks the binding, it cannot be re-pointed, while the object it points at can still change. Lesson 2 teaches where let and const bindings live; here, just recognize the spelling.",
-        purpose: "Watch var do the same binding job, including the reference const cannot lock.",
+        text: "Goal: recognize the two modern declaration spellings. let creates a binding you may re-point with =. const creates a binding you may not re-point. Neither spelling copies or freezes an object: a const binding can still reach an object whose contents change. Lesson 2 teaches where let and const bindings live and when they may be read.",
+        purpose: "Watch let re-point its binding, then watch const keep its binding while the object contents change.",
         codeSugar: `let count = 1;
 count = 2;
 const box = { n: 1 };
