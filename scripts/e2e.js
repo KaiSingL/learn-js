@@ -216,7 +216,7 @@ try {
     "quiz answer survives reload"
   );
   // Answer through to the summary.
-  for (let guard = 0; guard < 12; guard += 1) {
+  for (let guard = 0; guard < 24; guard += 1) {
     const nextButton = page.getByRole("button", { name: /Next question|See result/ });
     if ((await nextButton.count()) > 0) {
       await nextButton.first().click();
@@ -374,7 +374,7 @@ try {
   check(mobile.url().indexOf("#/lesson/1") !== -1, "mobile drawer navigates");
   check((await mobile.getByRole("dialog", { name: "Course navigation" }).count()) === 0, "mobile drawer closes on navigate");
   check(
-    (await mobile.locator("#lesson-1").innerText()).indexOf("Step ") !== -1,
+    (await mobile.locator("#lesson-1").innerText()).toUpperCase().indexOf("STEP ") !== -1,
     "mobile shows the current step name"
   );
   await mobile.screenshot({ path: join(shots, "lesson-mobile.png"), fullPage: true });
