@@ -31,7 +31,7 @@ console.log(cartOwner.name); // -> Grace, const locked the cartOwner binding, no
     },
     concepts: [
       {
-        heading: "var gives a name, = gives it a value",
+        heading: "`var` gives a name, `=` gives it a value",
         text: "var declares a name; = stores a value under that name. The name is not the value, it points at whatever was last assigned, and re-assignment simply re-points it.",
         purpose: "Watch the same name hold two values, one after the other.",
         code: `var age = 25;
