@@ -169,7 +169,7 @@ try {
   console.log("\nProgress");
   await goto("#/lesson/1");
   await page.waitForTimeout(300);
-  await page.getByRole("button", { name: "Go to My model", exact: true }).click();
+  await page.getByRole("button", { name: "Go to My note", exact: true }).click();
   await page.getByRole("button", { name: "Mark lesson complete" }).click();
   await page.waitForTimeout(200);
   check((await page.getByRole("button", { name: "Marked complete" }).count()) === 1, "lesson marks complete");
@@ -274,7 +274,7 @@ try {
   console.log("\nNext lesson from the final step");
   await goto("#/lesson/1");
   await page.waitForTimeout(500);
-  await page.getByRole("button", { name: "Go to My model", exact: true }).click();
+  await page.getByRole("button", { name: "Go to My note", exact: true }).click();
   await page.locator("#lesson-1").getByRole("button", { name: /Next lesson/ }).click();
   await page.waitForTimeout(500);
   check(page.url().indexOf("#/lesson/2") !== -1, "final step opens the next lesson", page.url());
