@@ -924,8 +924,28 @@ console.log(typeof plainObjectCopy); // -> object, callability did not make the 
         },
       },
       {
+        heading: "Same spelling, two storage places: var count and demoCounter.count",
+        text: "Lesson 1 wrote a property with object.name = value; here the object before the dot, demoCounter, is the function object from Concept 1. Inside the body, var count declares a binding in that call's scope (lesson 2): every call gets a fresh count, and only code in the body can name it. By contrast, demoCounter.count = 10 declares no variable, and there is no var demoCounter.count form: the assignment creates an ordinary property named count on the demoCounter object if it is missing, so reading demoCounter.count before that line gives undefined, and afterwards the property stays on demoCounter after the call returns, readable and writable by any code that can reach demoCounter.",
+        purpose: "Watch the local var count reset to 1 on every call while the demoCounter.count property keeps climbing.",
+        code: `function demoCounter() {
+  var count = 1;
+  demoCounter.count = demoCounter.count + 1;
+  return count;
+}
+console.log(demoCounter.count); // -> undefined, the property does not exist yet
+demoCounter.count = 10; // assignment creates the property on the function object
+console.log(demoCounter(), demoCounter.count); // -> 1 11, local count is fresh, property climbed
+console.log(demoCounter(), demoCounter.count); // -> 1 12, local count reset, property persisted`,
+        check: {
+          q: "After the code above, demoCounter.count = 100 runs, then console.log(demoCounter(), demoCounter.count) prints what?",
+          options: ["1 101, the var resets but the public property persists and increments", "100 101, the var and the property are the same storage", "1 100, the property resets with each call", "undefined 101, the local var hides the property"],
+          answer: 0,
+          why: "var count is a fresh binding inside each call, so demoCounter() returns 1 again. demoCounter.count is an ordinary public property on the function object: outside code set it to 100, then the body incremented that same property to 101.",
+        },
+      },
+      {
         heading: "State can live on the function object",
-        text: "A function's properties persist between calls, which makes the function itself a place for state. The classic counter increments counter.count on every call. It writes counter, the function's own name, not this: counter always points at this function object, while this is supplied by how the function is called, so a plain nextCount() call would not make this the counter. Lesson 4 teaches how this is chosen. Any code that can reach the function can also read, and overwrite, that state, because it is an ordinary property.",
+        text: "Now use that property as state: makeCounter creates the counter function, writes counter.count = 0 to create and initialise its count property (without that line, the first increment would read undefined), then returns counter. Inside the body it writes counter, the binding declared in makeCounter's scope and kept reachable by closure (lesson 2), not this: that binding reaches the same function object on every call, while this is supplied by how the function is called, so a plain nextCount() call would not make this the counter, and lesson 4 teaches how this is chosen. Because count is an ordinary property, any code that can reach the returned function can read it, and overwrite it.",
         purpose: "Watch a count climb across calls, and survive an outside overwrite.",
         code: `function makeCounter() {
   function counter() {
@@ -1030,9 +1050,9 @@ console.log(c.count);`,
     exercise:
       "Create makeCounter() that returns a function storing its call count on itself as fn.count and incrementing it each call. Use a function declaration only.",
 
-    notePrompt: "What does arguments hold that the declared parameters do not, and where can state live besides a variable?",
+    notePrompt: "What does arguments hold that the declared parameters do not, and how is a var binding different from a property on the function object?",
 
-    noteTerms: ["function object", "arguments", "array-like", "callability"],
+    noteTerms: ["function object", "arguments", "array-like", "callability", "var binding", "object property"],
 
     exerciseTask: "Create makeCounter() returning a function that stores its call count on itself as fn.count and increments it each call.",
 
@@ -1098,7 +1118,7 @@ console.log(toArray("a", "b").length); // -> 2`,
     checklist: [
       "Declare functions with the function keyword",
       "Use arguments instead of rest parameters",
-      "Remember a function is an object you can annotate",
+      "Tell a var binding from a property on the function object",
       "Return explicitly; a bare return gives undefined",
       "Know that declarations hoist and expressions do not",
     ],
@@ -1149,6 +1169,13 @@ console.log(toArray("a", "b").length); // -> 2`,
         answer: 0,
         why: "Functions are objects, so = copied the reference: alias and nextCount are two names for one function. Writing through either name changes the single shared object.",
         tests: "= copies the reference for objects and arrays",
+      },
+      {
+        q: "function demoCounter() { var count = 1; demoCounter.count = demoCounter.count + 1; return count; } demoCounter.count = 10; What does console.log(demoCounter(), demoCounter.count) print?",
+        options: ["1 11, the var is fresh each call and the property persists on demoCounter", "11 11, var count and demoCounter.count are one storage place", "1 10, the property is recreated inside each call", "undefined 11, a function cannot carry a count property"],
+        answer: 0,
+        why: "var count declares a binding in the call scope and starts at 1. demoCounter.count is a property on the function object: it was created by demoCounter.count = 10, survives the return, and the body increments it to 11.",
+        tests: "Same spelling, two storage places: var count and demoCounter.count",
       },
     ],
   },

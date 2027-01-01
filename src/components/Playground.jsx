@@ -862,9 +862,11 @@ export default function Playground({
               onClick={function () {
                 run(true);
                 // Check answer disables itself while running, which
-                // would drop focus on the body. Move it to Stop.
+                // would drop focus on the body. Move it to Stop without
+                // scrolling: Stop lives in the editor toolbar, far from
+                // the Console footer where Check answer now sits.
                 window.requestAnimationFrame(function () {
-                  if (runRef.current) runRef.current.focus();
+                  if (runRef.current) runRef.current.focus({ preventScroll: true });
                 });
               }}
               className={

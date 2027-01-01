@@ -212,14 +212,6 @@
         }
       ]
     },
-    "L3:5": {
-      "newNames": [
-        {
-          "name": "function expression",
-          "glossed": false
-        }
-      ]
-    },
     "L3:1": {
       "newNames": [
         {
@@ -239,9 +231,6 @@
           "glossed": false
         }
       ]
-    },
-    "L3:4": {
-      "newNames": []
     },
     "L4:0": {
       "newNames": [
@@ -981,6 +970,29 @@
           "glossed": true
         }
       ]
+    },
+    "L3:4": {
+      "newNames": [
+        {
+          "name": "var binding vs object property",
+          "glossed": false
+        },
+        {
+          "name": "property assignment creates a property",
+          "glossed": true
+        }
+      ]
+    },
+    "L3:5": {
+      "newNames": []
+    },
+    "L3:6": {
+      "newNames": [
+        {
+          "name": "function expression",
+          "glossed": false
+        }
+      ]
     }
   },
   "overrides": {
@@ -988,7 +1000,6 @@
     "L1:11": "consolidation",
     "L2:0": "consolidation",
     "L2:2": "consolidation",
-    "L3:4": "consolidation",
     "L4:4": "consolidation",
     "L5:4": "consolidation",
     "L9:0": "consolidation",
@@ -999,7 +1010,8 @@
     "L12:1": "consolidation",
     "L12:5": "consolidation",
     "L13:0": "consolidation",
-    "L13:1": "consolidation"
+    "L13:1": "consolidation",
+    "L3:5": "consolidation"
   },
   "edges": [
     {
@@ -1066,7 +1078,7 @@
       "source": "explicit"
     },
     {
-      "from": "L3:6",
+      "from": "L3:7",
       "to": "L7:0",
       "names": [
         "==="
@@ -1213,7 +1225,7 @@
         "sugarPreview": {
           "previews": [
             "L3:1",
-            "L3:6"
+            "L3:7"
           ],
           "source": "explicit",
           "note": "Arrow, rest and defaults replace arguments handling."
@@ -1221,10 +1233,11 @@
         "exercise": {
           "practises": [
             "L3:0",
-            "L3:4"
+            "L3:4",
+            "L3:5"
           ],
           "source": "explicit",
-          "note": "Counter state stored on the function object."
+          "note": "Tell a var binding from a property, then store counter state on the function object."
         }
       },
       "4": {

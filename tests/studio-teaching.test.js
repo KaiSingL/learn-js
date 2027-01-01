@@ -79,7 +79,7 @@ describe("graph migration v1 to v2", () => {
     // recorded extra equality uses, so its edge count grew past v1's.
     // Batch C splits added node entries for new split parts and dropped
     // one stale try/catch entry that sat on the L15 import/export concept.
-    expect(counts(GRAPH)).toEqual({ nodes: 100, edges: 14, newNames: 150, overrides: 16 });
+    expect(counts(GRAPH)).toEqual({ nodes: 101, edges: 14, newNames: 152, overrides: 16 });
     expect(Object.keys(GRAPH.teaching.lessons).length).toBe(16);
     // The stale L13:4 entry was dropped by the warning-fix remap.
     expect(GRAPH.nodes["L13:4"]).toBeUndefined();
@@ -97,7 +97,7 @@ describe("graph migration v1 to v2", () => {
       .sort();
     expect(equalityUses).toEqual([
       "L1:10 ===", "L1:2 ===", "L1:3 ===", "L1:5 ===", "L1:6 !==", "L1:6 ===",
-      "L1:7 !==", "L1:7 ===", "L1:9 ===", "L2:0 ===", "L3:6 ===", "L4:0 ===",
+      "L1:7 !==", "L1:7 ===", "L1:9 ===", "L2:0 ===", "L3:7 ===", "L4:0 ===",
     ]);
   });
 
@@ -199,7 +199,7 @@ describe("teachingChecks", () => {
     // or before the spend, a recorded sugar/mystery preview, or was
     // replaced with already-taught primitives.
     expect(result.problems).toEqual([]);
-    expect(result.codeNames.scannedFields).toBe(223);
+    expect(result.codeNames.scannedFields).toBe(224);
     expect(result.codeNames.warnings).toBe(0);
     expect(blockingProblems(result)).toEqual([]);
     for (const c of result.coverage) {
@@ -678,14 +678,14 @@ describe("studio CLI", () => {
     expect(out).toContain("mystery payoff:");
     expect(out).toContain("L1 C3");
     expect(out).toContain("L7 C3");
-    expect(out).toContain("351 teaching steps");
+    expect(out).toContain("354 teaching steps");
     expect(out).toContain("full step coverage in 16/16 lessons");
     expect(out).toContain("seeded name: === seed at L1 C2");
     expect(out).toContain("full teaching L7 C1");
     expect(out).toContain("seeded name: == named-only at L7 mystery");
     expect(out).toContain("14 recorded uses edges");
     expect(out).toContain("0 error(s), 0 curriculum warning(s)");
-    expect(out).toContain("0 code-name warning(s) from 223 scanned code fields");
+    expect(out).toContain("0 code-name warning(s) from 224 scanned code fields");
     expect(out).toContain("16 recorded allowed seed use(s)");
   });
 

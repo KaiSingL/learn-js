@@ -112,7 +112,7 @@ export var TEACHING_SEED = {
       "sugarPreview": {
         "previews": [
           "L3:1",
-          "L3:6"
+          "L3:7"
         ],
         "source": "explicit",
         "note": "Arrow, rest and defaults replace arguments handling."
@@ -120,10 +120,11 @@ export var TEACHING_SEED = {
       "exercise": {
         "practises": [
           "L3:0",
-          "L3:4"
+          "L3:4",
+          "L3:5"
         ],
         "source": "explicit",
-        "note": "Counter state stored on the function object."
+        "note": "Tell a var binding from a property, then store counter state on the function object."
       }
     },
     "4": {
