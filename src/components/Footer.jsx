@@ -6,9 +6,9 @@ import { navigate } from "../lib/router.js";
 export default function Footer() {
   return (
     <footer className="mt-16 border-t border-line pb-10 pt-10">
-      <div className="flex flex-col justify-between gap-6 lg:flex-row">
+      <div className="flex flex-col items-center gap-6 text-center">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             <span className="mono flex h-6 w-6 items-center justify-center bg-accent text-[12px] font-black text-black">
               R
             </span>
@@ -16,11 +16,11 @@ export default function Footer() {
               LEARN.JS, NO SUGAR, NO SHORTHAND
             </span>
           </div>
-          <p className="mono mt-2 max-w-[52ch] text-[11px] leading-[1.6] text-muted">
+          <p className="mono mx-auto mt-2 max-w-[52ch] text-[11px] leading-[1.6] text-muted">
             Built for engineers who debug transpiled code. Every lesson uses var, function and
             prototype. No arrow, no class, no magic.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={function () {

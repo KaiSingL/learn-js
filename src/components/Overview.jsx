@@ -31,8 +31,8 @@ export default function Overview({ progress }) {
 
   return (
     <div className="space-y-10 lg:space-y-16">
-      <section>
-        <div className="eyebrow mb-6 flex items-center gap-2">
+      <section className="flex flex-col items-center text-center">
+        <div className="eyebrow mb-6 flex items-center justify-center gap-2">
           <span className="rule" />
           Course 00: Overview
         </div>
@@ -56,7 +56,7 @@ export default function Overview({ progress }) {
           as if you wrote it.
         </p>
 
-        <div className="mt-8 grid max-w-[600px] grid-cols-3 gap-3">
+        <div className="mt-8 grid w-full max-w-[600px] grid-cols-3 gap-3 text-center">
           <div className="rounded-panel border border-line bg-card p-4">
             <div className="mono text-[22px] font-bold leading-none lg:text-[26px]">{LESSONS.length}</div>
             <div className="mono mt-2 text-[10px] uppercase leading-[1.2] tracking-[0.06em] text-muted">
@@ -79,7 +79,7 @@ export default function Overview({ progress }) {
           </div>
         </div>
 
-        <div className="mt-4 max-w-[600px] rounded-panel border border-line bg-card p-4">
+        <div className="mt-4 w-full max-w-[600px] rounded-panel border border-line bg-card p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
               <div
