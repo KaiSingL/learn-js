@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { lintSource, summarize } from "../lib/lint.js";
 import { navigate } from "../lib/router.js";
+import { applyEditorKey } from "../lib/editorIndent.js";
 import Icon from "./Icon.jsx";
 import { PageHeader, Pill } from "./PageHeader.jsx";
 
@@ -108,6 +109,9 @@ names.forEach((n) => console.log(n));
                 value={source}
                 onChange={function (event) {
                   setSource(event.target.value);
+                }}
+                onKeyDown={function (event) {
+                  applyEditorKey(event, source, setSource);
                 }}
                 spellCheck={false}
                 autoCapitalize="off"

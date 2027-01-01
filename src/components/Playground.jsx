@@ -13,6 +13,7 @@ import {
   parseExerciseCheckResult,
 } from "../lib/exerciseChecks.js";
 import { navigate } from "../lib/router.js";
+import { applyEditorKey } from "../lib/editorIndent.js";
 import Icon from "./Icon.jsx";
 import Tooltip from "./Tooltip.jsx";
 import { PageHeader, Pill } from "./PageHeader.jsx";
@@ -347,18 +348,7 @@ export default function Playground({
       run();
       return;
     }
-    if (event.key === "Tab") {
-      event.preventDefault();
-      const editor = event.currentTarget;
-      const start = editor.selectionStart;
-      const end = editor.selectionEnd;
-      const next = code.slice(0, start) + "  " + code.slice(end);
-      setCode(next);
-      window.requestAnimationFrame(function () {
-        editor.selectionStart = start + 2;
-        editor.selectionEnd = start + 2;
-      });
-    }
+    applyEditorKey(event, code, setCode);
   }
 
   const statusLabel =
@@ -487,7 +477,7 @@ export default function Playground({
       </div>
 
       <p className="mono mb-4 text-[10.5px] leading-[1.5] text-muted">
-        {note} <span className="text-muted/50">· Ctrl/Cmd+Enter to run · Tab inserts two spaces</span>
+        {note} <span className="text-muted/50">· Ctrl/Cmd+Enter to run · Enter keeps indentation · Tab indents</span>
       </p>
 
       <div className={"grid gap-3 " + (embedded ? "xl:grid-cols-2" : "lg:grid-cols-2")}>
