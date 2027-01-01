@@ -27,7 +27,7 @@ itemsInCart = 2;
 const cartOwner = { name: "Ada" };
 cartOwner.name = "Grace";
 console.log(itemsInCart); // -> 2
-console.log(cartOwner.name); // -> Grace, const locked the name, not the object`,
+console.log(cartOwner.name); // -> Grace, const locked the cartOwner binding, not the object contents`,
     },
     concepts: [
       {
