@@ -250,6 +250,10 @@ describe("presentation cascade and studio awareness", function () {
     );
     expect(lessonCard).toContain("onPrimaryChange={exercisePrimary}");
     expect(lessonCard).not.toContain('step.id === "exercise" || step.id === "quiz"');
+    const quiz = readFileSync(new URL("../src/components/Quiz.jsx", import.meta.url), "utf8");
+    // Bottom Next: My note stays clickable but quiet until the whole
+    // Final check is answered; only then may it turn accent.
+    expect(quiz).toContain("(!answered ||");
   });
 
   test("diagram mount failures fall back and the zoom area is focusable", function () {

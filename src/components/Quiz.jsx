@@ -197,13 +197,17 @@ export default function Quiz({
 
   // The accent Next question button exists only once the visible
   // question is answered. Report that so the lesson's bottom Next is
-  // demoted exactly while this step carries its own accent primary,
-  // and stays accent on the unanswered question and the summary.
+  // demoted while this step carries its own accent primary. It also
+  // stays demoted until every question is answered: Next: My note is
+  // still clickable, but it should not hint that leaving is the
+  // suggested move before the check is complete. Once complete, the
+  // summary lets bottom Next become the accent primary again.
   const visibleItem = visibleIndexes.length > 0 ? items[visibleIndexes[0]] : null;
   const hasAccentPrimary =
     oneAtATime &&
-    visibleItem !== null &&
-    pickedOptionIndex(visibleItem, picked[questionKey(visibleItem)]) !== -1;
+    (!answered ||
+      (visibleItem !== null &&
+        pickedOptionIndex(visibleItem, picked[questionKey(visibleItem)]) !== -1));
   useEffect(
     function () {
       if (!onPrimaryChange) return undefined;
