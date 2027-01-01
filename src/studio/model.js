@@ -1,5 +1,5 @@
 // Pure model for the Concept Studio: identity, verdicts, order checks.
-// No React, no DOM, no Node APIs — shared by the studio page, the CLI and tests.
+// No React, no DOM, no Node APIs, shared by the studio page, the CLI and tests.
 //
 // Identity scheme: a concept's id is "L{lessonId}:{index}" where index is the
 // concept's position in its lesson AT LOAD TIME (its "origin"). Moving and
@@ -39,16 +39,16 @@ export function flatten(lessons) {
 // ---------------------------------------------------------------------------
 // Verdicts
 //
-// newNames: array of { name, glossed } — a "core" name is a genuinely new
+// newNames: array of { name, glossed }, a "core" name is a genuinely new
 // idea the section teaches; a "glossed" name rides along with a one-line
 // explanation and gets its real treatment later (or nowhere).
 
 export var VERDICTS = {
   unmarked: { key: "unmarked", label: "Unmarked", color: "#64748b", hint: "No new-name list recorded yet." },
-  ok: { key: "ok", label: "1 new idea", color: "#059669", hint: "Exactly one core new name — the clean shape." },
-  consolidation: { key: "consolidation", label: "0 new — consolidation", color: "#0284c7", hint: "Pure combination of earlier concepts, by design." },
+  ok: { key: "ok", label: "1 new idea", color: "#059669", hint: "Exactly one core new name, the clean shape." },
+  consolidation: { key: "consolidation", label: "0 new: consolidation", color: "#0284c7", hint: "Pure combination of earlier concepts, by design." },
   heavy: { key: "heavy", label: "1 idea, heavy names", color: "#d97706", hint: "One core idea with glossed names riding along." },
-  violation: { key: "violation", label: "2+ new ideas", color: "#e11d48", hint: "Multiple core new names in one section — split it." },
+  violation: { key: "violation", label: "2+ new ideas", color: "#e11d48", hint: "Multiple core new names in one section, split it." },
 };
 
 export function computeVerdict(newNames, override) {
@@ -74,7 +74,7 @@ export function computeVerdict(newNames, override) {
 // An edge { from, to, names } says: concept `from` USES the names that
 // concept `to` teaches. `to: null` marks a name that no concept teaches.
 // A forward reference is an edge whose teacher comes AFTER its user in the
-// current global order — a name used before its lesson.
+// current global order, a name used before its lesson.
 
 export function edgeErrors(edges, flat) {
   var byId = {};
@@ -100,7 +100,7 @@ export function edgeErrors(edges, flat) {
         edge: edge,
         user: user,
         reason:
-          (edge.names || []).join(", ") + " used here but no concept teaches it — give it a homeland or fold it into this section's own list.",
+          (edge.names || []).join(", ") + " used here but no concept teaches it, give it a homeland or fold it into this section's own list.",
       });
       continue;
     }
@@ -156,7 +156,7 @@ export function findCycles(edges) {
 }
 
 // ---------------------------------------------------------------------------
-// Quiz tags — mirrors tests/content.test.js exactly: a quiz item's `tests`
+// Quiz tags, mirrors tests/content.test.js exactly: a quiz item's `tests`
 // must name a concept heading taught in the same or an earlier lesson.
 // `lessons` is the CURRENT (possibly rearranged) lesson array.
 
@@ -177,7 +177,7 @@ export function quizTagErrors(lessons) {
           quizIndex: q,
           tag: tag,
           reason:
-            "Lesson " + lesson.id + " quiz " + (q + 1) + " tests \"" + tag + "\" — not taught in this or an earlier lesson.",
+            "Lesson " + lesson.id + " quiz " + (q + 1) + " tests \"" + tag + "\", not taught in this or an earlier lesson.",
         });
       }
     }
@@ -584,13 +584,20 @@ export function flattenTeaching(lessons, options) {
     push({
       id: "L" + lesson.id + ":exercise",
       type: "exercise",
-      title: lesson.exercise ? String(lesson.exercise).split(". ")[0] : "Exercise (missing)",
-      present: Boolean(lesson.exercise),
+      title: lesson.exerciseTask
+        ? String(lesson.exerciseTask)
+        : lesson.exercise
+          ? String(lesson.exercise).split(". ")[0]
+          : "Exercise (missing)",
+      present: Boolean(lesson.exerciseTask || lesson.exercise),
       refs: exerciseMeta ? refList("practises", exerciseMeta.practises, exerciseMeta.source) : [],
       meta: {
         hasMetadata: Boolean(exerciseMeta),
         note: exerciseMeta ? exerciseMeta.note || null : null,
         hasStarter: Boolean(lesson.starter),
+        hasTask: Boolean(lesson.exerciseTask),
+        constraintCount: Array.isArray(lesson.exerciseConstraints) ? lesson.exerciseConstraints.length : 0,
+        hasDoneWhen: Boolean(lesson.exerciseDoneWhen || lesson.exerciseDone),
         solutionCount: solutions.length,
         solutionTitles: solutions.map(function (s) { return s.title; }),
         hasChecker: Boolean(checkerIds[lesson.id]),
@@ -622,10 +629,14 @@ export function flattenTeaching(lessons, options) {
     push({
       id: "L" + lesson.id + ":model",
       type: "model",
-      title: "My note: say it in your own words",
+      title: lesson.notePrompt ? "My note: " + lesson.notePrompt : "My note: say it in your own words",
       present: lesson.hasModel !== false,
       refs: refList("recalls", lessonConceptIds, "inferred"),
-      meta: { conceptCount: lessonConceptIds.length },
+      meta: {
+        conceptCount: lessonConceptIds.length,
+        notePrompt: lesson.notePrompt || lesson.modelPrompt || null,
+        noteTerms: Array.isArray(lesson.noteTerms || lesson.keyTerms) ? (lesson.noteTerms || lesson.keyTerms).slice() : [],
+      },
     });
   });
   return steps;
@@ -996,7 +1007,7 @@ export function teachingChecks(lessons, graph, options) {
     }
     if (step.type === "exercise") {
       if (!step.present) {
-        add("exercise-missing", "warn", step.lessonId, step.id, lessonLabel + " has no exercise.");
+        add("exercise-missing", "warn", step.lessonId, step.id, lessonLabel + " has no exercise task or exercise text.");
       } else {
         if (!step.meta.hasMetadata || step.refs.length === 0) {
           add("exercise-no-practises", "warn", step.lessonId, step.id, lessonLabel + " exercise records no concept it practises.");

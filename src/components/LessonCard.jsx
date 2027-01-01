@@ -1,17 +1,58 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Prose } from "../lib/proseCode.jsx";
 import CodeBlock from "./CodeBlock.jsx";
 import Playground from "./Playground.jsx";
-import { ProgressBar } from "./PageHeader.jsx";
 import { ConceptStep } from "./Concepts.jsx";
 import Icon from "./Icon.jsx";
 import { MyModel, MysteryPrediction, scheduleWrongAnswer } from "./LearningLoop.jsx";
 import Quiz from "./Quiz.jsx";
+import { isModalOpen } from "../lib/modalOwnership.js";
+import { groupRules } from "../lib/rulesGrouping.js";
+
+// Split the exercise brief into task, constraints and a done-when line.
+// Explicit data fields win when present; otherwise sentences are grouped
+// generically: first sentence is the task, restriction sentences become
+// constraints, the rest stays with the task.
+function parseExercise(lesson) {
+  if (lesson.exerciseTask || lesson.exerciseConstraints || lesson.exerciseDoneWhen || lesson.exerciseDone) {
+    return {
+      task: lesson.exerciseTask || lesson.exercise,
+      constraints: Array.isArray(lesson.exerciseConstraints)
+        ? lesson.exerciseConstraints
+        : lesson.exerciseConstraints
+          ? [lesson.exerciseConstraints]
+          : [],
+      done: Array.isArray(lesson.exerciseDoneWhen)
+        ? lesson.exerciseDoneWhen.join(" ")
+        : lesson.exerciseDoneWhen ||
+          lesson.exerciseDone ||
+        "Your code runs clean and Check answer passes every hidden test.",
+    };
+  }
+  const sentences = String(lesson.exercise || "")
+    .split(/(?<=[.!?])\s+(?=[A-Z(])/)
+    .map(function (sentence) {
+      return sentence.trim();
+    })
+    .filter(Boolean);
+  const restriction =
+    /^(do not|don't|only|must|never|avoid)\b|\buse only\b|\bonly (var|function|===|==)\b/i;
+  const taskParts = [];
+  const constraints = [];
+  sentences.forEach(function (sentence, index) {
+    if (index > 0 && restriction.test(sentence)) constraints.push(sentence);
+    else taskParts.push(sentence);
+  });
+  return {
+    task: taskParts.join(" "),
+    constraints,
+    done: "Your code runs clean and Check answer passes every hidden test.",
+  };
+}
 
 export default function LessonCard({
   lesson,
   expanded,
-  onToggle,
   progress,
   onPlayground,
   onNavigate,
@@ -21,6 +62,10 @@ export default function LessonCard({
   totalCount,
 }) {
   const [showSolutions, setShowSolutions] = useState(false);
+  // Whether the visible step currently carries its own accent primary
+  // action, reported by the step itself (Check answer, Next question,
+  // Save my note) as that state changes.
+  const [stepHasPrimary, setStepHasPrimary] = useState(false);
   const bodyRef = useRef(null);
   const steps = [
     { id: "mystery", label: "Mystery" },
@@ -34,7 +79,7 @@ export default function LessonCard({
     .concat([
       { id: "exercise", label: "Exercise" },
       { id: "rules", label: "Rules" },
-      { id: "quiz", label: "Check" },
+      { id: "quiz", label: "Final check" },
       { id: "model", label: "My note" },
     ]);
   const [stepIndex, setStepIndex] = useState(function () {
@@ -48,6 +93,29 @@ export default function LessonCard({
     }
   });
   const step = steps[Math.min(stepIndex, steps.length - 1)];
+  const stepIdRef = useRef(step.id);
+  stepIdRef.current = step.id;
+  // Step-scoped primary reporting: a step being unmounted reports
+  // false from its effect cleanup, which must not overwrite the
+  // incoming step's report when both land in the same commit.
+  const reportPrimary = useCallback(function (stepId, value) {
+    if (stepIdRef.current === stepId) setStepHasPrimary(value);
+  }, []);
+  const exercisePrimary = useCallback(
+    function (value) { reportPrimary("exercise", value); },
+    [reportPrimary]
+  );
+  const quizPrimary = useCallback(
+    function (value) { reportPrimary("quiz", value); },
+    [reportPrimary]
+  );
+  const modelPrimary = useCallback(
+    function (value) { reportPrimary("model", value); },
+    [reportPrimary]
+  );
+  // Full lesson header only on the first step; after that it collapses to
+  // one line so the step content owns the viewport.
+  const collapsedHeader = expanded && stepIndex > 0;
 
   function goToStep(nextIndex) {
     const clamped = Math.min(Math.max(nextIndex, 0), steps.length - 1);
@@ -66,6 +134,7 @@ export default function LessonCard({
     function () {
       if (!expanded) return undefined;
       function onKeyDown(event) {
+        if (isModalOpen()) return;
         const tag = event.target && event.target.tagName;
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
         if (event.key === "ArrowRight") goToStep(stepIndex + 1);
@@ -84,6 +153,13 @@ export default function LessonCard({
   const firstLine = lesson.concepts
     ? lesson.concepts[0].heading
     : lesson.realCode.split("\n")[0];
+  const exerciseBrief = parseExercise(lesson);
+  const ruleGroups = groupRules(lesson.checklist);
+  // One accent primary per screen: while the step carries its own
+  // accent primary the bottom Next demotes to a quiet bordered
+  // button; the moment it does not (quiz question unanswered, note
+  // saved, exercise code blocked) the bottom Next is the accent
+  // primary again. Its label still names the destination either way.
 
   return (
     <article
@@ -91,60 +167,60 @@ export default function LessonCard({
       data-reading-anchor
       className={
         "group flex h-full min-h-0 flex-col overflow-hidden border-y bg-card transition-colors sm:rounded-card sm:border " +
-        (expanded ? "border-accent/30" : "border-line hover:border-line/80")
+        (expanded ? "border-line" : "border-line hover:border-line/80")
       }
     >
-      <div className="flex w-full shrink-0 items-center justify-between gap-3 px-3 py-1.5 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
-        <div className="flex min-w-0 gap-3 sm:gap-4 lg:gap-5">
+      <div
+        className={
+          "flex w-full shrink-0 items-start justify-between gap-3 px-4 sm:px-6 lg:px-8 " +
+          (collapsedHeader ? "py-2.5" : "py-4 sm:py-5")
+        }
+      >
+        <div className="flex min-w-0 gap-3 sm:gap-4">
           <span
             className={
-              "mono hidden h-fit shrink-0 sm:flex items-center rounded border px-2 py-1.5 text-[12px] font-bold leading-none " +
-              (expanded
-                ? "border-accent bg-accent text-black"
-                : done
-                  ? "border-good/30 bg-good/10 text-good"
-                  : "border-line bg-card2 text-muted")
+              "mono hidden h-fit shrink-0 items-center rounded border px-2 py-1.5 text-[12px] font-bold leading-none sm:flex " +
+              (done
+                ? "border-good/40 text-good"
+                : "border-line bg-card2 text-muted")
             }
           >
             {String(lesson.id).padStart(2, "0")}
           </span>
           <span className="min-w-0">
-            <span className="flex flex-wrap items-center gap-2">
-              <span className="text-[13px] font-semibold sm:text-[15px] leading-[1.25] sm:text-[15px] lg:text-[16px]">
-                {lesson.title}
+            {!collapsedHeader ? (
+              <span className="eyebrow mb-1.5 block">
+                Lesson {lesson.id}
+                {lesson.sugarReplaces ? " · Sugar: " + lesson.sugarReplaces : ""}
+                {done ? " · Complete" : ""}
               </span>
-              <span className="mono hidden rounded-full border border-line bg-card2 px-2 py-0.5 md:inline-flex text-[9.5px] uppercase tracking-wide text-muted">
-                {lesson.sugarReplaces}
+            ) : null}
+            <span
+              className={
+                "block font-semibold leading-[1.25] tracking-[-0.01em] text-paper " +
+                (collapsedHeader
+                  ? "truncate text-[15px]"
+                  : "text-[21px] sm:text-[26px]")
+              }
+            >
+              {lesson.title}
+            </span>
+            {!collapsedHeader ? (
+              <span className="lesson-prose-sm mt-2 block text-muted">
+                <Prose text={lesson.goal} />
               </span>
-              {lesson.tier === 1 ? (
-                <span className="mono hidden items-center gap-1 rounded-full border border-accent/30 sm:inline-flex bg-accent/10 px-2 py-0.5 text-[9.5px] uppercase tracking-wide text-accent">
-                  tier 1 · hidden default
-                </span>
-              ) : null}
-              {done ? (
-                <span className="mono hidden items-center gap-1 rounded-full border border-good/30 sm:inline-flex bg-good/10 px-2 py-0.5 text-[9.5px] uppercase tracking-wide text-good">
-                  <Icon name="check" size={10} />
-                  complete
-                </span>
-              ) : null}
-            </span>
-            <span className="mt-1.5 hidden text-[12.5px] leading-[1.65] text-muted sm:block">
-              <Prose text={lesson.goal} />
-            </span>
+            ) : null}
           </span>
         </div>
         {totalCount ? (
-          <div className="flex w-[92px] shrink-0 items-center gap-2 sm:w-[150px]" aria-label={"Lesson " + lesson.id + " of " + totalCount + ", " + completedCount + " completed"}>
-            <ProgressBar value={completedCount} total={totalCount} label="Lessons completed" />
-            <span className="mono shrink-0 text-[10px] text-muted">
-              {completedCount}/{totalCount}
-            </span>
-          </div>
+          <span className="sr-only">
+            Lesson {lesson.id} of {totalCount}, {completedCount} completed
+          </span>
         ) : null}
       </div>
 
       {!expanded ? (
-        <div className="px-5 pb-4 lg:px-6">
+        <div className="px-4 pb-4 sm:px-6 lg:px-8">
           <div className="mono overflow-hidden text-ellipsis whitespace-nowrap rounded-md border border-line bg-card2 px-3 py-2 text-[11.5px] text-muted">
             {firstLine}
           </div>
@@ -154,13 +230,13 @@ export default function LessonCard({
           id={"lesson-body-" + lesson.id}
           className="anim-fade-in flex min-h-0 flex-1 flex-col border-t border-line bg-card"
         >
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2 sm:p-5 lg:p-6">
-            <div className="mb-2 shrink-0 sm:mb-4">
-              <div className="mb-2 hidden items-center justify-between gap-3 sm:flex">
-                <div className="mono text-[10px] uppercase tracking-[0.14em] text-muted">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col px-4 sm:px-6 lg:px-8">
+            <div className="shrink-0 pt-3 sm:pt-4">
+              <div className="mb-1 flex items-center justify-between gap-3">
+                <div className="mono text-[11px] uppercase tracking-[0.14em] text-muted">
                   Step {stepIndex + 1} of {steps.length} · {step.label}
                 </div>
-                <div className="mono hidden text-[10px] text-muted sm:block">← → to move</div>
+                <div className="mono hidden text-[11px] text-muted sm:block">← → to move</div>
               </div>
               <div className="flex gap-1" aria-label="Lesson steps">
                 {steps.map(function (item, index) {
@@ -171,222 +247,283 @@ export default function LessonCard({
                       title={item.label}
                       aria-label={"Go to " + item.label}
                       aria-current={index === stepIndex ? "step" : undefined}
-                      onClick={function () { goToStep(index); }}
-                      className={
-                        "h-1.5 min-w-0 flex-1 rounded-full transition-colors " +
-                        (index === stepIndex
-                          ? "bg-accent"
-                          : index < stepIndex
-                            ? "bg-good/60"
-                            : "bg-line hover:bg-muted/50")
-                      }
-                    />
+                      onClick={function () {
+                        goToStep(index);
+                      }}
+                      className="flex h-6 min-w-0 flex-1 items-center"
+                    >
+                      <span
+                        className={
+                          "block h-1.5 w-full rounded-full transition-colors " +
+                          (index === stepIndex
+                            ? "bg-accent"
+                            : index < stepIndex
+                              ? "bg-paper/50"
+                              : "bg-line")
+                        }
+                      />
+                    </button>
                   );
                 })}
               </div>
             </div>
 
-            <div ref={bodyRef} className="scrollbar-auto-hide min-h-0 flex-1 scrollbar-auto-hide overflow-y-auto pr-1">
-            {step.id === "mystery" ? <MysteryPrediction lesson={lesson} /> : null}
+            <div
+              ref={bodyRef}
+              className="scrollbar-auto-hide min-h-0 flex-1 overflow-y-auto pb-6 pt-2"
+            >
+              {step.id === "mystery" ? <MysteryPrediction lesson={lesson} /> : null}
 
-            {step.id === "sugar" ? (
-              <div className="space-y-5">
+              {step.id === "sugar" ? (
                 <div>
-                  <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">Goal</div>
-                  <p className="text-[14px] leading-[1.85] text-paper/80">
+                  <div className="eyebrow mb-3">Sugar first</div>
+                  <h3 className="max-w-[36ch] text-[20px] font-semibold leading-[1.35] text-paper sm:text-[22px]">
+                    How you will use it
+                  </h3>
+                  <p className="lesson-prose mt-3">
                     <Prose text={lesson.intro} />
                   </p>
-                </div>
-                {lesson.sugarPreview ? (
-                  <div>
-                    <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">
-                      Sugar first: how you'll use it
-                    </div>
-                    <p className="mb-3 text-[14px] leading-[1.85] text-paper/80">
-                      <Prose text={lesson.sugarPreview.text} />
-                    </p>
-                    <CodeBlock
-                      label="Everyday spelling: preview only; the concepts take it apart one by one"
-                      code={lesson.sugarPreview.code}
-                      runnable={false}
-                    />
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-
-            {step.conceptIndex !== undefined ? (
-              <ConceptStep
-                concept={lesson.concepts[step.conceptIndex]}
-                index={step.conceptIndex}
-                total={lesson.concepts.length}
-                lessonId={lesson.id}
-                onPlayground={onPlayground}
-              />
-            ) : null}
-
-            {step.id === "exercise" ? (
-            <div
-              id={"lesson-" + lesson.id + "-exercise"}
-              data-reading-anchor
-              className="bg-card p-1 sm:p-2"
-            >
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  <span className="mono text-[11px] font-semibold uppercase tracking-[0.12em]">
-                    Exercise
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={function () {
-                    setShowSolutions(function (value) {
-                      return !value;
-                    });
-                  }}
-                  className="mono text-[10px] uppercase tracking-wide text-accent transition-opacity hover:opacity-80"
-                  aria-expanded={showSolutions}
-                >
-                  {showSolutions ? "Hide solution" : "Show solution"}
-                </button>
-              </div>
-              <p className="mono text-[12px] leading-[1.8] text-paper/80">{lesson.exercise}</p>
-              <Playground
-                embedded={true}
-                initialCode={lesson.starter}
-                initialLabel={"Lesson " + lesson.id + " exercise"}
-                initialCheckLessonId={lesson.id}
-                storageKey={"learnjs.exercise-code.v1." + lesson.id}
-              />
-
-              {showSolutions ? (
-                <div className="mt-4 space-y-3 border-t border-line pt-4">
-                  {lesson.solutions.map(function (solution, index) {
-                    return (
-                      <div key={solution.title}>
-                        <div className="flex items-center gap-2">
-                          <span className="mono text-[10px] uppercase tracking-wide text-accent">
-                            Solution {index + 1}
-                          </span>
-                          <span className="text-[11.5px] font-medium text-paper/90">
-                            {solution.title}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-[11.5px] leading-[1.75] text-muted">
-                          <Prose text={solution.note} />
-                        </p>
+                  {lesson.sugarPreview ? (
+                    <div className="mt-6">
+                      <p className="lesson-prose">
+                        <Prose text={lesson.sugarPreview.text} />
+                      </p>
+                      <div className="mt-4">
                         <CodeBlock
-                          code={solution.code}
-                          label={"lesson " + lesson.id + " · solution " + (index + 1)}
-                          onPlayground={onPlayground}
+                          kindLabel="Sugar"
+                          code={lesson.sugarPreview.code}
+                          runnable={false}
+                          minimal
                         />
+                      </div>
+                      <p className="lesson-prose-sm mt-3 text-muted">
+                        Preview only. The concepts take this spelling apart one by one.
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {step.conceptIndex !== undefined ? (
+                <ConceptStep
+                  concept={lesson.concepts[step.conceptIndex]}
+                  index={step.conceptIndex}
+                  total={lesson.concepts.length}
+                  lessonId={lesson.id}
+                  onPlayground={onPlayground}
+                />
+              ) : null}
+
+              {step.id === "exercise" ? (
+                <div id={"lesson-" + lesson.id + "-exercise"} data-reading-anchor>
+                  <div className="eyebrow mb-3">Exercise</div>
+                  <h3 className="lesson-prose text-[17px] font-semibold leading-[1.5] text-paper">
+                    <Prose text={exerciseBrief.task} />
+                  </h3>
+                  {exerciseBrief.constraints.length > 0 ? (
+                    <div className="mt-4">
+                      <div className="eyebrow mb-2">Constraints</div>
+                      <ul className="max-w-[65ch] space-y-1.5">
+                        {exerciseBrief.constraints.map(function (constraint) {
+                          return (
+                            <li
+                              key={constraint}
+                              className="flex gap-2.5 text-[14px] leading-[1.7] text-paper/85"
+                            >
+                              <span aria-hidden="true" className="text-muted">
+                                –
+                              </span>
+                              <span>
+                                <Prose text={constraint} />
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  ) : null}
+                  <p className="lesson-prose-sm mt-4 text-muted">
+                    <span className="font-semibold text-paper">Done when:</span>{" "}
+                    {exerciseBrief.done}
+                  </p>
+
+                  <Playground
+                    embedded={true}
+                    onPrimaryChange={exercisePrimary}
+                    initialCode={lesson.starter}
+                    initialLabel={"Lesson " + lesson.id + " exercise"}
+                    initialCheckLessonId={lesson.id}
+                    storageKey={"learnjs.exercise-code.v1." + lesson.id}
+                  />
+
+                  <div className="mt-6 border-t border-line pt-4">
+                    <button
+                      type="button"
+                      onClick={function () {
+                        setShowSolutions(function (value) {
+                          return !value;
+                        });
+                      }}
+                      className="text-[13px] font-medium text-muted underline decoration-line underline-offset-4 transition-colors hover:text-paper"
+                      aria-expanded={showSolutions}
+                    >
+                      {showSolutions ? "Hide solution" : "Show solution"}
+                    </button>
+                    {showSolutions ? (
+                      <div className="mt-5 space-y-8">
+                        {lesson.solutions.map(function (solution, index) {
+                          return (
+                            <div key={solution.title}>
+                              <div className="eyebrow mb-1.5">Solution {index + 1}</div>
+                              <h4 className="text-[16px] font-semibold leading-[1.4] text-paper">
+                                {solution.title}
+                              </h4>
+                              <p className="lesson-prose-sm mt-2">
+                                <Prose text={solution.note} />
+                              </p>
+                              <div className="mt-3">
+                                <CodeBlock
+                                  code={solution.code}
+                                  kindLabel="Example"
+                                  onPlayground={onPlayground}
+                                  minimal
+                                />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+
+              {step.id === "rules" ? (
+                <div>
+                  <div className="eyebrow mb-3">Rules</div>
+                  <h3 className="max-w-[36ch] text-[20px] font-semibold leading-[1.35] text-paper sm:text-[22px]">
+                    Rules to remember
+                  </h3>
+                  {ruleGroups.map(function (group) {
+                    return (
+                      <div key={group.label} className="mt-6">
+                        <div className="eyebrow mb-2.5">{group.label}</div>
+                        <ul className="max-w-[65ch] space-y-2">
+                          {group.items.map(function (item) {
+                            return (
+                              <li
+                                key={item}
+                                className="flex gap-2.5 text-[15px] leading-[1.7] text-paper/85"
+                              >
+                                <Icon
+                                  name="check"
+                                  size={14}
+                                  className="mt-1.5 shrink-0 text-muted"
+                                />
+                                <span>
+                                  <Prose text={item} />
+                                </span>
+                              </li>
+                            );
+                          })}
+                        </ul>
                       </div>
                     );
                   })}
+
+                  <div className="left-rule mt-8">
+                    <div className="eyebrow mb-1.5">Real talk</div>
+                    <p className="lesson-prose-sm">
+                      <Prose text={lesson.realTalk} />
+                    </p>
+                  </div>
+                </div>
+              ) : null}
+
+              {step.id === "quiz" ? (
+                <Quiz
+                  items={lesson.quiz}
+                  id={"lesson-" + lesson.id + "-quiz"}
+                  label="Final check"
+                  oneAtATime={true}
+                  onPrimaryChange={quizPrimary}
+                  onAnswer={function (item, correct) {
+                    if (!correct)
+                      scheduleWrongAnswer(lesson.id, "lesson-" + lesson.id + "-quiz", item);
+                  }}
+                />
+              ) : null}
+
+              {step.id === "model" ? (
+                <div>
+                  <MyModel lesson={lesson} onPrimaryChange={modelPrimary} />
+                  <div className="mt-8 border-t border-line pt-5">
+                    <button
+                      type="button"
+                      onClick={function () {
+                        progress.toggle(lesson.id);
+                      }}
+                      aria-pressed={done}
+                      className={
+                        "inline-flex h-10 items-center justify-center gap-2 rounded-md border px-5 text-[13px] font-medium transition-colors " +
+                        (done
+                          ? "border-good/50 text-good"
+                          : "border-line text-muted hover:text-paper")
+                      }
+                    >
+                      <Icon name="check" size={13} />
+                      {done ? "Marked complete" : "Mark lesson complete"}
+                    </button>
+                    <p className="lesson-prose-sm mt-3 text-muted">
+                      {done
+                        ? "Lesson marked complete. Next lesson is below when you are ready."
+                        : "Mark it complete once your note says the machine back to you."}
+                    </p>
+                  </div>
                 </div>
               ) : null}
             </div>
 
-            ) : null}
-
-            {step.id === "rules" ? (
-              <div className="space-y-5">
-            <div>
-              <div className="mono mb-2 text-[10px] uppercase tracking-[0.14em] text-muted">
-                Rules to remember
-              </div>
-              <div className="space-y-1.5">
-                {lesson.checklist.map(function (item) {
-                  return (
-                    <div
-                      key={item}
-                      className="mono flex gap-2 text-[11px] leading-[1.7] text-muted"
-                    >
-                      <span className="text-good">✓</span>
-                      <span><Prose text={item} /></span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="rounded-panel bg-accent p-3 text-black">
-              <div className="mono mb-1 text-[10px] font-bold uppercase tracking-wide opacity-60">
-                Real talk
-              </div>
-              <p className="mono text-[11px] leading-[1.75]">{lesson.realTalk}</p>
-            </div>
-
-              </div>
-            ) : null}
-
-            {step.id === "quiz" ? (
-            <Quiz
-              items={lesson.quiz}
-              id={"lesson-" + lesson.id + "-quiz"}
-              label={"Lesson " + lesson.id + " check"}
-              onAnswer={function (item, correct) {
-                if (!correct) scheduleWrongAnswer(lesson.id, "lesson-" + lesson.id + "-quiz", item);
-              }}
-            />
-
-            ) : null}
-
-            {step.id === "model" ? (
-              <div className="space-y-4">
-            <MyModel lesson={lesson} />
-
-            <button
-              type="button"
-              onClick={function () {
-                progress.toggle(lesson.id);
-              }}
-              aria-pressed={done}
-              className={
-                "flex w-full items-center justify-center gap-2 rounded-md border px-3 py-2.5 text-[11px] font-medium transition-colors " +
-                (done
-                  ? "border-good/40 bg-good/10 text-good"
-                  : "border-line bg-card2 text-muted hover:text-paper")
-              }
+            <div
+              className="shrink-0 border-t border-line bg-card px-0 pt-3"
+              style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
             >
-              <Icon name="check" size={13} />
-              {done ? "Marked complete" : "Mark lesson complete"}
-            </button>
-
-              </div>
-            ) : null}
-            </div>
-
-            <div className="mt-2 shrink-0 border-t border-line bg-card p-1 sm:mt-4 sm:p-2">
-              <div className="grid grid-cols-[1fr_1fr] sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
-              <button
-                type="button"
-                disabled={stepIndex === 0 && isFirst}
-                onClick={function () {
-                  if (stepIndex > 0) goToStep(stepIndex - 1);
-                  else onNavigate("/lesson/" + (lesson.id - 1));
-                }}
-                className="mono flex h-9 min-w-0 items-center justify-center gap-1.5 truncate rounded-md sm:h-11 border border-line bg-card2 px-3 text-[10px] uppercase tracking-wide text-muted transition-colors hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <Icon name="arrowLeft" size={12} />
-                {stepIndex > 0 ? "Back: " + steps[stepIndex - 1].label : "Prev lesson"}
-              </button>
-              <span className="mono hidden px-1 text-[10px] text-muted sm:block">
-                {stepIndex + 1}/{steps.length}
-              </span>
-              <button
-                type="button"
-                disabled={stepIndex === steps.length - 1 && isLast}
-                onClick={function () {
-                  if (stepIndex < steps.length - 1) goToStep(stepIndex + 1);
-                  else onNavigate("/lesson/" + (lesson.id + 1));
-                }}
-                className="btn btn-accent flex h-9 min-w-0 items-center justify-center gap-1.5 truncate px-3 text-[10px] sm:h-11 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {stepIndex < steps.length - 1 ? "Next: " + steps[stepIndex + 1].label : "Next lesson"}
-                <Icon name="arrowRight" size={12} />
-              </button>
+              <div className="grid grid-cols-2 items-center gap-2">
+                <button
+                  type="button"
+                  disabled={stepIndex === 0 && isFirst}
+                  onClick={function () {
+                    if (stepIndex > 0) goToStep(stepIndex - 1);
+                    else onNavigate("/lesson/" + (lesson.id - 1));
+                  }}
+                  className="flex h-11 min-w-0 items-center justify-center gap-1.5 truncate rounded-md border border-line px-3 text-[13px] font-medium text-muted transition-colors hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Icon name="arrowLeft" size={13} />
+                  <span className="truncate">
+                    {stepIndex > 0 ? "Back: " + steps[stepIndex - 1].label : "Prev lesson"}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={stepIndex === steps.length - 1 && isLast}
+                  onClick={function () {
+                    if (stepIndex < steps.length - 1) goToStep(stepIndex + 1);
+                    else onNavigate("/lesson/" + (lesson.id + 1));
+                  }}
+                  className={
+                    "flex h-11 min-w-0 items-center justify-center gap-1.5 truncate rounded-md px-3 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 " +
+                    (stepHasPrimary
+                      ? "border border-line text-paper hover:border-muted/60"
+                      : "btn btn-accent font-sans normal-case tracking-normal")
+                  }
+                >
+                  <span className="truncate">
+                    {stepIndex < steps.length - 1
+                      ? "Next: " + steps[stepIndex + 1].label
+                      : "Next lesson"}
+                  </span>
+                  <Icon name="arrowRight" size={13} />
+                </button>
               </div>
             </div>
           </div>

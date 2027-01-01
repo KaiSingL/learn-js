@@ -180,39 +180,95 @@ try {
   check(asideText.indexOf("1 / " + LESSONS.length) !== -1, "sidebar progress updates");
 
   console.log("\nQuiz persistence");
-  await page.getByRole("button", { name: "Go to Check", exact: true }).click();
-  const quizOption = page
-    .locator("#quiz-lesson-1-quiz button")
-    .filter({ hasText: '"object"' })
-    .first();
+  await page.getByRole("button", { name: "Go to Final check", exact: true }).click();
+  check(
+    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("Question 1 of") !== -1,
+    "final check shows one question at a time"
+  );
+  const quizOption = page.locator("#quiz-lesson-1-quiz button[aria-pressed]").first();
   await quizOption.click();
   await page.waitForTimeout(200);
   check(
-    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("1 correct") !== -1,
+    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf(" correct") !== -1,
     "quiz result shows correct count"
+  );
+  check(
+    (await page.getByRole("button", { name: "Next question", exact: true }).count()) === 1,
+    "answering reveals next question"
+  );
+  await page.getByRole("button", { name: "Next question", exact: true }).click();
+  check(
+    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("Question 2 of") !== -1,
+    "final check advances one question"
   );
   await page.reload({ waitUntil: "load" });
   await page.waitForTimeout(400);
   check(
+    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("Question 2 of") !== -1,
+    "final check resumes at first unanswered question"
+  );
+  await page.getByRole("button", { name: "Previous question", exact: true }).click();
+  check(
     (await page
-      .locator("#quiz-lesson-1-quiz button")
-      .filter({ hasText: '"object"' })
+      .locator("#quiz-lesson-1-quiz button[aria-pressed]")
       .first()
       .getAttribute("aria-pressed")) === "true",
     "quiz answer survives reload"
   );
+  // Answer through to the summary.
+  for (let guard = 0; guard < 12; guard += 1) {
+    const nextButton = page.getByRole("button", { name: /Next question|See result/ });
+    if ((await nextButton.count()) > 0) {
+      await nextButton.first().click();
+      await page.waitForTimeout(120);
+      continue;
+    }
+    const unanswered = page.locator("#quiz-lesson-1-quiz button[aria-pressed='false']:not([disabled])");
+    if ((await unanswered.count()) === 0) break;
+    await unanswered.first().click();
+    await page.waitForTimeout(120);
+  }
   check(
-    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("1 correct") !== -1,
-    "quiz result survives reload"
+    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("of 7 correct") !== -1,
+    "final check ends on a result summary"
   );
 
   await page.locator("aside").getByRole("button", { name: "Reset", exact: true }).click();
   await page.waitForTimeout(200);
   check((await page.locator("aside").innerText()).indexOf("0 / " + LESSONS.length) !== -1, "progress reset works");
-  await page.getByRole("button", { name: "Go to Check", exact: true }).click();
+  await page.getByRole("button", { name: "Go to Final check", exact: true }).click();
   check(
-    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("correct") === -1,
+    (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf("Question 1 of") !== -1 &&
+      (await page.locator("#quiz-lesson-1-quiz").innerText()).indexOf(" correct") === -1,
     "quiz answers cleared by reset"
+  );
+
+  console.log("\nPresentation hierarchy");
+  await page.getByRole("button", { name: "Go to Concept 1", exact: true }).click();
+  await page.waitForTimeout(200);
+  check(
+    (await page.locator("#lesson-1-concept-1").innerText()).indexOf("Look for:") !== -1,
+    "concept purpose reads as Look for above the code"
+  );
+  const segmentHeight = await page
+    .getByRole("button", { name: "Go to Concept 1", exact: true })
+    .evaluate(function (el) { return el.getBoundingClientRect().height; });
+  check(segmentHeight >= 24, "step segment hit area is at least 24px", String(segmentHeight));
+  await page.getByRole("button", { name: "Go to Exercise", exact: true }).click();
+  await page.waitForTimeout(200);
+  const exerciseText = await page.locator("#lesson-1-exercise").innerText();
+  check(exerciseText.indexOf("Done when:") !== -1, "exercise states its done-when line");
+  check(
+    await page
+      .getByRole("button", { name: "Check exercise answer", exact: true })
+      .evaluate(function (el) { return el.className.indexOf("btn-accent") !== -1; }),
+    "check answer is the exercise primary action"
+  );
+  check(
+    await page
+      .getByRole("button", { name: "Run code", exact: true })
+      .evaluate(function (el) { return el.className.indexOf("btn-accent") === -1; }),
+    "run is demoted beside check answer"
   );
 
   console.log("\nInline run");
@@ -317,6 +373,10 @@ try {
   await mobile.waitForTimeout(500);
   check(mobile.url().indexOf("#/lesson/1") !== -1, "mobile drawer navigates");
   check((await mobile.getByRole("dialog", { name: "Course navigation" }).count()) === 0, "mobile drawer closes on navigate");
+  check(
+    (await mobile.locator("#lesson-1").innerText()).indexOf("Step ") !== -1,
+    "mobile shows the current step name"
+  );
   await mobile.screenshot({ path: join(shots, "lesson-mobile.png"), fullPage: true });
   await mobile.goto(base, { waitUntil: "load" });
   await mobile.waitForTimeout(300);

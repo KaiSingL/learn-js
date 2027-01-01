@@ -95,11 +95,11 @@ export default function Studio() {
             Object.keys(migrated.teaching.lessons).length + " lessons."
           );
         } else {
-          setStatus("No concept-graph.json found — starting from an empty graph.");
+          setStatus("No concept-graph.json found, starting from an empty graph.");
         }
       })
-      .catch(function () { setStatus("concept-graph.json not readable in this build — dev server recommended."); });
-    // Vite's ?raw import returns the file text as a string — works in dev and
+      .catch(function () { setStatus("concept-graph.json not readable in this build, dev server recommended."); });
+    // Vite's ?raw import returns the file text as a string, works in dev and
     // is inlined in the portable build. A plain fetch would get a wrapped module.
     import("../data/lessons.js?raw")
       .then(function (mod) {
@@ -317,7 +317,7 @@ export default function Studio() {
   const addEdge = useCallback(
     function (from, to) {
       if (from === to) {
-        setStatus("A concept cannot use itself — pick a different teacher.");
+        setStatus("A concept cannot use itself, pick a different teacher.");
         return;
       }
       updateDoc(function (d) {
@@ -328,7 +328,7 @@ export default function Studio() {
         return { ...d, graph: { ...d.graph, edges: d.graph.edges.concat([{ from: from, to: to, names: [] }]) } };
       });
       setSelection({ type: "edge", index: -1 });
-      setStatus("Edge created — select it to name what it uses.");
+      setStatus("Edge created, select it to name what it uses.");
     },
     [updateDoc]
   );
@@ -414,7 +414,7 @@ export default function Studio() {
       });
       return { ...d, graph: { ...d.graph, layout: { ...d.graph.layout, positions: positions } } };
     });
-    setStatus("Column layout applied — one lesson per column, teaching order top to bottom.");
+    setStatus("Column layout applied, one lesson per column, teaching order top to bottom.");
   }, [updateDoc]);
 
   // ---- export ----------------------------------------------------------------
@@ -721,7 +721,7 @@ function GateBadge(props) {
         className="h-8 px-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold flex items-center gap-1.5"
         title={gate.problems && gate.problems.map(function (p) { return p.reason; }).join("\n")}
       >
-        <X size={12} /> serializer gate — merge blocked
+        <X size={12} /> serializer gate, merge blocked
       </span>
     );
   }
@@ -833,6 +833,8 @@ function StepInspector(props) {
     );
   }
   if (step.type === "exercise") {
+    metaBits.push("Task: " + (step.meta.hasTask ? "exerciseTask" : "falls back to exercise text"));
+    metaBits.push("Constraints: " + step.meta.constraintCount + " · Done when: " + (step.meta.hasDoneWhen ? "yes" : "missing"));
     metaBits.push("Checker: " + (step.meta.hasChecker ? "yes" : "missing"));
     metaBits.push("Solutions: " + (step.meta.solutionTitles.join(", ") || "none"));
     metaBits.push("Starter: " + (step.meta.hasStarter ? "yes" : "missing"));
@@ -841,7 +843,11 @@ function StepInspector(props) {
     metaBits.push("Checklist items: " + step.meta.checklistCount);
     metaBits.push("Real talk: " + (step.meta.hasRealTalk ? "yes" : "missing"));
   }
-  if (step.type === "model") metaBits.push("Recalls " + step.meta.conceptCount + " concepts in this lesson");
+  if (step.type === "model") {
+    metaBits.push("Recalls " + step.meta.conceptCount + " concepts in this lesson");
+    metaBits.push("Prompt: " + (step.meta.notePrompt || "generic fallback"));
+    metaBits.push("Key terms: " + ((step.meta.noteTerms || []).join(", ") || "none, falls back to concept headings"));
+  }
   (step.meta.seeds || []).forEach(function (seed) {
     metaBits.push(
       "Seeds " + seed.name + " (" + (seed.seedKind === "named-only" ? "named only" : "seed meaning") + "): " +

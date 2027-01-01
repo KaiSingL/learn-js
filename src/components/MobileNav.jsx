@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { LESSONS } from "../data/lessons.js";
 import { PRIMARY_NAV, TAIL_NAV } from "../data/nav.js";
 import { countDone } from "../lib/progress.js";
@@ -6,6 +6,7 @@ import { navigate } from "../lib/router.js";
 import Icon from "./Icon.jsx";
 import { Kbd } from "./Kbd.jsx";
 import { ProgressBar } from "./PageHeader.jsx";
+import { claimModal, trapTabKey } from "../lib/modalOwnership.js";
 
 export default function MobileNav({
   open,
@@ -17,21 +18,38 @@ export default function MobileNav({
   underlineCaps,
   onToggleUnderlineCaps,
 }) {
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(
     function () {
-      if (!open) return;
+      if (!open) return undefined;
       const previous = document.body.style.overflow;
       document.body.style.overflow = "hidden";
+      const releaseModal = claimModal("mobile-nav");
+      const previouslyFocused = document.activeElement;
+      if (closeRef.current) closeRef.current.focus();
       function onKey(event) {
-        if (event.key === "Escape") onClose();
+        if (event.key === "Escape") onCloseRef.current();
+        else trapTabKey(event, dialogRef.current, document.activeElement);
       }
       window.addEventListener("keydown", onKey);
       return function () {
         document.body.style.overflow = previous;
+        releaseModal();
         window.removeEventListener("keydown", onKey);
+        if (
+          previouslyFocused &&
+          previouslyFocused.focus &&
+          document.contains(previouslyFocused)
+        ) {
+          previouslyFocused.focus();
+        }
       };
     },
-    [open, onClose]
+    [open]
   );
 
   const lessonIds = LESSONS.map(function (lesson) {
@@ -47,7 +65,7 @@ export default function MobileNav({
   return (
     <>
       <header
-        className="sticky top-0 z-30 flex h-11 items-center justify-between border-b border-line bg-ink px-3 lg:hidden"
+        className="sticky top-0 z-30 flex h-[calc(2.75rem+env(safe-area-inset-top,0px))] items-center justify-between border-b border-line bg-ink px-3 lg:hidden"
         style={{ paddingTop: "var(--safe-top)" }}
       >
         <a href="#/" className="flex items-center gap-2.5" aria-label="Learn JS home">
@@ -70,20 +88,37 @@ export default function MobileNav({
       </header>
 
       {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Course navigation">
+        <div
+          ref={dialogRef}
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Course navigation"
+        >
           <button
             type="button"
+            tabIndex={-1}
+            aria-hidden="true"
             className="no-press anim-fade-in absolute inset-0 bg-ink/90 backdrop-blur-[2px]"
-            aria-label="Close menu"
             onClick={onClose}
           />
           <div
             className="anim-slide-in-left relative flex h-full flex-col scrollbar-auto-hide overflow-y-auto border-r border-line bg-ink pb-[calc(2.5rem_+_env(safe-area-inset-bottom,0px))]"
-            style={{ paddingTop: "var(--safe-top)" }}
+            style={{
+              paddingTop: "var(--safe-top)",
+              paddingLeft: "env(safe-area-inset-left, 0px)",
+              paddingRight: "env(safe-area-inset-right, 0px)",
+            }}
           >
             <div className="flex h-14 items-center justify-between border-b border-line px-4">
               <span className="text-[13px] font-bold tracking-[0.14em]">LEARN.JS</span>
-              <button type="button" onClick={onClose} className="btn h-9 w-9" aria-label="Close menu">
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={onClose}
+                className="btn h-9 w-9"
+                aria-label="Close menu"
+              >
                 <Icon name="close" size={16} />
               </button>
             </div>

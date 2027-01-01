@@ -44,6 +44,7 @@ export default function Playground({
   route = { query: {} },
   request,
   embedded = false,
+  onPrimaryChange,
   initialCode,
   initialLabel,
   initialCheckLessonId,
@@ -70,13 +71,26 @@ export default function Playground({
   const [presetId, setPresetId] = useState(initial.id);
   const [code, setCode] = useState(initial.code);
   const [label, setLabel] = useState(initial.label);
-  const [base, setBase] = useState({ code: initial.code, label: initial.label });
+  // Reset target: the starter (embedded) or preset code, never the saved
+  // draft restored above. The draft is what Reset replaces, with undo.
+  const [base] = useState(
+    embedded
+      ? {
+          code: initialCode || presetInitial.code,
+          label: initialLabel || "Exercise",
+          checkLessonId: initialCheckLessonId || null,
+        }
+      : { code: presetInitial.code, label: presetInitial.label, checkLessonId: presetInitial.checkLessonId || null }
+  );
+  const [undoCode, setUndoCode] = useState(null);
+  const [copied, setCopied] = useState(false);
   const [mode, setMode] = useState("console");
   const [logs, setLogs] = useState([]);
   const [status, setStatus] = useState("idle");
   const [duration, setDuration] = useState(null);
   const [fallback, setFallback] = useState(false);
   const [previewRun, setPreviewRun] = useState(0);
+  const [previewGeneration, setPreviewGeneration] = useState(0);
   const [checkLessonId, setCheckLessonId] = useState(initial.checkLessonId || null);
   const [checkResults, setCheckResults] = useState(null);
   const [checkError, setCheckError] = useState(null);
@@ -89,6 +103,14 @@ export default function Playground({
   const startedRef = useRef(0);
   const lastRequestRef = useRef(0);
   const checkingRef = useRef(false);
+  // Generation token for the in-flight run or answer check. Every edit,
+  // request replacement, preset/reset/mode change and new run bumps it,
+  // so a stale completion (queued worker message, preview event, the
+  // done a cancel emits) can never overwrite current state.
+  const generationRef = useRef(0);
+  const resetRef = useRef(null);
+  const undoRef = useRef(null);
+  const runRef = useRef(null);
 
   const violations = useMemo(function () {
     return lintSource(code);
@@ -106,6 +128,20 @@ export default function Playground({
     checkResults.length > 0 &&
     checkResults.every(function (result) { return result.pass; });
 
+  // Exactly one accent primary while the code can run: Check answer in
+  // an embedded exercise, Run everywhere else. Blocked code has none.
+  // Report it so the lesson bottom Next demotes only while it exists.
+  useEffect(
+    function () {
+      if (!onPrimaryChange) return undefined;
+      onPrimaryChange(canRun);
+      return function () {
+        onPrimaryChange(false);
+      };
+    },
+    [canRun, onPrimaryChange]
+  );
+
   useEffect(
     function () {
       if (!storageKey) return;
@@ -120,10 +156,15 @@ export default function Playground({
     function () {
       if (!request || !request.at || request.at === lastRequestRef.current) return;
       lastRequestRef.current = request.at;
+      // Replacing the code invalidates any in-flight run or check and
+      // clears the preview, which was showing the previous code.
+      invalidateRun();
+      setPreviewRun(0);
       setPresetId(CUSTOM);
       setCode(request.code);
       setLabel(request.label || "Custom code");
       setCheckLessonId(request.checkLessonId || null);
+      setUndoCode(null);
       setCheckResults(null);
       setCheckError(null);
       checkingRef.current = false;
@@ -151,6 +192,8 @@ export default function Playground({
   useEffect(
     function () {
       return function () {
+        generationRef.current += 1;
+        checkingRef.current = false;
         const runner = runnerRef.current;
         runnerRef.current = null;
         if (runner) {
@@ -171,7 +214,27 @@ export default function Playground({
     [logs]
   );
 
-  function handleEvent(event) {
+  // Every editor edit goes through here so a stale check result can
+  // never survive a code change, whichever key produced the edit. An
+  // in-flight run or answer check is stopped and invalidated too: its
+  // completion describes code that no longer exists.
+  function changeCode(next) {
+    invalidateRun();
+    if (status === "running") {
+      setStatus("idle");
+      setDuration(null);
+      setLogs([]);
+      setFallback(false);
+      if (mode === "preview") setPreviewRun(0);
+    }
+    setCode(next);
+    setCheckResults(null);
+    setCheckError(null);
+    setUndoCode(null);
+  }
+
+  function handleEvent(generation, event) {
+    if (generation !== generationRef.current) return;
     if (event.type === "log") {
       setLogs(function (prev) {
         return prev.concat([{ kind: "log", text: event.payload }]);
@@ -227,7 +290,11 @@ export default function Playground({
     }
   }
 
-  function stop() {
+  // Stop the current runner and invalidate its generation first, so
+  // the done event a worker cancel emits synchronously, and any
+  // already-queued message, are ignored as stale.
+  function invalidateRun() {
+    generationRef.current += 1;
     checkingRef.current = false;
     const runner = runnerRef.current;
     runnerRef.current = null;
@@ -238,7 +305,8 @@ export default function Playground({
 
   function run(checkAnswer) {
     if (status === "running") {
-      stop();
+      invalidateRun();
+      if (mode === "preview") setPreviewRun(0);
       setStatus("idle");
       return;
     }
@@ -256,7 +324,9 @@ export default function Playground({
       return;
     }
 
-    stop();
+    invalidateRun();
+    const generation = generationRef.current + 1;
+    generationRef.current = generation;
     setLogs([]);
     setDuration(null);
     setFallback(false);
@@ -270,6 +340,7 @@ export default function Playground({
     }
 
     if (mode === "preview" && !checkingRef.current) {
+      setPreviewGeneration(generation);
       setPreviewRun(function (value) {
         return value + 1;
       });
@@ -279,7 +350,10 @@ export default function Playground({
     const codeToRun = checkingRef.current
       ? buildExerciseCheckCode(code, checkLessonId)
       : code;
-    const options = { code: codeToRun, timeout: 2200, onEvent: handleEvent };
+    const onEvent = function (event) {
+      handleEvent(generation, event);
+    };
+    const options = { code: codeToRun, timeout: 2200, onEvent };
     try {
       runnerRef.current = runInWorker(options);
     } catch (err) {
@@ -288,7 +362,7 @@ export default function Playground({
         code: codeToRun,
         html: PREVIEW_HTML,
         container: hiddenHostRef.current,
-        onEvent: handleEvent,
+        onEvent,
       });
     }
   }
@@ -300,10 +374,10 @@ export default function Playground({
     }
     const next = getPreset(id);
     if (!next) return;
-    stop();
+    invalidateRun();
     setPresetId(id);
     setLabel(next.label);
-    setCode(next.code);
+    changeCode(next.code);
     setCheckLessonId(next.checkLessonId || null);
     setCheckResults(null);
     setCheckError(null);
@@ -317,7 +391,9 @@ export default function Playground({
 
   function resetPreset() {
     const target = embedded ? base : preset || DEFAULT_PRESET;
-    stop();
+    if (code === target.code) return;
+    invalidateRun();
+    setUndoCode(code);
     setCode(target.code);
     setLabel(target.label);
     setCheckLessonId(target.checkLessonId || null);
@@ -328,6 +404,27 @@ export default function Playground({
     setDuration(null);
     setFallback(false);
     setPreviewRun(0);
+    // Reset disables itself once the starter is back; move focus to
+    // the Undo reset button that appears in its place.
+    window.requestAnimationFrame(function () {
+      if (undoRef.current) undoRef.current.focus();
+    });
+  }
+
+  function undoReset() {
+    if (undoCode === null) return;
+    invalidateRun();
+    setCode(undoCode);
+    setUndoCode(null);
+    setCheckResults(null);
+    setCheckError(null);
+    setStatus("idle");
+    setLogs([]);
+    setPreviewRun(0);
+    // Undo unmounts itself; focus returns to Reset, now re-enabled.
+    window.requestAnimationFrame(function () {
+      if (resetRef.current) resetRef.current.focus();
+    });
   }
 
   function jump(violation) {
@@ -348,7 +445,7 @@ export default function Playground({
       run();
       return;
     }
-    applyEditorKey(event, code, setCode);
+    applyEditorKey(event, code, changeCode);
   }
 
   const statusLabel =
@@ -378,14 +475,18 @@ export default function Playground({
               <button
                 type="button"
                 onClick={function () {
-                  stop();
+                  invalidateRun();
+                  setPreviewRun(0);
+                  if (status === "running") setLogs([]);
                   setMode("console");
                   setStatus("idle");
                 }}
                 aria-pressed={mode === "console"}
                 className={
                   "mono px-3 py-2 text-[10px] uppercase tracking-wide " +
-                  (mode === "console" ? "bg-accent text-black" : "bg-card2 text-muted")
+                  (mode === "console"
+                    ? "bg-line font-bold text-paper"
+                    : "bg-card2 text-muted hover:text-paper")
                 }
               >
                 Console
@@ -393,14 +494,18 @@ export default function Playground({
               <button
                 type="button"
                 onClick={function () {
-                  stop();
+                  invalidateRun();
+                  setPreviewRun(0);
+                  if (status === "running") setLogs([]);
                   setMode("preview");
                   setStatus("idle");
                 }}
                 aria-pressed={mode === "preview"}
                 className={
                   "mono px-3 py-2 text-[10px] uppercase tracking-wide " +
-                  (mode === "preview" ? "bg-accent text-black" : "bg-card2 text-muted")
+                  (mode === "preview"
+                    ? "bg-line font-bold text-paper"
+                    : "bg-card2 text-muted hover:text-paper")
                 }
               >
                 Preview
@@ -413,9 +518,7 @@ export default function Playground({
 
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         {embedded ? (
-          <div className="mono flex h-10 min-w-0 flex-1 items-center text-[11px] uppercase tracking-[0.14em] text-muted">
-            Code here
-          </div>
+          <div className="min-w-0 flex-1" aria-hidden="true" />
         ) : (
           <>
         <label className="sr-only" htmlFor="preset-select">
@@ -446,22 +549,58 @@ export default function Playground({
         </select>
           </>
         )}
-        <div className="flex shrink-0 gap-2">
-          <Tooltip label="Reset to the preset code">
-            <button type="button" onClick={resetPreset} className="btn h-10 px-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <Tooltip label={embedded ? "Reset to the starter code" : "Reset to the preset code"}>
+            <button
+              ref={resetRef}
+              type="button"
+              onClick={resetPreset}
+              disabled={code === (embedded ? base : preset || DEFAULT_PRESET).code}
+              className="mono flex h-10 items-center gap-1.5 px-2 text-[11px] uppercase tracking-wide text-muted transition-colors hover:text-paper disabled:cursor-not-allowed disabled:opacity-40"
+            >
               <Icon name="reset" size={13} />
               Reset
             </button>
           </Tooltip>
-          <button type="button" onClick={function () { copyText(code); }} className="btn h-10 px-3">
-            <Icon name="copy" size={13} />
-            Copy
+          {undoCode !== null ? (
+            <button
+              ref={undoRef}
+              type="button"
+              onClick={undoReset}
+              className="mono flex h-10 items-center gap-1.5 px-2 text-[11px] uppercase tracking-wide text-paper underline decoration-line underline-offset-4 transition-colors hover:text-accent"
+            >
+              Undo reset
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={function () {
+              copyText(code);
+              setCopied(true);
+              window.setTimeout(function () { setCopied(false); }, 1200);
+            }}
+            aria-label={copied ? "Copied" : "Copy code"}
+            className="mono flex h-10 items-center gap-1.5 px-2 text-[11px] uppercase tracking-wide text-muted transition-colors hover:text-paper"
+          >
+            <Icon name={copied ? "check" : "copy"} size={13} />
+            {copied ? "Copied" : "Copy"}
           </button>
           {exerciseCheck ? (
             <button
               type="button"
-              onClick={function () { run(true); }}
-              className={"btn h-10 px-4" + (!canRun ? " opacity-50" : "")}
+              onClick={function () {
+                run(true);
+                // Check answer disables itself while running, which
+                // would drop focus on the body. Move it to Stop.
+                window.requestAnimationFrame(function () {
+                  if (runRef.current) runRef.current.focus();
+                });
+              }}
+              className={
+                "btn h-10 px-4" +
+                (embedded && canRun ? " btn-accent" : "") +
+                (!canRun ? " opacity-50" : "")
+              }
               aria-label="Check exercise answer"
               disabled={!canRun || status === "running"}
             >
@@ -469,18 +608,21 @@ export default function Playground({
               Check answer
             </button>
           ) : null}
-          <button type="button" onClick={function () { run(false); }} className={"btn " + (canRun ? "btn-accent" : "") + " h-10 px-4" + (!canRun ? " opacity-50" : "")} aria-label={status === "running" ? "Stop code" : "Run code"} disabled={!canRun}>
+          <button ref={runRef} type="button" onClick={function () { run(false); }} className={"btn " + (canRun && !(embedded && exerciseCheck) ? "btn-accent" : "") + " h-10 px-4" + (!canRun ? " opacity-50" : "")} aria-label={status === "running" ? "Stop code" : "Run code"} disabled={!canRun}>
             <Icon name={status === "running" ? "close" : "play"} size={13} />
             {status === "running" ? "Stop" : canRun ? "Run" : "Blocked, fix errors"}
           </button>
         </div>
       </div>
 
-      <p className="mono mb-4 text-[10.5px] leading-[1.5] text-muted">
-        {note} <span className="text-muted/50">· Ctrl/Cmd+Enter to run · Enter keeps indentation · Tab indents</span>
+      <p className="mono mb-3 text-[11px] leading-[1.5] text-muted">
+        {embedded ? null : <>{note} </>}
+        <span className="text-muted/70">
+          Ctrl/Cmd+Enter to run · Enter keeps indentation · Tab indents · Esc leaves the editor
+        </span>
       </p>
 
-      <div className={"grid gap-3 " + (embedded ? "xl:grid-cols-2" : "lg:grid-cols-2")}>
+      <div className={"grid gap-5 " + (embedded ? "grid-cols-1" : "lg:grid-cols-2")}>
         <div className="min-w-0">
           <div className="overflow-hidden rounded-card border border-line bg-card">
             <div className="flex h-11 items-center justify-between border-b border-line bg-card2 px-4">
@@ -493,11 +635,11 @@ export default function Playground({
               </span>
             </div>
 
-            <div className="flex h-[320px] lg:h-[440px]">
+            <div className={"flex " + (embedded ? "editor-surface h-[300px] sm:h-[340px]" : "h-[320px] lg:h-[440px]")}>
               <div
                 ref={gutterRef}
                 aria-hidden="true"
-                className="mono h-full w-10 shrink-0 overflow-hidden border-r border-line/60 bg-card2/60 px-2 py-3 text-right text-[11px] leading-[24px] text-muted/40"
+                className={"mono h-full w-10 shrink-0 overflow-hidden border-r border-line/60 bg-card2/60 px-2 py-3 text-right text-[11px] leading-[24px] text-muted/40 " + (embedded ? "hidden" : "")}
               >
                 {Array.from({ length: lineCount }, function (_, index) {
                   return <div key={index}>{index + 1}</div>;
@@ -507,9 +649,7 @@ export default function Playground({
                 ref={editorRef}
                 value={code}
                 onChange={function (event) {
-                  setCode(event.target.value);
-                  setCheckResults(null);
-                  setCheckError(null);
+                  changeCode(event.target.value);
                 }}
                 onKeyDown={onKeyDown}
                 onScroll={function (event) {
@@ -518,9 +658,12 @@ export default function Playground({
                 spellCheck={false}
                 autoCapitalize="off"
                 autoCorrect="off"
-                wrap="off"
+                wrap={embedded ? "soft" : "off"}
                 aria-label="Code editor"
-                className="mono h-full min-w-0 flex-1 resize-none bg-ink p-3 text-[12.5px] leading-[24px] text-paper focus:outline-none"
+                className={
+                  "mono code-editor scrollbar-auto-hide h-full min-w-0 flex-1 resize-none p-3 text-[12.5px] leading-[24px] text-paper focus:outline-none " +
+                  (embedded ? "bg-transparent" : "bg-ink")
+                }
               />
             </div>
 
@@ -534,7 +677,8 @@ export default function Playground({
             </div>
           </div>
 
-          <div className="mt-3 overflow-hidden rounded-card border border-line bg-card">
+          <div className={embedded ? "feedback-region mt-5" : "mt-3"}>
+          <div className="overflow-hidden rounded-card border border-line bg-card">
             <div className="flex h-10 items-center justify-between border-b border-line bg-card2 px-4">
               <span className="mono text-[10px] uppercase tracking-[0.14em] text-muted">Rule check</span>
               <div className="flex items-center gap-2">
@@ -543,10 +687,10 @@ export default function Playground({
                 ) : (
                   <>
                     {summary.errors > 0 ? <Pill tone="danger">{summary.errors} errors</Pill> : null}
-                    {summary.notes > 0 ? <Pill tone="accent">{summary.notes} notes</Pill> : null}
+                    {summary.notes > 0 ? <Pill>{summary.notes} notes</Pill> : null}
                   </>
                 )}
-                {summary.advice > 0 ? <Pill tone="accent">{summary.advice} advice</Pill> : null}
+                {summary.advice > 0 ? <Pill>{summary.advice} advice</Pill> : null}
               </div>
             </div>
 
@@ -578,7 +722,7 @@ export default function Playground({
                           <span
                             className={
                               "mono text-[11px] " +
-                              (isNote ? "text-accent" : violation.severity === "advice" ? "text-accent" : "text-danger")
+                              (isNote || violation.severity === "advice" ? "text-paper/85" : "text-danger")
                             }
                           >
                             {violation.label}
@@ -663,6 +807,7 @@ export default function Playground({
               )}
             </div>
           ) : null}
+          </div>
         </div>
 
         <div className="min-w-0">
@@ -700,7 +845,7 @@ export default function Playground({
 
               <div
                 ref={logHostRef}
-                className="h-[320px] scrollbar-auto-hide overflow-y-auto p-4 lg:h-[440px]"
+                className={"scrollbar-auto-hide overflow-y-auto p-4 " + (embedded ? "h-[200px] lg:h-[240px]" : "h-[320px] lg:h-[440px]")}
                 aria-live="polite"
               >
                 {logs.length === 0 ? (
@@ -712,7 +857,7 @@ export default function Playground({
                     {logs.map(function (log, index) {
                       let tone = "text-paper";
                       if (log.kind === "error") tone = "text-danger";
-                      else if (log.kind === "warn") tone = "text-accent";
+                      else if (log.kind === "warn") tone = "text-paper/75";
                       else if (log.kind === "result") tone = "text-sky";
                       else if (log.kind === "hint") tone = "text-muted";
                       return (
@@ -772,7 +917,9 @@ export default function Playground({
                   code={code}
                   html={PREVIEW_HTML}
                   runSignal={previewRun}
-                  onEvent={handleEvent}
+                  onEvent={function (event) {
+                    handleEvent(previewGeneration, event);
+                  }}
                   height={360}
                   placeholder="Press Run to execute the code in a visible sandboxed frame."
                 />

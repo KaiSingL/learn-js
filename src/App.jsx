@@ -17,6 +17,7 @@ import { clearLearningLoop } from "./lib/learningLoop.js";
 import { clearQuizStorage, QUIZ_RESET_EVENT } from "./lib/quizStorage.js";
 import { clearReadingStorage } from "./lib/readingPosition.js";
 import { useProgress } from "./lib/useProgress.js";
+import { isModalOpen } from "./lib/modalOwnership.js";
 
 const TITLES = {
   "/": "Learn JS, JavaScript Without the Magic",
@@ -87,6 +88,9 @@ export default function App() {
 
   useEffect(function () {
     function onKeyDown(event) {
+      // A dialog other than the palette owns the keyboard: Ctrl+K and
+      // slash must not stack search above it.
+      if (isModalOpen("search")) return;
       if ((event.ctrlKey || event.metaKey) && (event.key === "k" || event.key === "K")) {
         event.preventDefault();
         setPaletteOpen(function (value) {
@@ -158,7 +162,7 @@ export default function App() {
   return (
     <div
       className={
-        "min-h-dvh bg-ink text-paper antialiased" +
+        "app-shell min-h-dvh bg-ink text-paper antialiased" +
         (underlineCaps ? " read-upper" : "") +
         (route.path === "/lesson" || route.path === "/lessons" ? " h-dvh overflow-hidden" : "")
       }
@@ -207,7 +211,7 @@ export default function App() {
         }}
       />
 
-      <div className={"lg:ml-[280px]" + (route.path === "/lesson" || route.path === "/lessons" ? " h-[calc(100dvh-2.75rem)] lg:h-dvh" : "")}>
+      <div className={"lg:ml-[280px]" + (route.path === "/lesson" || route.path === "/lessons" ? " h-[calc(100dvh-2.75rem-env(safe-area-inset-top,0px))] lg:h-dvh" : "")}>
         <main
           id="main"
           tabIndex={-1}

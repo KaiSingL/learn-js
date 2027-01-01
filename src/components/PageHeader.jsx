@@ -1,8 +1,8 @@
 import { Prose } from "../lib/proseCode.jsx";
 
-export function PageHeader({ eyebrow, title, subtitle, aside, compact = false }) {
+export function PageHeader({ eyebrow, title, subtitle, aside }) {
   return (
-    <header className={compact ? "mb-6" : "mb-8 lg:mb-10"}>
+    <header className="mb-8 lg:mb-10">
       <div className="eyebrow mb-5 flex items-center gap-2">
         <span className="rule" />
         {eyebrow}
@@ -10,10 +10,7 @@ export function PageHeader({ eyebrow, title, subtitle, aside, compact = false })
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1
-            className={
-              "font-bold tracking-[-0.02em] leading-[0.98] " +
-              (compact ? "text-[26px] lg:text-[32px]" : "text-[30px] lg:text-[40px]")
-            }
+            className="font-bold tracking-[-0.02em] leading-[0.98] text-[30px] lg:text-[40px]"
           >
             {title}
           </h1>

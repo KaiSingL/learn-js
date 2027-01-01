@@ -61,7 +61,7 @@ export default function Outline(props) {
       return step.meta.checklistCount + " checklist" + (step.meta.hasRealTalk ? " · Real talk" : "");
     }
     if (step.type === "quiz") return "tests " + targets("tests");
-    if (step.type === "model") return "recalls " + step.meta.conceptCount + " concepts";
+    if (step.type === "model") return "recalls " + step.meta.conceptCount + " concepts" + ((step.meta.noteTerms || []).length ? " · " + step.meta.noteTerms.length + " key terms" : " · no key terms");
     if (step.type === "concept" && refs.length) return "uses " + targets("uses");
     return "";
   }

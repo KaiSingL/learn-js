@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getMystery } from "../data/mysteries.js";
 import {
+  applyModelSave,
   dueReviews,
   gradeReview,
   readLearningLoop,
-  saveModel,
   scheduleReview,
   writeLearningLoop,
 } from "../lib/learningLoop.js";
@@ -35,38 +35,50 @@ export function MysteryPrediction({ lesson }) {
   const mystery = getMystery(lesson.id);
   if (!mystery) return null;
   return (
-    <div className="rounded-panel border border-accent/30 bg-accent/5 p-4">
-      <div className="mono mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-        Mystery first: predict before you read
-      </div>
-      <p className="mb-3 text-[12.5px] leading-[1.75] text-paper/80">
+    <div>
+      <div className="eyebrow mb-3">Mystery first</div>
+      <h3 className="max-w-[32ch] text-[20px] font-semibold leading-[1.3] text-paper sm:text-[22px]">
+        Predict before you read
+      </h3>
+      <p className="lesson-prose mt-3">
         Make one prediction. A wrong guess is useful: it shows exactly which part of the machine
         your current model is missing.
       </p>
+      <div className="mt-6">
       <Quiz
         items={[mystery]}
         id={"lesson-" + lesson.id + "-mystery"}
         label={"Lesson " + lesson.id + " mystery"}
-        onAnswer={function (item, correct) {
-          if (!correct) scheduleWrongAnswer(lesson.id, "lesson-" + lesson.id + "-mystery", item);
-        }}
-      />
+          onAnswer={function (item, correct) {
+            if (!correct) scheduleWrongAnswer(lesson.id, "lesson-" + lesson.id + "-mystery", item);
+          }}
+        />
+      </div>
     </div>
   );
 }
 
-export function MyModel({ lesson }) {
+export function MyModel({ lesson, onPrimaryChange }) {
   const [text, setText] = useState(function () {
     if (typeof window === "undefined") return "";
     return readLearningLoop(window.localStorage).models[String(lesson.id)] || "";
   });
+  const [savedText, setSavedText] = useState(function () {
+    if (typeof window === "undefined") return "";
+    return readLearningLoop(window.localStorage).models[String(lesson.id)] || "";
+  });
   const [saved, setSaved] = useState(false);
+  const [cleared, setCleared] = useState(false);
+  const statusRef = useRef(null);
 
   useEffect(
     function () {
       function reread() {
-        setText(readLearningLoop(window.localStorage).models[String(lesson.id)] || "");
+        const stored = readLearningLoop(window.localStorage).models[String(lesson.id)] || "";
+        setText(stored);
+        setSavedText(stored);
         setSaved(false);
+        setCleared(false);
       }
       window.addEventListener(QUIZ_RESET_EVENT, reread);
       return function () {
@@ -78,46 +90,141 @@ export function MyModel({ lesson }) {
 
   function save() {
     const model = text.trim();
+    let result = null;
     updateLoop(function (state) {
-      let next = saveModel(state, lesson.id, model);
-      if (model) {
-        next = scheduleReview(next, {
-          id: "model:" + lesson.id,
-          lessonId: lesson.id,
-          kind: "model",
-          prompt: "Explain Lesson " + lesson.id + ", " + lesson.title + ", in your own words.",
-          answer: model,
-        });
-      }
-      return next;
+      result = applyModelSave(state, lesson.id, lesson.title, model);
+      return result.state;
     });
-    setSaved(true);
+    if (!result || !result.changed) return;
+    setSavedText(model);
+    setText(model);
+    setSaved(!result.cleared);
+    setCleared(result.cleared);
+    // Saving disables the Save button (nothing left to save), which
+    // would drop focus on the body. Move it to the saved status, so
+    // Tab continues forward to Mark complete and the bottom Next.
+    window.requestAnimationFrame(function () {
+      if (statusRef.current) statusRef.current.focus();
+    });
   }
 
+  const prompt =
+    lesson.notePrompt ||
+    lesson.modelPrompt ||
+    "Explain " +
+      lesson.title +
+      " in your own words: how does this machine work, and why is it designed this way?";
+  const keyTerms = Array.isArray(lesson.noteTerms || lesson.keyTerms) ? lesson.noteTerms || lesson.keyTerms : null;
+  const coverHeadings = keyTerms
+    ? null
+    : (lesson.concepts || []).slice(0, 4).map(function (concept) {
+        return concept.heading;
+      });
+  const hasText = text.trim().length > 0;
+  const dirty = text.trim() !== savedText;
+  const canSave = dirty;
+
+  // Save carries the accent only while there is something to save.
+  // Report that so the lesson's bottom Next is demoted exactly then,
+  // and is the accent primary once the note is saved or untouched.
+  useEffect(
+    function () {
+      if (!onPrimaryChange) return undefined;
+      onPrimaryChange(canSave);
+      return function () {
+        onPrimaryChange(false);
+      };
+    },
+    [canSave, onPrimaryChange]
+  );
+
   return (
-    <div className="rounded-panel border border-line bg-card p-4">
-      <div className="mono mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-        My note: say it in your own words
-      </div>
-      <p className="mb-3 text-[12.5px] leading-[1.75] text-paper/80">
-        In one or two lines: how does this machine work, and why is it designed this way? Saving
-        schedules a recall check for tomorrow.
+    <div>
+      <div className="eyebrow mb-3">My note</div>
+      <h3 className="max-w-[36ch] text-[20px] font-semibold leading-[1.35] text-paper sm:text-[22px]">
+        {prompt}
+      </h3>
+      <p className="lesson-prose-sm mt-3 text-muted">
+        One or two lines is enough. Saving schedules a recall check for tomorrow.
       </p>
+      {keyTerms && keyTerms.length > 0 ? (
+        <p className="mt-4 flex max-w-[65ch] flex-wrap items-center gap-2">
+          <span className="eyebrow">Key terms</span>
+          {keyTerms.map(function (term) {
+            return (
+              <span
+                key={term}
+                className="mono rounded-full border border-line px-2.5 py-1 text-[11px] text-paper/85"
+              >
+                {term}
+              </span>
+            );
+          })}
+        </p>
+      ) : coverHeadings && coverHeadings.length > 0 ? (
+        <div className="mt-4">
+          <div className="eyebrow mb-2">Try to cover</div>
+          <ul className="max-w-[65ch] space-y-1">
+            {coverHeadings.map(function (heading) {
+              return (
+                <li key={heading} className="flex gap-2.5 text-[14px] leading-[1.65] text-paper/80">
+                  <span aria-hidden="true" className="text-muted">
+                    –
+                  </span>
+                  <span>{heading}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+      <label className="sr-only" htmlFor={"my-note-" + lesson.id}>
+        My note for lesson {lesson.id}
+      </label>
       <textarea
+        id={"my-note-" + lesson.id}
         value={text}
         onChange={function (event) {
           setText(event.target.value);
           setSaved(false);
+          setCleared(false);
         }}
-        rows={3}
-        placeholder="My note: …"
-        className="w-full resize-y rounded-md border border-line bg-card2 px-3 py-2 text-[13px] leading-[1.7] text-paper outline-none placeholder:text-muted focus:border-accent/50"
+        rows={4}
+        placeholder="In my own words: …"
+        className="mt-5 w-full max-w-[65ch] resize-y rounded-md border border-line bg-card2 px-3.5 py-3 text-[15px] leading-[1.75] text-paper outline-none placeholder:text-muted focus:border-accent/60"
       />
-      <div className="mt-2 flex items-center gap-3">
-        <button type="button" onClick={save} disabled={!text.trim()} className="btn h-8 px-3 disabled:opacity-40">
-          Save my note
+      <div className="mt-3 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={save}
+          disabled={!canSave}
+          className={
+            "btn h-10 px-5 disabled:opacity-40 " + (canSave ? "btn-accent" : "")
+          }
+        >
+          {hasText ? "Save my note" : "Clear my note"}
         </button>
-        {saved ? <span className="mono text-[10px] text-good">Saved · recall tomorrow</span> : null}
+        {saved ? (
+          <span
+            ref={statusRef}
+            tabIndex={-1}
+            className="flex items-center gap-1.5 text-[13px] text-good outline-none"
+          >
+            <Icon name="check" size={13} />
+            Saved, recall tomorrow
+          </span>
+        ) : cleared ? (
+          <span
+            ref={statusRef}
+            tabIndex={-1}
+            className="flex items-center gap-1.5 text-[13px] text-muted outline-none"
+          >
+            <Icon name="check" size={13} />
+            Note and recall cleared
+          </span>
+        ) : !dirty && savedText ? (
+          <span className="text-[13px] text-muted">Saved. Edit to reschedule recall.</span>
+        ) : null}
       </div>
     </div>
   );
@@ -151,10 +258,8 @@ export function ReviewQueue() {
   }
 
   return (
-    <section id="review-queue" className="rounded-card border border-accent/30 bg-card p-5 lg:p-6">
-      <div className="mono mb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-        Review queue: retrieve before you reread
-      </div>
+    <section id="review-queue" className="rounded-card border border-line bg-card p-5 lg:p-6">
+      <div className="eyebrow mb-2">Review queue: retrieve before you reread</div>
       <h2 className="text-[20px] font-bold tracking-[-0.02em]">
         {due.length} {due.length === 1 ? "memory" : "memories"} due
       </h2>

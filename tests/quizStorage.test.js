@@ -44,6 +44,11 @@ describe("parseQuiz", function () {
     expect(parseQuiz(raw)).toEqual({ "lesson-1-quiz": { "0": 1 } });
   });
 
+  test("keeps stable option keys alongside legacy indices", function () {
+    const raw = serializeQuiz({ "lesson-1-quiz": { qabc: "oxyz", "0": 1 } });
+    expect(parseQuiz(raw)).toEqual({ "lesson-1-quiz": { qabc: "oxyz", "0": 1 } });
+  });
+
   test("drops invalid option values", function () {
     const raw = serializeQuiz({
       "lesson-1-quiz": { "0": 1, "1": "2", "2": -1, "3": 1.5, "4": null },

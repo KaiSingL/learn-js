@@ -77,15 +77,18 @@ describe("graph migration v1 to v2", () => {
     // Not "v1 counts intact": migration preserves a graph verbatim, but
     // the shipped graph intentionally corrected the Symbol edge and
     // recorded extra equality uses, so its edge count grew past v1's.
-    expect(counts(GRAPH)).toEqual({ nodes: 90, edges: 14, newNames: 125, overrides: 16 });
+    // Batch C splits added node entries for new split parts and dropped
+    // one stale try/catch entry that sat on the L15 import/export concept.
+    expect(counts(GRAPH)).toEqual({ nodes: 98, edges: 14, newNames: 135, overrides: 16 });
     expect(Object.keys(GRAPH.teaching.lessons).length).toBe(16);
     // The stale L13:4 entry was dropped by the warning-fix remap.
     expect(GRAPH.nodes["L13:4"]).toBeUndefined();
-    // Corrected edge: Symbol is taught at L14:5 (Symbol.iterator), not
+    // Corrected edge: Symbol is taught at L14:8 (Symbol.iterator, after
+    // the Batch C factory/yield splits), not
     // L13:3 (async rejection) as the v1 graph had it.
     const symbolEdge = GRAPH.edges.find((e) => e.from === "L7:5" && e.names.includes("Symbol"));
-    expect(symbolEdge.to).toBe("L14:5");
-    expect(LESSONS[13].concepts[5].heading).toContain("protocols");
+    expect(symbolEdge.to).toBe("L14:8");
+    expect(LESSONS[13].concepts[8].heading).toContain("protocols");
     // Recorded equality uses before the L7:0 full teaching, all after
     // the L1:1 seed.
     const equalityUses = GRAPH.edges
@@ -669,7 +672,7 @@ describe("studio CLI", () => {
     expect(out).toContain("mystery payoff:");
     expect(out).toContain("L1 C3");
     expect(out).toContain("L7 C3");
-    expect(out).toContain("327 teaching steps");
+    expect(out).toContain("351 teaching steps");
     expect(out).toContain("full step coverage in 16/16 lessons");
     expect(out).toContain("seeded name: === seed at L1 C2");
     expect(out).toContain("full teaching L7 C1");

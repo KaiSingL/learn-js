@@ -139,6 +139,41 @@ export function dueReviews(state, now) {
     });
 }
 
+export function removeReview(state, reviewId) {
+  return {
+    models: state.models,
+    reviews: state.reviews.filter(function (item) {
+      return item.id !== reviewId;
+    }),
+  };
+}
+
+// Save a My note with its recall review as one decision: an unchanged
+// save changes nothing (and must not reschedule), clearing the note
+// clears its review, and a changed note schedules a fresh recall.
+export function applyModelSave(state, lessonId, title, text, now) {
+  const model = String(text || "").trim();
+  const existing = state.models[String(lessonId)] || "";
+  if (model === existing) return { state: state, changed: false, cleared: false };
+  let next = saveModel(state, lessonId, model);
+  if (!model) {
+    next = removeReview(next, "model:" + lessonId);
+    return { state: next, changed: true, cleared: true };
+  }
+  next = scheduleReview(
+    next,
+    {
+      id: "model:" + lessonId,
+      lessonId: lessonId,
+      kind: "model",
+      prompt: "Explain Lesson " + lessonId + ", " + title + ", in your own words.",
+      answer: model,
+    },
+    now
+  );
+  return { state: next, changed: true, cleared: false };
+}
+
 export function saveModel(state, lessonId, text) {
   const models = { ...state.models };
   const trimmed = text.trim();

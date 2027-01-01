@@ -265,3 +265,78 @@ describe("playground presets", function () {
     }
   });
 });
+
+describe("Batch C presentation fields", function () {
+  test("every lesson has a My note prompt, key terms and structured exercise fields", function () {
+    for (const lesson of LESSONS) {
+      const label = "Lesson " + lesson.id;
+      expect(lesson.notePrompt.length, label).toBeGreaterThan(30);
+      expect(lesson.noteTerms.length, label).toBeGreaterThanOrEqual(3);
+      expect(lesson.exerciseTask.length, label).toBeGreaterThan(20);
+      expect(lesson.exerciseConstraints.length, label).toBeGreaterThanOrEqual(1);
+      expect(lesson.exerciseDoneWhen.length, label).toBeGreaterThanOrEqual(1);
+      for (const item of [...lesson.exerciseConstraints, ...lesson.exerciseDoneWhen]) {
+        expect(item.length, label).toBeGreaterThan(10);
+      }
+    }
+  });
+
+  test("every sugar contrast carries a sugar/real mapping", function () {
+    let contrasts = 0;
+    for (const lesson of LESSONS) {
+      for (const concept of lesson.concepts) {
+        if (!concept.codeSugar) continue;
+        contrasts += 1;
+        expect(concept.sugarMap.length, concept.heading).toBeGreaterThanOrEqual(1);
+        for (const row of concept.sugarMap) {
+          expect(row.sugar.length, concept.heading).toBeGreaterThan(3);
+          expect(row.real.length, concept.heading).toBeGreaterThan(10);
+        }
+      }
+    }
+    expect(contrasts).toBe(24);
+  });
+
+  test("the L16 comparison table has a caption and plain boolean cells", function () {
+    const lesson = LESSONS.find(function (item) { return item.id === 16; });
+    const concept = lesson.concepts.find(function (item) { return item.table; });
+    expect(concept.table.caption.length).toBeGreaterThan(40);
+    expect(concept.table.columns).toEqual([
+      "Operation on copied",
+      "copied = original (alias)",
+      "copied = { ...original } (shallow copy)",
+    ]);
+    const booleanCells = concept.table.rows.slice(0, 2).flatMap(function (row) { return row.slice(1); });
+    expect(booleanCells).toEqual(["true", "false", "true", "true"]);
+    for (const row of concept.table.rows) {
+      expect(row.length).toBe(concept.table.columns.length);
+    }
+  });
+
+  test("split concepts stay one idea each in the priority lessons", function () {
+    const headings = {};
+    for (const lesson of LESSONS) {
+      headings[lesson.id] = lesson.concepts.map(function (concept) { return concept.heading; });
+    }
+    // L14 yield: out, in, hand-written are separate steps.
+    expect(headings[14]).toContain("yield hands a value out and parks the body");
+    expect(headings[14]).toContain("yield is a two-way slot: hands a value out, takes one in");
+    expect(headings[14]).toContain("Hand-written: next(arg) feeds the parked line");
+    // L15 once: registration stage, then trigger stage.
+    expect(headings[15].indexOf("once: react to the first emit only"))
+      .toBeLessThan(headings[15].indexOf("The first emit runs the wrapper, which removes itself"));
+    // L12 engine: three assembly stages in order.
+    const engine = headings[12].filter(function (h) { return h.startsWith("Build the promise engine by hand"); });
+    expect(engine.length).toBe(3);
+    // No priority concept text runs to essay length any more.
+    for (const id of [8, 11, 12, 14, 15, 16]) {
+      const lesson = LESSONS.find(function (item) { return item.id === id; });
+      for (const concept of lesson.concepts) {
+        expect(concept.text.length, concept.heading).toBeLessThanOrEqual(700);
+        for (const line of concept.code.split("\n")) {
+          expect(line.length, concept.heading).toBeLessThanOrEqual(80);
+        }
+      }
+    }
+  });
+});

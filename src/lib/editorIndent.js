@@ -93,8 +93,43 @@ export function editorKeyEdit(code, start, end, key, shiftKey) {
   };
 }
 
+// Tab indents inside the editor, so Escape is the way back out. It
+// moves focus to the next tabbable element after the editor (the
+// previous one with Shift), continuing the page tab order from where
+// the editor sits instead of blurring to the body and restarting Tab
+// from the top of the page. Blur is only the fallback when there is
+// nowhere to continue to.
+export function focusAfterEditor(editor, backwards) {
+  const doc = editor && editor.ownerDocument;
+  if (!doc || !doc.querySelectorAll) return false;
+  const found = doc.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), ' +
+      'select:not([disabled]), textarea:not([disabled]), ' +
+      '[tabindex]:not([tabindex="-1"])'
+  );
+  const focusable = [];
+  for (let i = 0; i < found.length; i += 1) {
+    const element = found[i];
+    if (element.disabled) continue;
+    if (typeof element.tabIndex === "number" && element.tabIndex < 0) continue;
+    if (element.getClientRects && element.getClientRects().length === 0) continue;
+    focusable.push(element);
+  }
+  const index = focusable.indexOf(editor);
+  if (index === -1) return false;
+  const target = backwards ? focusable[index - 1] : focusable[index + 1];
+  if (!target) return false;
+  target.focus();
+  return true;
+}
+
 export function applyEditorKey(event, code, setCode) {
   const editor = event.currentTarget;
+  if (event.key === "Escape") {
+    event.preventDefault();
+    if (!focusAfterEditor(editor, event.shiftKey)) editor.blur();
+    return true;
+  }
   const edit = editorKeyEdit(
     code,
     editor.selectionStart,

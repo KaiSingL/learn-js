@@ -42,9 +42,6 @@ export default function Lessons({ route, progress, onPlayground, onNavigate }) {
         key={lesson.id}
         lesson={lesson}
         expanded={true}
-        onToggle={function () {
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
         progress={progress}
         onPlayground={onPlayground}
         onNavigate={onNavigate}

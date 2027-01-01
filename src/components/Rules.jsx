@@ -74,39 +74,37 @@ export default function Rules({ onPlayground }) {
             })}
           </div>
           <div className="px-4 pb-4">
-            <CodeBlock label="Tier 0 example" code={REAL_SAMPLE} minimal onPlayground={onPlayground} />
+            <CodeBlock kindLabel="Real form" code={REAL_SAMPLE} minimal onPlayground={onPlayground} />
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-card border border-accent/30 bg-accent/[0.04]">
-          <div className="flex h-11 items-center justify-between border-b border-accent/30 px-4">
+        <div className="overflow-hidden rounded-card border border-line bg-card">
+          <div className="flex h-11 items-center justify-between border-b border-line px-4">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-accent" />
+              <span className="h-2 w-2 rounded-full bg-paper/60" />
               <span className="mono text-[11px] font-semibold uppercase tracking-[0.14em]">Tier 1, Real ES5+</span>
             </div>
             <span className="mono text-[10px] text-muted">allowed, but explicit</span>
           </div>
-          <div className="divide-y divide-accent/30 p-4">
+          <div className="divide-y divide-line/60 p-4">
             {TIER1.map(function (item) {
               return (
                 <div key={item.code} className="flex items-baseline gap-3 py-2.5">
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent/60" />
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-paper/50" />
                   <span className="mono min-w-0 text-[12px] leading-[1.5] text-paper/80">
-                    <span className="text-accent">{item.code}</span>
+                    <span className="text-paper">{item.code}</span>
                     <span className="text-muted">, {item.label}</span>
                   </span>
                 </div>
               );
             })}
           </div>
-          <div className="p-4 space-y-2">
+          <div className="space-y-4 px-4 pb-4">
             {TIER1.map(function (item) {
               return (
-                <div key={item.code} className="rounded-md border border-line/30 bg-card/50 p-3">
-                  <div className="mono mb-1 text-[10px] uppercase tracking-wide text-accent/70">
-                    {item.label}
-                  </div>
-                  <p className="mono text-[11px] leading-[1.55] text-muted">{item.note}</p>
+                <div key={item.code} className="left-rule">
+                  <div className="eyebrow mb-1">{item.label}</div>
+                  <p className="text-[13.5px] leading-[1.7] text-paper/80">{item.note}</p>
                 </div>
               );
             })}
@@ -135,14 +133,14 @@ export default function Rules({ onPlayground }) {
             })}
           </div>
           <div className="px-4 pb-4">
-            <CodeBlock label="Tier 2 example" code={SUGAR_SAMPLE} minimal onPlayground={onPlayground} />
+            <CodeBlock kindLabel="Sugar" code={SUGAR_SAMPLE} minimal onPlayground={onPlayground} />
           </div>
         </div>
       </div>
 
-      <div className="flex items-start gap-3 rounded-panel border border-accent/20 bg-accent/[0.06] px-4 py-3">
-        <Icon name="warning" size={15} className="mt-0.5 shrink-0 text-accent" />
-        <p className="mono text-[11.5px] leading-[1.6] text-paper/75">
+      <div className="left-rule flex items-start gap-3 py-1">
+        <Icon name="warning" size={15} className="mt-1 shrink-0 text-muted" />
+        <p className="lesson-prose-sm">
           Tier 1 is allowed because it is real semantics, not sugar. <span className="text-paper">let</span> throws in the
           temporal dead zone before its line. <span className="text-paper">Object.defineProperty</span> defaults every
           missing flag to false, including <span className="text-paper">enumerable:false</span>, which hides properties
@@ -152,8 +150,8 @@ export default function Rules({ onPlayground }) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
-        <div className="rounded-card bg-accent p-5 text-black">
-          <div className="mono mb-2 text-[10px] uppercase tracking-[0.12em] opacity-60">Rule #0</div>
+        <div className="rounded-card border border-line bg-card p-5">
+          <div className="eyebrow mb-2">Rule #0</div>
           <div className="text-[16px] font-semibold leading-[1.35]">
             <Prose text={CHECK_RULE} />
           </div>
@@ -163,7 +161,7 @@ export default function Rules({ onPlayground }) {
               onClick={function () {
                 navigate("/lessons");
               }}
-              className="mono rounded-md bg-black px-3 py-2 text-[10px] uppercase tracking-wide text-accent"
+              className="btn btn-accent h-9 px-4"
             >
               Start lesson 01
             </button>
@@ -172,7 +170,7 @@ export default function Rules({ onPlayground }) {
               onClick={function () {
                 navigate("/cheatsheet");
               }}
-              className="mono rounded-md border border-black/20 px-3 py-2 text-[10px] uppercase tracking-wide text-black"
+              className="btn h-9 px-4"
             >
               See the mappings
             </button>

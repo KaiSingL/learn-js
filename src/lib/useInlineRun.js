@@ -13,8 +13,14 @@ export function useInlineRun(code) {
   const runnerRef = useRef(null);
   const hostRef = useRef(null);
   const startedRef = useRef(0);
+  // Generation token: stopping, clearing, unmounting, replacing the
+  // code or starting a new run invalidates the previous run, so its
+  // queued completion can never overwrite current output.
+  const generationRef = useRef(0);
+  const codeRef = useRef(code);
 
   const stop = useCallback(function () {
+    generationRef.current += 1;
     const runner = runnerRef.current;
     runnerRef.current = null;
     if (runner) {
@@ -31,7 +37,22 @@ export function useInlineRun(code) {
     return stop;
   }, [stop]);
 
-  const handleEvent = useCallback(function (event) {
+  // The snippet was replaced while a run was in flight: invalidate it
+  // rather than letting its result land under the new code.
+  useEffect(
+    function () {
+      if (codeRef.current === code) return;
+      codeRef.current = code;
+      stop();
+      setLines([]);
+      setStatus("idle");
+      setDuration(null);
+    },
+    [code, stop]
+  );
+
+  const handleEvent = useCallback(function (generation, event) {
+    if (generation !== generationRef.current) return;
     if (event.type === "log" || event.type === "warn" || event.type === "error") {
       setLines(function (prev) {
         return prev.concat([{ kind: event.type, text: event.payload }]);
@@ -64,6 +85,11 @@ export function useInlineRun(code) {
     }
 
     stop();
+    const generation = generationRef.current + 1;
+    generationRef.current = generation;
+    const onEvent = function (event) {
+      handleEvent(generation, event);
+    };
     setDuration(null);
     if (blocked) {
       setStatus("blocked");
@@ -80,7 +106,7 @@ export function useInlineRun(code) {
     setLines([]);
     setStatus("running");
     startedRef.current = Date.now();
-    const options = { code, timeout: 2200, onEvent: handleEvent };
+    const options = { code, timeout: 2200, onEvent };
     try {
       runnerRef.current = runInWorker(options);
     } catch (err) {
@@ -89,7 +115,7 @@ export function useInlineRun(code) {
       document.body.appendChild(host);
       hostRef.current = host;
       try {
-        runnerRef.current = runInIframe({ code, html: "", container: host, onEvent: handleEvent });
+        runnerRef.current = runInIframe({ code, html: "", container: host, onEvent });
       } catch (fallbackErr) {
         stop();
         setStatus("done");

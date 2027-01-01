@@ -118,7 +118,7 @@ names.forEach((n) => console.log(n));
                 autoCorrect="off"
                 wrap="off"
                 aria-label="Modern code input"
-                className="mono h-full min-w-0 flex-1 resize-none bg-ink p-3 text-[12.5px] leading-[24px] text-paper focus:outline-none"
+                className="mono code-editor h-full min-w-0 flex-1 resize-none bg-ink p-3 text-[12.5px] leading-[24px] text-paper focus:outline-none"
               />
             </div>
             <div className="border-t border-line bg-card px-4 py-2 flex items-center justify-between">

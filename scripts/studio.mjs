@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Concept Studio CLI — merge an exported edit back into src/data/lessons.js.
+// Concept Studio CLI, merge an exported edit back into src/data/lessons.js.
 //
 //   node scripts/studio.mjs merge concept-studio-export.json [--dry-run]
 //   node scripts/studio.mjs validate [concept-graph.json]
@@ -11,14 +11,14 @@
 // are migrated in memory with the curated seed and written back as v2.
 //
 // Guards, in order (see plan/concept-studio/plan.md):
-//   1. baseline — lessons.js must be unchanged since the export
-//   2. round-trip — the serializer must reproduce every concept block byte-for-byte
-//   3. quiz tags — every tests: tag must resolve in the same-or-earlier lesson
-//   4. graph errors — severity "error" problems (broken seed/edge or other
+//   1. baseline, lessons.js must be unchanged since the export
+//   2. round-trip, the serializer must reproduce every concept block byte-for-byte
+//   3. quiz tags, every tests: tag must resolve in the same-or-earlier lesson
+//   4. graph errors, severity "error" problems (broken seed/edge or other
 //      unresolvable reference) refuse the merge and fail validate;
 //      curriculum warnings (forward refs, recorded use before a seed,
 //      content gaps, late payoff) never block either command
-//   5. verify — the rebuilt file is imported from disk and compared to the
+//   5. verify, the rebuilt file is imported from disk and compared to the
 //      intended result before it replaces anything.
 
 
@@ -68,7 +68,7 @@ function baselineOf(lessons) {
 }
 
 function fail(message) {
-  console.error("\n✗ MERGE ABORTED — " + message);
+  console.error("\n✗ MERGE ABORTED: " + message);
   process.exit(1);
 }
 
@@ -96,7 +96,7 @@ async function cmdMerge(exportPath, dryRun) {
   if (JSON.stringify(canonical(baselineOf(currentLessons))) !== JSON.stringify(canonical(exportFile.baseline.lessons))) {
     fail(
       "lessons.js changed since the export (or the export came from another file).\n" +
-        "  Re-open the studio and export again — never merge a stale export."
+        "  Re-open the studio and export again, never merge a stale export."
     );
   }
 
@@ -134,7 +134,7 @@ async function cmdMerge(exportPath, dryRun) {
   for (let li = 0; li < editedLessons.length; li += 1) {
     const editedLesson = editedLessons[li];
     if (editedLesson.id !== resultLessons[li].id) {
-      fail("lesson order changed in export (" + editedLesson.id + " vs " + resultLessons[li].id + ") — v1 cannot reorder lessons");
+      fail("lesson order changed in export (" + editedLesson.id + " vs " + resultLessons[li].id + "), v1 cannot reorder lessons");
     }
     const nextConcepts = [];
     for (let ci = 0; ci < editedLesson.concepts.length; ci += 1) {
@@ -176,7 +176,7 @@ async function cmdMerge(exportPath, dryRun) {
   const quizErrors = quizTagErrors(resultLessons);
   if (quizErrors.length > 0) {
     fail(
-      "quiz-tag gate failed — fix these first (move the quiz item, move the concept back, or rename):\n  " +
+      "quiz-tag gate failed, fix these first (move the quiz item, move the concept back, or rename):\n  " +
         quizErrors.map((e) => e.reason).join("\n  ")
     );
   }
@@ -224,7 +224,7 @@ async function cmdMerge(exportPath, dryRun) {
     while (a[d] === b[d]) d += 1;
     unlinkSync(VERIFY_PATH);
     fail(
-      "verification failed — the rebuilt file does not match the intended result.\n" +
+      "verification failed, the rebuilt file does not match the intended result.\n" +
         "  first divergence at JSON char " +
         d +
         ":\n  expected …" +
@@ -252,7 +252,7 @@ async function cmdMerge(exportPath, dryRun) {
   const originErrors = blockingProblems(teachingChecks(currentLessons, migrated, teachingOptions(currentLessons)));
   if (originErrors.length > 0) {
     fail(
-      "graph error gate failed — broken seed/edge/reference records in the export must be fixed first " +
+      "graph error gate failed, broken seed/edge/reference records in the export must be fixed first " +
         "(curriculum warnings do not block):\n  " +
         originErrors.map((e) => e.kind + ": " + e.reason).join("\n  ")
     );
@@ -283,21 +283,21 @@ async function cmdMerge(exportPath, dryRun) {
   const mergeErrors = blockingProblems(teaching);
   if (mergeErrors.length > 0) {
     fail(
-      "graph error gate failed — broken seed/edge/reference records after the merge must be fixed first " +
+      "graph error gate failed, broken seed/edge/reference records after the merge must be fixed first " +
         "(curriculum warnings do not block):\n  " +
         mergeErrors.map((e) => e.kind + ": " + e.reason).join("\n  ")
     );
   }
 
   console.log("");
-  console.log("merge plan verified" + (dryRun ? " (dry run — nothing written)" : ""));
+  console.log("merge plan verified" + (dryRun ? " (dry run, nothing written)" : ""));
   console.log("  lessons: " + resultLessons.length + ", concepts: " + flatOrder.length);
   console.log("  moved across lessons: " + (moves.length ? moves.map((m) => "L" + m.fromLesson + "→L" + m.toLesson + " " + m.heading).join(" | ") : "none"));
   console.log("  field edits: heading " + fieldEdits.heading + ", text " + fieldEdits.text + ", purpose " + fieldEdits.purpose + ", code " + fieldEdits.code);
   console.log("  verdicts: " + verdictTotals.ok + " ok · " + verdictTotals.consolidation + " consolidation · " + verdictTotals.heavy + " heavy · " + verdictTotals.violation + " violation · " + verdictTotals.unmarked + " unmarked");
   const countKind = (kind) => teaching.problems.filter((p) => p.kind === kind).length;
   console.log(
-    "  graph v2: " + edges.length + " recorded uses edges, " + teaching.steps.length + " teaching steps — " +
+    "  graph v2: " + edges.length + " recorded uses edges, " + teaching.steps.length + " teaching steps, " +
       countKind("forward-ref") + " recorded forward ref(s), " + countKind("orphan-name") + " recorded orphan name(s), " +
       countKind("cycle") + " cycle(s), " + countKind("mystery-late-payoff") + " late mystery payoff(s), " +
       countKind("mystery-unresolved") + " unresolved mystery(ies), " + countKind("exercise-untaught") + " exercise-untaught, " +
@@ -337,7 +337,7 @@ function seedLine(seed) {
   if (seed.recordedBeforeSeedUses) bits.push(seed.recordedBeforeSeedUses + " recorded use(s) before seed");
   if (seed.status === "content-gap") bits.push("content gap");
   if (seed.status === "broken") bits.push("BROKEN seed record");
-  return bits.join(" · ") + " — " + (seed.meaning || "no meaning recorded");
+  return bits.join(" · ") + ", " + (seed.meaning || "no meaning recorded");
 }
 
 function teachingOptions(lessons) {

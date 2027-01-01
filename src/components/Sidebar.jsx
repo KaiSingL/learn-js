@@ -44,7 +44,10 @@ export default function Sidebar({
   const activeLesson = route.path === "/lesson" ? Number(route.param) : null;
 
   return (
-    <aside className="fixed left-0 top-0 z-20 hidden h-dvh w-[280px] flex-col border-r border-line bg-ink lg:flex">
+    <aside
+      className="fixed left-0 top-0 z-20 hidden h-dvh w-[280px] flex-col border-r border-line bg-ink lg:flex"
+      style={{ paddingLeft: "env(safe-area-inset-left, 0px)" }}
+    >
       <a
         href="#/"
         className="flex h-16 shrink-0 items-center gap-3 border-b border-line px-6"

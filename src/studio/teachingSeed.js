@@ -291,20 +291,20 @@ export var TEACHING_SEED = {
       "sugarPreview": {
         "previews": [
           "L8:2",
-          "L8:3",
           "L8:4",
-          "L8:5",
-          "L8:7"
+          "L8:9",
+          "L8:10",
+          "L8:11"
         ],
         "source": "explicit",
-        "note": "map/filter/reduce/find/spread without hand loops."
+        "note": "Spread, find, and the map/filter/reduce receiver spellings without hand loops."
       },
       "exercise": {
         "practises": [
           "L8:0",
-          "L8:3",
-          "L8:4",
-          "L8:5"
+          "L8:5",
+          "L8:6",
+          "L8:7"
         ],
         "source": "explicit",
         "note": "Implement map, filter and reduce from loops."
@@ -401,16 +401,18 @@ export var TEACHING_SEED = {
       "sugarPreview": {
         "previews": [
           "L11:1",
-          "L11:4"
+          "L11:4",
+          "L11:5"
         ],
         "source": "explicit",
-        "note": "Call, catch the specific error, report it; class extends Error."
+        "note": "Call, catch the specific error and branch on its type; class extends Error."
       },
       "exercise": {
         "practises": [
           "L11:0",
           "L11:1",
-          "L11:3"
+          "L11:3",
+          "L11:4"
         ],
         "source": "explicit",
         "note": "DivideByZeroError thrown and caught."
@@ -519,7 +521,7 @@ export var TEACHING_SEED = {
         "previews": [
           "L14:2",
           "L14:3",
-          "L14:7"
+          "L14:10"
         ],
         "source": "explicit",
         "note": "Generator yields values, for...of consumes them."
@@ -553,24 +555,26 @@ export var TEACHING_SEED = {
           }
         ],
         "source": "explicit",
-        "note": "Mystery payoff is off exact-reference removal at Concept 3; once then automates that removal at Concept 4."
+        "note": "Mystery payoff is off exact-reference removal at Concept 3; once then automates that removal at Concepts 4 and 5."
       },
       "sugarPreview": {
         "previews": [
           "L15:0",
           "L15:3",
-          "L15:4",
-          "L15:5"
+          "L15:5",
+          "L15:6",
+          "L15:7"
         ],
         "source": "explicit",
-        "note": "Sugar first previews imported EventEmitter once usage, class spelling, and import/export module spelling."
+        "note": "Sugar first previews imported EventEmitter once usage, class spelling, rest/spread forwarding, and import/export module spelling."
       },
       "exercise": {
         "practises": [
           "L15:0",
           "L15:1",
           "L15:2",
-          "L15:3"
+          "L15:3",
+          "L15:4"
         ],
         "source": "explicit",
         "note": "Extend EventEmitter with a self-removing once."
@@ -598,7 +602,8 @@ export var TEACHING_SEED = {
         "previews": [
           "L16:1",
           "L16:3",
-          "L16:5"
+          "L16:5",
+          "L16:6"
         ],
         "source": "explicit",
         "note": "Spread shallow copy, structuredClone deep copy."
@@ -656,9 +661,9 @@ export var TEACHING_SEED = {
       "seededAt": "L7:5",
       "seedKind": "seed",
       "meaning": "Symbol is the second property-key kind beside strings; lesson 14 uses Symbol.iterator as a key and teaches the protocol.",
-      "fullTeaching": "L14:5",
+      "fullTeaching": "L14:8",
       "source": "explicit",
-      "note": "Lesson 7 property-keys concept seeds Symbol as a key kind and points at lesson 14; full teaching is the iterable protocol."
+      "note": "Lesson 7 property-keys concept seeds Symbol as a key kind and points at lesson 14; full teaching is the iterable protocol at L14:8 after the Batch C yield splits."
     }
   ]
 };

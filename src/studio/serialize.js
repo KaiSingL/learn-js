@@ -1,12 +1,12 @@
-// Surgical source serializer for src/data/lessons.js — shared by the studio
+// Surgical source serializer for src/data/lessons.js, shared by the studio
 // page and scripts/studio.mjs. Pure string processing: no Node APIs, no JSX.
 //
 // Strategy (see plan/concept-studio/plan.md): never regenerate the whole file
 // from values. A tokenizer-aware scanner finds the byte ranges of every lesson
 // object and every concept object; edits replace field values in place inside
 // a concept's block; reorder/move rebuilds only the affected lesson's
-// `concepts: [...]` property from verbatim block text. Everything else — quiz,
-// starter, solutions, comments, exact string escapes — is copied untouched.
+// `concepts: [...]` property from verbatim block text. Everything else, quiz,
+// starter, solutions, comments, exact string escapes, is copied untouched.
 //
 // Trust is earned by roundTrip(): re-emitting every concept block from its
 // parsed value must reproduce the file byte-for-byte before any write happens.
@@ -58,7 +58,7 @@ function skipWsAndComments(s, i) {
 }
 
 function skipQuoted(s, i) {
-  // s[i] is ' or " — plain string, no interpolation.
+  // s[i] is ' or ", plain string, no interpolation.
   var q = s[i];
   i += 1;
   while (i < s.length) {
@@ -74,7 +74,7 @@ function skipQuoted(s, i) {
 }
 
 function skipTemplateExpr(s, i) {
-  // i is just after "${" — scan to the matching "}".
+  // i is just after "${", scan to the matching "}".
   var depth = 0;
   while (i < s.length) {
     var ch = s[i];
@@ -134,7 +134,7 @@ function skipTemplate(s, i) {
 }
 
 function skipBracketed(s, i) {
-  // s[i] is { or [ — returns index AFTER the matching closer.
+  // s[i] is { or [, returns index AFTER the matching closer.
   // Only same-type nesting is counted; other bracket kinds are balanced
   // inside, so skipping them is safe. Strings/templates/comments are skipped.
   var open = s[i];
@@ -245,7 +245,7 @@ function unescapeQuoted(body) {
       out += String.fromCharCode(parseInt(body.slice(i + 1, i + 3), 16));
       i += 2;
     } else if (n === "\n") {
-      // line continuation — emits nothing
+      // line continuation, emits nothing
     } else {
       out += n; // covers \\ \" \' \` \$ and any tolerated unknown
     }
@@ -398,7 +398,7 @@ export function parseConceptFields(block) {
 
 // Replaces the given editable field values inside a concept block, in place.
 // check / diagram / field order / original escapes elsewhere: untouched.
-// eol: the file's line ending — code values are LF-normalized, emit re-expands.
+// eol: the file's line ending, code values are LF-normalized, emit re-expands.
 export function rewriteConceptBlock(block, edits, eol) {
   var end = skipBracketed(block, 0) - 1;
   var out = "";

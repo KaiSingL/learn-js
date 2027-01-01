@@ -24,6 +24,19 @@ export default function Inspector(props) {
   const verdictInfo = VERDICTS[verdict];
   const coreCount = newNames.filter(function (n) { return !n.glossed; }).length;
   const glossedCount = newNames.length - coreCount;
+  // Seeded names this concept seeds or teaches fully (seed vs full).
+  const seedBits = [];
+  (props.nameSeeds || []).forEach(function (seed) {
+    if (seed.seededAt === id) {
+      seedBits.push(
+        "Seeds " + seed.name + " (" + (seed.seedKind === "named-only" ? "named only" : "seed meaning") + "): " +
+          (seed.meaning || "no meaning recorded") + " Full teaching " + seed.fullTeachingLabel + "."
+      );
+    }
+    if (seed.fullTeaching === id) {
+      seedBits.push("Full teaching of " + seed.name + ", seeded at " + seed.seededAtLabel + ".");
+    }
+  });
 
   return (
     <div className="text-sm">
@@ -63,6 +76,14 @@ export default function Inspector(props) {
           </select>
         </div>
       </div>
+
+      {seedBits.length > 0 && (
+        <ul className="mt-2 space-y-1 text-[11px] leading-snug text-cs-muted">
+          {seedBits.map(function (bit, i) {
+            return <li key={i}>{bit}</li>;
+          })}
+        </ul>
+      )}
 
       <div className="flex gap-1 mt-3 text-[11px] font-semibold">
         {["fields", "names", "edges", "preview"].map(function (t) {
@@ -139,7 +160,7 @@ export default function Inspector(props) {
         <div className="mt-3 space-y-3 text-[12px]">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-wider text-cs-faint mb-1">Uses (this concept is the student)</p>
-            {outEdges.length === 0 && <p className="text-cs-faint text-[11px]">None — drag the + handle to a teacher.</p>}
+            {outEdges.length === 0 && <p className="text-cs-faint text-[11px]">None. Drag the + handle to a teacher.</p>}
             {outEdges.map(function (e) {
               return (
                 <EdgeRow

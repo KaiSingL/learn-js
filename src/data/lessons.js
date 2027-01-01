@@ -59,6 +59,9 @@ var copy = text;
 copy = "bye";
 console.log(text); // -> hi, strings behave the same way`,
         diagram: "value",
+        diagramTitle: "Primitive copy: two independent boxes",
+        diagramCaption: "b = a copied the value 5 into b's own box. Re-pointing b to 10 rewrites only b; a still holds 5.",
+        diagramLabels: ["a holds 5", "b = a copies 5", "b = 10 changes only b"],
         check: {
           q: "var x = \"hi\"; var y = x; y = \"bye\"; What is x?",
           options: ["\"hi\"", "\"bye\"", "undefined", "NaN"],
@@ -82,6 +85,9 @@ var lettersAlias = letters; // arrays are objects: the same rule applies
 lettersAlias[lettersAlias.length] = "c";
 console.log(letters); // -> ["a", "b", "c"], the original array grew too`,
         diagram: "reference",
+        diagramTitle: "Reference copy: two names, one object",
+        diagramCaption: "alias = user copied the reference, not the object. Writing alias.name changes the one shared object, so user.name reads Changed too.",
+        diagramLabels: ["user", "alias = user", "one shared object: name Changed"],
         check: {
           q: "var obj = { n: 1 }; var alias = obj; alias.n = 7; What is obj.n?",
           options: ["1", "7", "undefined", "null"],
@@ -104,6 +110,10 @@ console.log(alias === obj1);    // -> true, the same single reference`,
       },
       {
         heading: "The sugar you'll meet: let and const",
+        sugarMap: [
+          { sugar: "let newCount = 1; newCount = 2;", real: "var newCount = 1; newCount = 2; with block scope added in lesson 2" },
+          { sugar: "const box = { count: 1 }; box.count = 2;", real: "a binding that cannot be re-pointed; the object contents can still change" },
+        ],
         text: "Modern code declares names with let and const instead of var. Use let when = may later give the name a different value. Use const when = may not give the name a different value. const does not freeze an object: if the name reaches an object, properties inside that object may still change. Lesson 2 teaches the scope and reading rules for let and const.",
         purpose: "Compare var, let and const: which names may receive a different value, and what const still allows inside an object.",
         codeSugar: `var oldCount = 1;
@@ -260,6 +270,9 @@ console.log(typeof inside); // -> undefined, var never left the function
 console.log(leaked);        // -> no var at all, the bare assignment escaped
 console.log(leaked === globalThis.leaked); // -> true, leaked is a global property`,
         diagram: "scope",
+        diagramTitle: "var stays in its function; a bare assignment leaks",
+        diagramCaption: "var inside never leaves run(). The bare assignment leaked has no declaration, so it escapes to the global object as globalThis.leaked.",
+        diagramLabels: ["function scope: var inside", "global object: leaked", "inside is not visible outside"],
         check: {
           q: "After run() finishes, which name is a property of the global object?",
           options: [
@@ -320,6 +333,18 @@ for (var i = 0; i < samples.length; i = i + 1) {
 
     exercise:
       "Write isFalsy(v) that returns true only for false, 0, \"\", null, undefined and NaN. Use === and the self-check v !== v. Do not call Boolean().",
+
+    notePrompt: "In your own words: what does = copy for a primitive, and what does it copy for an object? Name one surprise that follows.",
+    noteTerms: ["value copy", "reference copy", "typeof", "undefined", "global object"],
+    exerciseTask: "Write isFalsy(v) returning true only for false, 0, \"\", null, undefined and NaN.",
+    exerciseConstraints: [
+      "Use === checks and the self-check v !== v for NaN.",
+      "Do not call Boolean().",
+    ],
+    exerciseDoneWhen: [
+      "isFalsy returns true for each of the six falsy values.",
+      "isFalsy returns false for values like \"0\", [] and {}.",
+    ],
     solutions: [
       {
         title: "The six explicit checks",
@@ -510,6 +535,9 @@ console.log(increment()); // -> 3, the scope is still alive in memory
 reset();
 console.log(increment()); // -> 1, reset through the other function, same binding`,
         diagram: "closure",
+        diagramTitle: "Closure: two doors, one shared count cell",
+        diagramCaption: "makeCounter() returned two function objects, increment and reset. Each carries a closure reference to the same kept-alive environment, so both arrows land on the one count cell: increment() three times leaves count = 3, reset() writes count = 0 into that cell, and the next increment() reads it and writes count = 1. There are not two copies of count.",
+        diagramLabels: ["increment(): function object, count = count + 1", "reset(): function object, count = 0", "one shared count binding cell: count = 3, then 0, then 1", "both closure references converge on the same cell, not two copies"],
         check: {
           q: "reset() changed count to 0, why does increment() see that change?",
           options: ["Both functions resolve the same kept-alive scope binding","reset redefined increment","count is a global variable","The functions share a copy of count"],
@@ -536,6 +564,9 @@ console.log(callbacks[0]()); // -> 3
 console.log(callbacks[1]()); // -> 3, the same binding, read after the loop
 console.log(callbacks[2]()); // -> 3`,
         diagram: "loop-var",
+        diagramTitle: "One var i shared by every callback",
+        diagramCaption: "The loop created three callbacks but only one i binding. By the time they are called the loop has left i at 3, so all three return 3.",
+        diagramLabels: ["callback 1", "callback 2", "callback 3", "one var i binding: final value 3"],
       },
       {
         heading: "An IIFE gives each callback its own binding",
@@ -556,6 +587,9 @@ console.log(callbacks[2]()); // -> 3`,
 var callbacks = build();
 console.log(callbacks[0](), callbacks[1](), callbacks[2]()); // -> 0 1 2`,
         diagram: "iife",
+        diagramTitle: "IIFE: each callback captures its own capturedIndex",
+        diagramCaption: "Each IIFE call creates a separate capturedIndex binding for one callback, so the three callbacks return 0, 1 and 2.",
+        diagramLabels: ["callback 1: capturedIndex = 0", "callback 2: capturedIndex = 1", "callback 3: capturedIndex = 2"],
         check: {
           q: "What makes the IIFE version print 0 1 2 instead of 3 3 3?",
           options: ["The IIFE copies i into a fresh capturedIndex binding per iteration","The loop runs slower, giving the callbacks time","capturedIndex is a reference to i, resolved at call time","The returned function is called immediately"],
@@ -565,6 +599,10 @@ console.log(callbacks[0](), callbacks[1](), callbacks[2]()); // -> 0 1 2`,
       },
       {
         heading: "The sugar you'll meet: const and for (let i)",
+        sugarMap: [
+          { sugar: "for (let i = 0; i < limit; i++)", real: "an IIFE per iteration capturing its own copy of i" },
+          { sugar: "const callbacks = [];", real: "var callbacks = []; with reassignment of the binding forbidden" },
+        ],
         text: "const is let with the re-pointing removed: same block scope, same TDZ, but the binding cannot be assigned again. And for (let i = 0; ...) gives every iteration its own i binding automatically, the fresh-binding-per-iteration the IIFE built by hand earlier in this lesson. When a loop with let prints 0 1 2 from callbacks, that is the IIFE capture, spelled into the loop.",
         purpose: "Watch the IIFE capture do by hand what for (let i) does automatically.",
         codeSugar: `const limit = 3;
@@ -646,6 +684,28 @@ console.log(fns[2]());`,
 
     exercise:
       "Fix the classic for(var i) closure bug without let: create three functions that each return their own number. Capture the value with an IIFE.",
+
+    notePrompt: "Explain why three callbacks in a var loop all read 3, and what an IIFE changes about the binding each callback captures.",
+
+    noteTerms: ["closure", "shared binding", "IIFE", "hoisting", "TDZ"],
+
+    exerciseTask: "Fix the classic for(var i) closure bug: create three functions that each return their own number.",
+
+    exerciseConstraints: [
+
+      "Do not use let.",
+
+      "Capture the value with an IIFE.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "The three functions return 0, 1 and 2.",
+
+      "Each function keeps its own captured binding after the loop.",
+
+    ],
 
     solutions: [
       {
@@ -903,6 +963,11 @@ console.log(early(2, 3)); // -> 6, callable only after its line`,
       },
       {
         heading: "The sugar you'll meet: arrow, rest, defaults",
+        sugarMap: [
+          { sugar: "const double = (n) => n * 2;", real: "var double = function (n) { return n * 2; };" },
+          { sugar: "function sum(...nums)", real: "reading the arguments object and copying it into a true array by hand" },
+          { sugar: "function greet(name = \"friend\")", real: "if (name === undefined) { name = \"friend\"; } at the top of the body" },
+        ],
         text: "Three modern spellings map onto this lesson's machine. An arrow (n) => n * 2 is a function value like function (n) { return n * 2; }, with one real difference lesson 4 names: it has no this or arguments of its own. Rest ...nums collects the actual arguments into a true array, doing the loop-copy conversion for you. A default name = \"friend\" fills the parameter only when the caller passed undefined, exactly like the manual check below.",
         purpose: "Watch the real form do the same three jobs the sugar above spells shorter.",
         codeSugar: `const double = (n) => n * 2;
@@ -955,6 +1020,28 @@ console.log(c.count);`,
 
     exercise:
       "Create makeCounter() that returns a function storing its call count on itself as fn.count and incrementing it each call. Use a function declaration only.",
+
+    notePrompt: "What does arguments hold that the declared parameters do not, and where can state live besides a variable?",
+
+    noteTerms: ["function object", "arguments", "array-like", "callability"],
+
+    exerciseTask: "Create makeCounter() returning a function that stores its call count on itself as fn.count and increments it each call.",
+
+    exerciseConstraints: [
+
+      "Use a function declaration only.",
+
+      "The count lives on the function object, not in a closure variable.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "Calling the returned function increments fn.count each time.",
+
+      "fn.count reads the current count from outside.",
+
+    ],
     solutions: [
       {
         title: "Count stored on the function object",
@@ -1176,6 +1263,9 @@ console.log(counter.count); // -> 2, self carried this through the plain calls`,
       },
       {
         heading: "The sugar you'll meet: arrow keeps this",
+        sugarMap: [
+          { sugar: "const incrementCount = () => { this.count = this.count + 1; };", real: "var self = this; then a plain function reading self.count" },
+        ],
         text: "An arrow function has no this of its own, so this inside it means the this of the code around it, the capture var self = this did by hand. When you meet () => { this.count = this.count + 1; } inside a method, read it as the self version below: the inner call cannot lose the object, because the arrow never asked the call site for a this.",
         purpose: "Watch the self capture do by hand what the arrow above does automatically.",
         codeSugar: `const counter = {
@@ -1227,6 +1317,28 @@ console.log(helloKai("?"));`,
 
     exercise:
       "Implement bind manually as myBind(fn, ctx, ...preset). Return a function that calls fn.apply(ctx, args). Then borrow a method from one object to another with call.",
+
+    notePrompt: "What decides this at a call site, and how do call, apply and bind each change that decision?",
+
+    noteTerms: ["call site", "call", "apply", "bind", "var self = this"],
+
+    exerciseTask: "Implement myBind(fn, ctx, ...presetArgs), preset arguments passed one by one after ctx, returning a function that calls fn with ctx as this, then borrow a method from one object to another with call.",
+
+    exerciseConstraints: [
+
+      "Use fn.apply(ctx, args) inside the returned function.",
+
+      "Preset arguments come before call-time arguments.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "The bound function runs with the locked this.",
+
+      "The borrowed method reads the other object's properties.",
+
+    ],
     solutions: [
       {
         title: "myBind with preset arguments",
@@ -1384,6 +1496,9 @@ console.log(rex.bark()); // -> Woof Rex, found through the prototype link
 console.log(rex.hasOwnProperty("name")); // -> true, own property
 console.log(rex.hasOwnProperty("bark")); // -> false, lives on the prototype`,
         diagram: "proto-chain",
+        diagramTitle: "Prototype chain: rex finds bark above itself",
+        diagramCaption: "rex owns name, not bark. Lookup misses on rex, follows the prototype link to Dog.prototype, and finds the one shared bark function.",
+        diagramLabels: ["rex: own name Rex", "Dog.prototype: bark", "Object.prototype", "null"],
       },
       {
         heading: "Inheritance: link prototypes, then repair the constructor",
@@ -1459,6 +1574,11 @@ console.log(rex.learn("sit").learn("roll").tricks.length); // -> 2`,
       },
       {
         heading: "The sugar you'll meet: class, extends, super",
+        sugarMap: [
+          { sugar: "class Person { greet() { ... } }", real: "function Person(...) plus Person.prototype.greet = function () { ... }" },
+          { sugar: "class Student extends Person", real: "Student.prototype linked to Person.prototype with Object.create" },
+          { sugar: "super(name)", real: "Person.call(this, name) inside the Student constructor" },
+        ],
         text: "The class spelling maps onto this lesson's machine: constructor is the constructor function, methods written inside the class body land on the prototype, extends links the child's prototype to the parent's, and super(name) runs the parent constructor on the new instance, Person.call(this, name) by hand. When you meet class Student extends Person, read it as the prototype wiring below.",
         purpose: "Watch the prototype wiring do the same jobs the class above spells shorter.",
         codeSugar: `class Person {
@@ -1510,6 +1630,28 @@ console.log(tom.meow());`,
 
     exercise:
       "Build Cat(name) with meow() on the prototype. Then build Student(name, subject) that inherits from Person via Object.create and fixes its constructor.",
+
+    notePrompt: "Walk through what new does in four steps, and why methods belong on the prototype instead of in the constructor.",
+
+    noteTerms: ["new", "prototype", "shared method", "instanceof", "constructor repair"],
+
+    exerciseTask: "Build Cat(name) with meow() on the prototype, then Student(name, subject) inheriting from Person via Object.create with its constructor fixed.",
+
+    exerciseConstraints: [
+
+      "Methods go on prototypes, not inside constructors.",
+
+      "Repair Student.prototype.constructor after linking.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "A Cat instance meows with its own name.",
+
+      "A Student instance is instanceof both Student and Person.",
+
+    ],
     solutions: [
       {
         title: "Cat with a shared method",
@@ -1735,6 +1877,10 @@ console.log(account.cents); // -> 250, get ran`,
       },
       {
         heading: "The sugar you'll meet: get and set syntax",
+        sugarMap: [
+          { sugar: "get cents() { ... }", real: "Object.defineProperty(account, \"cents\", { get: function () { ... } })" },
+          { sugar: "set cents(centsToSet) { ... }", real: "Object.defineProperty(account, \"cents\", { set: function (centsToSet) { ... } })" },
+        ],
         text: "Writing get cents() {} and set cents(centsToSet) {} inside an object literal defines an enumerable, configurable accessor descriptor. The manual version below sets those flags explicitly so it matches. Plain assignment account.age = 21 is the other spelling to recognize only when it creates a new own data property: then value, writable, enumerable and configurable are all true. Assignment can also invoke an inherited setter instead of creating a property.",
         purpose: "Watch defineProperty build the same enumerable, configurable accessor the syntax above spells shorter.",
         codeSugar: `const account = {
@@ -1776,6 +1922,28 @@ console.log(Object.keys(person).length); // should be 2`,
 
     exercise:
       "Use Object.defineProperty to add an age property to person with enumerable: true so Object.keys(person) returns [\"name\", \"age\"]. Without enumerable: true it defaults to false and disappears from Object.keys.",
+
+    notePrompt: "Which flags does a newly assigned property get, which does defineProperty default to, and what does each flag control?",
+
+    noteTerms: ["writable", "enumerable", "configurable", "defineProperty", "accessor"],
+
+    exerciseTask: "Use Object.defineProperty to add an age property to person so Object.keys(person) returns [\"name\", \"age\"].",
+
+    exerciseConstraints: [
+
+      "Set enumerable: true explicitly.",
+
+      "Without it the flag defaults to false and age disappears from Object.keys.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "Object.keys(person) returns [\"name\", \"age\"].",
+
+      "person.age reads the value you set.",
+
+    ],
     solutions: [
       {
         title: "Both properties visible",
@@ -1981,6 +2149,9 @@ console.log(box["42"]); // -> answer, number keys become strings too`,
       },
       {
         heading: "The sugar you'll meet: template literals",
+        sugarMap: [
+          { sugar: "a backtick string with an embedded value", real: "string concatenation: convert the value to a string, then glue the pieces" },
+        ],
         text: "A template literal with an embedded value converts that value to a string, the string hint from this lesson, so an object's toString runs, exactly like String(wallet) or wallet + \"\" after valueOf. When you meet the backtick spelling in real code, read each embedded slot as: convert this to string, then glue the pieces together.",
         purpose: "Watch concatenation and String() do the same conversion the template above spells shorter.",
         codeSugar: `const wallet = {
@@ -2022,6 +2193,28 @@ console.log(classify(0, false));`,
 
     exercise:
       "Write classify(v1, v2) that returns \"strict\" when v1 === v2, \"loose\" when v1 == v2 (but not ===), and \"none\" otherwise. Use only == and === comparisons.",
+
+    notePrompt: "Derive [] == ![] one conversion at a time, and state when you would still choose === over ==.",
+
+    noteTerms: ["coercion", "ToPrimitive", "valueOf", "toString", "property keys"],
+
+    exerciseTask: "Write classify(v1, v2) returning \"strict\" when v1 === v2, \"loose\" when v1 == v2 but not ===, and \"none\" otherwise.",
+
+    exerciseConstraints: [
+
+      "Use only == and === comparisons.",
+
+      "Check strict before loose.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "classify(1, 1) returns \"strict\".",
+
+      "classify(1, \"1\") returns \"loose\" and classify(1, 2) returns \"none\".",
+
+    ],
 
     solutions: [
       {
@@ -2157,21 +2350,19 @@ console.log(copiedUsers.length); // -> 3, new array, same user objects`,
     concepts: [
       {
         heading: "A new array starts empty and grows by index",
-        text: "Building a result array is two moves: create [], then append with arr[arr.length] = value, length is always one past the last index, so assigning there appends. That is the real push, and it is the only append this course needs.",
+        text: "Building a result array is two moves: create [], then append with arr[arr.length] = value. length is always one past the last index, so assigning there appends. That is the real push, and it is the only append this course needs.",
         purpose: "Watch an empty array grow one honest index at a time.",
         code: `var doubledNumbers = [];
 var numbersToDouble = [1, 2, 3, 4];
-
 for (var i = 0; i < numbersToDouble.length; i = i + 1) {
   doubledNumbers[doubledNumbers.length] = numbersToDouble[i] * 2;
 }
-
 console.log(doubledNumbers); // -> [2, 4, 6, 8]
-console.log(doubledNumbers.length); // -> 4, length grew with every write`,
+console.log(doubledNumbers.length); // -> 4, grew with every write`,
       },
       {
         heading: "A manual copy builds a new shell with the same elements",
-        text: "Copying an array by hand allocates a new array, then appends each element from the original. Primitive elements are copied as values. An element that is an object is copied as a reference, so the new shell still shares that nested object with the original.",
+        text: "Copying an array by hand allocates a new array, then appends each element from the original. Primitive elements copy as values. An element that is an object copies as a reference, so the new shell still shares that nested object.",
         purpose: "Watch a hand-written copy get a new shell while its nested object stays shared.",
         code: `var sharedBranch = { count: 1 };
 var originalList = [sharedBranch];
@@ -2184,52 +2375,83 @@ console.log(copiedList === originalList); // -> false, new shell
 console.log(originalList[0].count); // -> 2, same branch`,
       },
       {
-        heading: "The sugar you'll meet: find, spread, push",
-        text: "Three more receiver spellings: arr.find(fn) is the early-exit loop returning the element itself (or undefined), where indexOf returned the index. Spread [...arr] builds a new array holding the same elements, a shallow copy, lesson 16's shell: the shell is new, but an element that is itself an object is the same branch in both arrays, so writing through the copy is visible in the original. And arr.push(value) is arr[arr.length] = value with the index arithmetic hidden.",
-        purpose: "Watch the early-exit loop, the manual copy and the length write do the same jobs, and the nested branch stay shared across the copy.",
-        codeSugar: `const nums = [5, 12, 8];
-const firstNumberOverTen = nums.find((n) => n > 10);
-const copy = [...nums];
-copy.push(99);
-console.log(firstNumberOverTen); // -> 12, the element, not the index
-console.log(nums.length); // -> 3, spread copied, push hit the copy
-console.log(copy.length); // -> 4
-const sharedBranch = { count: 1 };
+        heading: "The sugar you'll meet: spread copies the shell",
+        text: "[...arr] builds a new array holding the same elements: a shallow copy, lesson 16's shell. The shell is new, but an element that is itself an object is the same branch in both arrays, so writing through the copy is visible in the original.",
+        purpose: "Watch the manual copy from the last concept do the same job spread spells shorter.",
+        codeSugar: `const sharedBranch = { count: 1 };
 const originalList = [sharedBranch];
 const copiedList = [...originalList];
 copiedList[0].count = 2;
-console.log(sharedBranch.count); // -> 2, new shell, same branch`,
+console.log(copiedList === originalList); // -> false, new shell
+console.log(originalList[0].count); // -> 2, same branch`,
+        code: `var sharedBranch = { count: 1 };
+var originalList = [sharedBranch];
+var copiedList = [];
+for (var i = 0; i < originalList.length; i = i + 1) {
+  copiedList[copiedList.length] = originalList[i];
+}
+copiedList[0].count = 2;
+console.log(copiedList === originalList); // -> false, new shell
+console.log(originalList[0].count); // -> 2, same branch`,
+        sugarMap: [
+          { sugar: "[...originalList]", real: "a new [] plus a loop appending each element" },
+        ],
+        check: {
+          q: "You meet const copy = [...items]; copy[0].count = 2;, what happens to items[0].count?",
+          options: ["It becomes 2, the shell is new but the object inside is shared","It stays 1, spread deep-copies every element","items is emptied into copy","An error, arrays cannot be spread"],
+          answer: 0,
+          why: "Spread allocates a new array and copies the elements across. An element that is an object is copied by reference, so both shells hold the same branch, the shallow copy lesson 16 names.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: push appends at length",
+        text: "arr.push(value) is arr[arr.length] = value with the index arithmetic hidden. It writes into the array it is called on, so push on a copy never touches the original array.",
+        purpose: "Watch the length write do the same job push spells shorter.",
+        codeSugar: `const copy = [5, 12, 8];
+copy.push(99);
+console.log(copy); // -> [5, 12, 8, 99]
+console.log(copy.length); // -> 4`,
+        code: `var copy = [5, 12, 8];
+copy[copy.length] = 99;
+console.log(copy); // -> [5, 12, 8, 99]
+console.log(copy.length); // -> 4`,
+        sugarMap: [
+          { sugar: "copy.push(99)", real: "copy[copy.length] = 99" },
+        ],
+        check: {
+          q: "You meet const copy = [...items]; copy.push(x);, what happens to items?",
+          options: ["Nothing, spread built a new array and push wrote into the copy","items gains x too, spread copies the reference","items is emptied into copy","An error, arrays cannot be spread"],
+          answer: 0,
+          why: "Spread built a new shell, and push writes at copy[copy.length], a different array from items. Only a nested object inside would still be shared.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: find returns the element",
+        text: "arr.find(fn) is the early-exit loop: it tests each element and returns the first one the callback accepts, the element itself, not its position. If nothing passes, it returns undefined.",
+        purpose: "Watch the loop stop at the first match and hand back the element.",
+        codeSugar: `const nums = [5, 12, 8];
+const firstNumberOverTen = nums.find((n) => n > 10);
+console.log(firstNumberOverTen); // -> 12, the element itself
+console.log(nums.find((n) => n > 99)); // -> undefined, no match`,
         code: `var nums = [5, 12, 8];
 var firstNumberOverTen = undefined;
 for (var i = 0; i < nums.length; i = i + 1) {
   if (nums[i] > 10) { firstNumberOverTen = nums[i]; break; }
 }
-var copy = [];
-for (var j = 0; j < nums.length; j = j + 1) {
-  copy[copy.length] = nums[j];
-}
-copy[copy.length] = 99;
-console.log(firstNumberOverTen); // -> 12, the element, not the index
-console.log(nums.length); // -> 3, the copy is a separate array
-console.log(copy.length); // -> 4
-var sharedBranch = { count: 1 };
-var originalList = [sharedBranch];
-var copiedList = [];
-for (var k = 0; k < originalList.length; k = k + 1) {
-  copiedList[copiedList.length] = originalList[k];
-}
-copiedList[0].count = 2;
-console.log(sharedBranch.count); // -> 2, new shell, same branch`,
+console.log(firstNumberOverTen); // -> 12, the element itself`,
+        sugarMap: [
+          { sugar: "nums.find((n) => n > 10)", real: "a loop that breaks at the first match and keeps the element" },
+        ],
         check: {
-          q: "You meet const copy = [...items]; copy.push(x);, what happens to items?",
-          options: ["Nothing, spread built a new array and push wrote into the copy","items gains x too, spread copies the reference","items is emptied into copy","An error, arrays cannot be spread"],
+          q: "You meet users.find((u) => u.active) in real code. What loop is that?",
+          options: ["Walk users, stop at the first active one, return that user object","Walk all users and return every active one in a new array","Return the position of the first active user","Remove inactive users from users in place"],
           answer: 0,
-          why: "Spread allocates a new array and copies the elements across. push then writes at copy[copy.length], a different array from items. But the shell is all that is new: an element that is an object is copied by reference, so copy[0].count = 2 would be visible through items[0] too, the shallow-copy branch lesson 16 names.",
+          why: "find is the early-exit loop: the first element the callback accepts is returned as itself, and the walk stops there.",
         },
       },
       {
         heading: "map is a loop that allocates a new array",
-        text: "map's contract, written by hand: loop over every index, call the function with (value, index, array), and append the result to a new array of the same length. The input is untouched, the allocation is visible because you wrote it.",
+        text: "map's contract, written by hand: loop over every index, call the function with (value, index, array), and append the result to a new array of the same length. The input is untouched; the allocation is visible because you wrote it.",
         purpose: "Watch the callback receive value and index, and the input stay unchanged.",
         code: `function map(array, transform) {
   var mappedValues = [];
@@ -2238,18 +2460,16 @@ console.log(sharedBranch.count); // -> 2, new shell, same branch`,
   }
   return mappedValues;
 }
-
 var names = ["ada", "grace"];
 var tagged = map(names, function (name, index) {
   return index + ":" + name;
 });
-
 console.log(tagged); // -> ["0:ada", "1:grace"]
 console.log(names); // -> ["ada", "grace"], untouched`,
       },
       {
         heading: "filter is a loop with an if",
-        text: "filter's contract: the same loop, but the callback decides whether the value enters the new array. No magic in what gets kept, the if does it, and skipping is just not appending.",
+        text: "filter's contract: the same loop, but the callback decides whether the value enters the new array. No magic in what gets kept: the if does it, and skipping is just not appending.",
         purpose: "Watch the if decide membership while both arrays stay independent.",
         code: `function filter(array, shouldKeep) {
   var keptValues = [];
@@ -2260,16 +2480,14 @@ console.log(names); // -> ["ada", "grace"], untouched`,
   }
   return keptValues;
 }
-
 var kept = filter([1, 2, 3, 4], function (number) {
   return number > 2;
 });
-
 console.log(kept); // -> [3, 4]`,
       },
       {
         heading: "reduce carries an accumulator",
-        text: "reduce's contract: start from an initial value, then for each element the callback receives the accumulator and the value, and returns the next accumulator. The final accumulator is the result, the loop just threads one value through.",
+        text: "reduce's contract: start from an initial value, then for each element the callback receives the accumulator and the value, and returns the next accumulator. The final accumulator is the result; the loop just threads one value through.",
         purpose: "Watch one value travel through the loop, changing at every step.",
         code: `function reduce(array, combine, initial) {
   var acc = initial;
@@ -2278,16 +2496,14 @@ console.log(kept); // -> [3, 4]`,
   }
   return acc;
 }
-
 var total = reduce([1, 2, 3, 4], function (acc, n) {
   return acc + n;
 }, 0);
-
 console.log(total); // -> 10`,
       },
       {
         heading: "Early return is the exit a method hides",
-        text: "A loop can stop the moment it finds what it needs, return from inside. That is how a hand-written indexOf works, and it is exactly the control this lesson's methods never give you: map, filter and reduce must visit every index by contract, so among them, the early exit is something only your own loop can do.",
+        text: "A loop can stop the moment it finds what it needs: return from inside. That is how a hand-written indexOf works. map, filter and reduce must visit every index by contract, so among them the early exit is something only your own loop can do.",
         purpose: "Watch the loop stop at the first match and return the index.",
         code: `function indexOf(array, valueToFind) {
   for (var i = 0; i < array.length; i = i + 1) {
@@ -2297,27 +2513,22 @@ console.log(total); // -> 10`,
   }
   return -1;
 }
-
 console.log(indexOf(["a", "b", "c"], "b")); // -> 1
 console.log(indexOf(["a", "b", "c"], "z")); // -> -1, the loop finished`,
         check: {
           q: "indexOf([\"a\", \"b\", \"c\"], \"b\"), how many comparisons run before the return?",
           options: ["Two, the loop exits at the first match","Three, the array is always fully walked","One, strings compare instantly","Zero, indexOf is built in"],
           answer: 0,
-          why: "The early return fires when i is 1, after two comparisons. A full walk would run three, writing the loop makes the exit visible and controllable.",
+          why: "The early return fires when i is 1, after two comparisons. A full walk would run three: writing the loop makes the exit visible and controllable.",
         },
       },
       {
-        heading: "The sugar you'll meet: arr.map, arr.filter, arr.reduce",
-        text: "In real code these methods hang off the array itself: the array is the receiver before the dot, and the callback is the argument, names.map(transform) is this lesson's map(names, transform) with the array moved in front. The contracts are unchanged: map builds a new array, filter keeps what passes, reduce carries the accumulator. Recognize the receiver spelling and you already know the loop inside.",
-        purpose: "Watch the standalone loops do the same jobs the receiver spelling above hides.",
+        heading: "The sugar you'll meet: names.map(transform)",
+        text: "In real code the method hangs off the array itself: the array is the receiver before the dot, and the callback is the argument. names.map(transform) is this lesson's map(names, transform) with the array moved in front. The contract is unchanged: a new array, same length, input untouched.",
+        purpose: "Watch the standalone loop do the same job the receiver spelling above hides.",
         codeSugar: `const names = ["ada", "grace", "edsger"];
 const uppercaseNames = names.map((name) => name.toUpperCase());
-const longNames = names.filter((name) => name.length > 3);
-const total = [1, 2, 3].reduce((sum, number) => sum + number, 0);
-console.log(uppercaseNames); // -> ["ADA", "GRACE", "EDSGER"]
-console.log(longNames); // -> ["grace", "edsger"]
-console.log(total); // -> 6`,
+console.log(uppercaseNames); // -> ["ADA", "GRACE", "EDSGER"]`,
         code: `function map(array, transform) {
   var mappedValues = [];
   for (var i = 0; i < array.length; i = i + 1) {
@@ -2325,32 +2536,74 @@ console.log(total); // -> 6`,
   }
   return mappedValues;
 }
-function filter(array, shouldKeep) {
+var names = ["ada", "grace", "edsger"];
+console.log(map(names, function (name) {
+  return name.toUpperCase();
+})); // -> ["ADA", "GRACE", "EDSGER"]`,
+        sugarMap: [
+          { sugar: "names.map(transform)", real: "map(names, transform), the array moved in front of the dot" },
+        ],
+        check: {
+          q: "You meet users.map((u) => u.name) in real code. What loop is that?",
+          options: ["Walk users, collect each callback result into a new array of the same length","Replace each user in users with their name, in place","Walk users and stop at the first user with a name","Convert users into an object keyed by name"],
+          answer: 0,
+          why: "The receiver spelling hides the same loop: every element is transformed, results are collected into a new array, the original is untouched.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: names.filter(shouldKeep)",
+        text: "names.filter(shouldKeep) is this lesson's filter(names, shouldKeep) with the array as receiver. The contract is unchanged: every element is tested, passing elements are collected into a new array, and the original keeps all of its elements.",
+        purpose: "Watch the standalone loop do the same job the receiver spelling above hides.",
+        codeSugar: `const names = ["ada", "grace", "edsger"];
+const longNames = names.filter((name) => name.length > 3);
+console.log(longNames); // -> ["grace", "edsger"]`,
+        code: `function filter(array, shouldKeep) {
   var keptValues = [];
   for (var i = 0; i < array.length; i = i + 1) {
-    if (shouldKeep(array[i])) { keptValues[keptValues.length] = array[i]; }
+    if (shouldKeep(array[i])) {
+      keptValues[keptValues.length] = array[i];
+    }
   }
   return keptValues;
 }
-function reduce(array, combine, initial) {
+var names = ["ada", "grace", "edsger"];
+console.log(filter(names, function (name) {
+  return name.length > 3;
+})); // -> ["grace", "edsger"]`,
+        sugarMap: [
+          { sugar: "names.filter(shouldKeep)", real: "filter(names, shouldKeep), the if inside decides membership" },
+        ],
+        check: {
+          q: "You meet users.filter((u) => u.active) in real code. What loop is that?",
+          options: ["Walk users, keep each element the callback accepts, return a new array","Remove inactive users from users in place","Walk users and stop at the first active one","Convert users into an object"],
+          answer: 0,
+          why: "The receiver spelling hides the same loop: every element is tested, passing elements are collected into a new array, the original is untouched.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: nums.reduce(combine, initial)",
+        text: "nums.reduce(combine, initial) is this lesson's reduce(nums, combine, initial) with the array as receiver. The contract is unchanged: the accumulator starts at initial, each callback returns the next accumulator, and the final accumulator is the result.",
+        purpose: "Watch the standalone loop do the same job the receiver spelling above hides.",
+        codeSugar: `const total = [1, 2, 3].reduce((sum, number) => sum + number, 0);
+console.log(total); // -> 6`,
+        code: `function reduce(array, combine, initial) {
   var acc = initial;
   for (var i = 0; i < array.length; i = i + 1) {
     acc = combine(acc, array[i]);
   }
   return acc;
 }
-var names = ["ada", "grace", "edsger"];
-console.log(map(names, function (name) { return name.toUpperCase(); }));
-// -> ["ADA", "GRACE", "EDSGER"]
-console.log(filter(names, function (name) { return name.length > 3; }));
-// -> ["grace", "edsger"]
-console.log(reduce([1, 2, 3], function (sum, number) { return sum + number; }, 0));
-// -> 6`,
+console.log(reduce([1, 2, 3], function (sum, number) {
+  return sum + number;
+}, 0)); // -> 6`,
+        sugarMap: [
+          { sugar: "[1, 2, 3].reduce(combine, 0)", real: "reduce([1, 2, 3], combine, 0), one accumulator threaded through" },
+        ],
         check: {
-          q: "You meet users.filter((u) => u.active) in real code. What loop is that?",
-          options: ["Walk users, keep each element the callback accepts, return a new array","Remove inactive users from users in place","Walk users and stop at the first active one","Convert users into an object"],
+          q: "You meet orders.reduce((sum, order) => sum + order.total, 0) in real code. What loop is that?",
+          options: ["Start sum at 0, thread it through every order, return the final sum","Return a new array of order totals","Stop at the first order with a total","Add a total property to every order"],
           answer: 0,
-          why: "The receiver spelling hides the same loop: every element is tested, passing elements are collected into a new array, the original is untouched.",
+          why: "The receiver spelling hides the accumulator loop: each callback receives the running sum and one order, and returns the next sum.",
         },
       },
     ],
@@ -2382,6 +2635,32 @@ console.log(reduce([1, 2, 3], function (acc, x) { return acc + x; }, 0));`,
 
     exercise:
       "Implement map, filter and reduce from scratch using only for(;;) and var. Pass value, index and the original array to the callbacks. Do not call the built-in higher-order methods.",
+
+    notePrompt: "For map, filter, reduce and find: what does each loop allocate, what does the callback receive, and which one can stop early?",
+
+    noteTerms: ["accumulator", "early exit", "receiver", "spread copy", "push"],
+
+    exerciseTask: "Implement map, filter and reduce from scratch with loops.",
+
+    exerciseConstraints: [
+
+      "Use only for(;;) and var.",
+
+      "Pass value, index and the original array to the callbacks.",
+
+      "Do not call the built-in higher-order methods.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "map returns a new array of transformed values, input untouched.",
+
+      "filter returns only the values the callback accepts.",
+
+      "reduce threads the accumulator to the final result.",
+
+    ],
     solutions: [
       {
         title: "map, filter and reduce",
@@ -2447,6 +2726,9 @@ console.log(indexOf(["a", "b", "c"], "z")); // -> -1`,
       "Pass value, index and array to callbacks",
       "Return a new array when the input should not change",
       "Use an accumulator for reduce",
+      "Spread copies the shell; nested objects stay shared",
+      "push appends at arr[arr.length]; find returns the element, not the index",
+      "Receiver spelling: names.map(fn) is map(names, fn) with the array in front",
     ],
     realTalk:
       "Every array method you have used is the loop in this lesson plus a callback. Knowing the loop means you can reason about allocation and early exit instead of guessing.",
@@ -2527,7 +2809,10 @@ greetign = {}; // the typo, no var anywhere
 console.log(typeof greeting); // -> undefined, never assigned
 console.log(typeof greetign); // -> object, the typo became a real global
 console.log(greetign === globalThis.greetign); // -> true, it landed on the global object`,
-        diagram: "scope",
+        diagram: "global-leak",
+        diagramTitle: "The typo lands on the global object",
+        diagramCaption: "greeting was declared but never assigned. The typo greetign has no declaration anywhere, so the assignment creates it as a property of the global object.",
+        diagramLabels: ["declared: greeting (undefined)", "global object: greetign", "greetign === globalThis.greetign"],
       },
       {
         heading: "\"use strict\" turns the silent global into an error",
@@ -2598,6 +2883,9 @@ console.log(strictCall()); // -> true, undefined, not the global object`,
       },
       {
         heading: "The sugar you'll meet: modules are strict automatically",
+        sugarMap: [
+          { sugar: "export function saveSettings(...) in a module file", real: "the same function under a hand-written \"use strict\"; directive" },
+        ],
         text: "An ES module does not need a directive: module code is strict automatically, and class bodies are strict too. The explicit directive below is the same rule spelled by hand for a script or function.",
         purpose: "Watch the explicit directive do the job a module gets automatically.",
         codeSugar: `// settings.js, an ES module
@@ -2642,6 +2930,28 @@ console.log(target); // should be 42`,
 
     exercise:
       "Write safeSet that runs under 'use strict' and only assigns to declared variables. Show that an undeclared assignment would throw a ReferenceError instead of creating a property on the global object.",
+
+    notePrompt: "How does a typo become a real global in sloppy mode, and what exactly does \"use strict\" change about that path?",
+
+    noteTerms: ["implicit global", "\"use strict\"", "ReferenceError", "bare call this"],
+
+    exerciseTask: "Write safeSet running under 'use strict' that only assigns to declared variables.",
+
+    exerciseConstraints: [
+
+      "Put 'use strict' where it governs safeSet.",
+
+      "Show that an undeclared assignment throws instead of creating a global property.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "Declared assignments work normally.",
+
+      "An undeclared assignment throws a ReferenceError and creates no global.",
+
+    ],
     solutions: [
       {
         title: "Strict mode rejects accidental globals",
@@ -2749,6 +3059,9 @@ console.log("end");
 // -> end
 // -> queued, the stack was empty`,
         diagram: "event-loop",
+        diagramTitle: "Timer callback waits for an empty stack",
+        diagramCaption: "setTimeout registers the callback with the timer system. It queues as a task and runs on the stack only after the synchronous code finishes, so start and end print first.",
+        diagramLabels: ["call stack: sync code runs", "timer system: waits for delay", "task queue: callback eligible", "call stack: callback runs"],
         check: {
           q: "When does a setTimeout(fn, 0) callback actually run?",
           options: ["After 0 milliseconds, precisely","When the call stack is empty","In parallel with the stack","Only on the next user click"],
@@ -2796,6 +3109,9 @@ console.log("done");
       },
       {
         heading: "The sugar you'll meet: for (let i) with timers",
+        sugarMap: [
+          { sugar: "for (let i = 0; i < 3; i = i + 1) { setTimeout(...) }", real: "a var loop plus an IIFE freezing each i before queueing" },
+        ],
         text: "Modern loop code writes for (let i = 0; ...) and the timers just work: let creates a fresh i binding per iteration (lesson 2), so each queued callback closes over its own number, the IIFE freeze, spelled into the loop. The queueing is unchanged: sync code first, timer callbacks after, in the order they were queued.",
         purpose: "Watch the IIFE freeze do by hand what for (let i) does automatically.",
         codeSugar: `for (let i = 0; i < 3; i++) {
@@ -2841,6 +3157,28 @@ console.log("C");
 
     exercise:
       "Predict the output order of the starter code. Then wrap a setTimeout in a for(var i) loop and explain why all three callbacks print the same i.",
+
+    notePrompt: "Why does sync code always beat a zero-delay timer, and why do loop timers share one var binding?",
+
+    noteTerms: ["call stack", "task queue", "timer system", "shared binding", "IIFE capture"],
+
+    exerciseTask: "Predict the output order of the starter code, then wrap a setTimeout in a for(var i) loop.",
+
+    exerciseConstraints: [
+
+      "Explain why all three callbacks print the same i.",
+
+      "Keep the var loop as written; the bug is the lesson.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "Your predicted order matches the run.",
+
+      "Your explanation names the one shared binding the timers read after the loop.",
+
+    ],
     solutions: [
       {
         title: "Event loop order",
@@ -2939,18 +3277,16 @@ console.log("done"); // -> done
     concepts: [
       {
         heading: "throw stops the line and unwinds the stack",
-        text: "throw is a value with a detour attached: the current line stops running, and the engine walks the call stack outward looking for a catch. Each function frame it passes is discarded, their local bindings die with it. If no catch exists anywhere, the program itself fails. throw is how a deep function hands a failure to an ancestor that knows what to do, without any of the callers in between passing it along.",
+        text: "throw stops the current line, and the engine walks the call stack outward looking for a catch. Each function frame it passes is discarded, and its local bindings die with it. If no catch exists anywhere, the program itself fails. That is how a deep function hands a failure to an ancestor that knows what to do, without the callers in between passing it along.",
         purpose: "Watch one throw skip two callers and land in a catch far above.",
         code: `function deep() {
   throw new Error("engine trouble");
   console.log("never reached"); // the line is skipped
 }
-
 function middle() {
   deep();
   console.log("also never reached"); // the frame is discarded
 }
-
 function top() {
   try {
     middle();
@@ -2958,14 +3294,12 @@ function top() {
     console.log("caught: " + err.message);
   }
 }
-
-top();
-// -> caught: engine trouble`,
+top(); // -> caught: engine trouble`,
       },
       {
         heading: "catch receives the thrown value and recovers",
-        text: "The catch block runs only if something was thrown inside the try block, and its parameter is the thrown value, usually an Error object, but throw accepts any value. Catching is the recovery point: the stack has already unwound to here, all deeper work is gone, and the program continues after the try/catch as if the call returned normally. Choosing what to do with the failure is program logic, not engine logic.",
-        purpose: "Watch one function take three exits, return, throw, and recover, cleanly.",
+        text: "The catch block runs only if something was thrown inside the try block, and its parameter is the thrown value: usually an Error object, but throw accepts any value. Catching is the recovery point. The stack has already unwound to here, and the program continues after the try/catch as if the call returned normally.",
+        purpose: "Watch the catch recover, then the line after the try/catch run as normal.",
         code: `function parseAge(rawAge) {
   var parsedAge = Number(rawAge);
   if (parsedAge !== parsedAge) {
@@ -2973,7 +3307,6 @@ top();
   }
   return parsedAge;
 }
-
 function reportAgeParse(rawAge) {
   try {
     console.log("parsed " + parseAge(rawAge));
@@ -2982,29 +3315,19 @@ function reportAgeParse(rawAge) {
   }
   console.log("done with " + rawAge);
 }
-
-reportAgeParse("42");
-reportAgeParse("abc");
-// -> parsed 42
-// -> done with 42
-// -> failed: not a number: abc
-// -> done with abc`,
+reportAgeParse("42"); // -> parsed 42, then done with 42
+reportAgeParse("abc"); // -> failed: not a number: abc, then done with abc`,
         check: {
           q: "reportAgeParse(\"abc\"), which lines run?",
-          options: [
-            "The catch block, then the line after the try/catch",
-            "The catch block only, the function exits there",
-            "The line after the try/catch only",
-            "Nothing, the program stops",
-          ],
+          options: ["The catch block, then the line after the try/catch","The catch block only, the function exits there","The line after the try/catch only","Nothing, the program stops"],
           answer: 0,
           why: "catch is a recovery point, not an exit: after it runs, execution continues after the try/catch exactly as if the call had returned.",
         },
       },
       {
         heading: "finally runs no matter which exit was taken",
-        text: "finally runs on every exit path: normal completion, a caught error, an uncaught error passing through, even a return already in flight. That is why cleanup lives there, close the file, release the reference, print the trace line, once, instead of once per path. finally does not swallow anything: a throw that entered finally continues outward after it finishes.",
-        purpose: "Watch finally fire on success, on a caught error, and on a return in flight.",
+        text: "finally runs on every exit path: normal completion, a caught error, an uncaught error passing through, even a return already in flight. That is why cleanup lives there, once, instead of once per path. finally does not swallow anything: a throw that entered finally continues outward after it finishes.",
+        purpose: "Watch finally fire on success, on a caught error, and before a return lands.",
         code: `function attemptParse(rawInput) {
   try {
     var parsedValue = Number(rawInput);
@@ -3015,40 +3338,46 @@ reportAgeParse("abc");
   } catch (err) {
     console.log("caught " + err.message);
   } finally {
-    console.log("finally for " + rawInput); // every path lands here
+    console.log("finally for " + rawInput);
   }
 }
-
-console.log(attemptParse("7"));
-console.log(attemptParse("x"));
-// -> finally for 7
-// -> ok: 7
-// -> caught bad input
-// -> finally for x
-// -> undefined`,
+console.log(attemptParse("7")); // -> finally for 7, then ok: 7
+console.log(attemptParse("x")); // -> caught bad input, finally for x, undefined`,
       },
       {
         heading: "Custom errors are constructors linked to Error.prototype",
-        text: "A custom error is a plain constructor function whose prototype is an object linked to Error.prototype, the manual inheritance pattern from lesson 5, no class syntax. Set name so err.name reads correctly, message carries the detail. instanceof then recognizes the type through the prototype chain, so a catch can branch: recover this type, rethrow the rest.",
-        purpose: "Watch a catch branch on the error's type through the prototype chain.",
+        text: "A custom error is a plain constructor function whose prototype is an object linked to Error.prototype: the manual inheritance pattern from lesson 5, no class syntax. Set name so err.name reads correctly; message carries the detail. instanceof then recognizes the type through the prototype chain.",
+        purpose: "Watch instanceof recognize the custom type through the prototype link.",
         code: `function ValidationError(message) {
   this.name = "ValidationError";
   this.message = message;
 }
 ValidationError.prototype = Object.create(Error.prototype);
 ValidationError.prototype.constructor = ValidationError;
-
+var err = new ValidationError("not a number: abc");
+console.log(err instanceof ValidationError); // -> true
+console.log(err instanceof Error); // -> true, through the link
+console.log(err.name + ": " + err.message);
+// -> ValidationError: not a number: abc`,
+      },
+      {
+        heading: "instanceof in catch branches on the error type",
+        text: "Because instanceof recognizes the type, a catch can branch: recover the error type it understands, and handle or rethrow the rest. The branch is ordinary program logic on the caught value; the engine only delivered it here.",
+        purpose: "Watch one catch recover ValidationError and report the other type differently.",
+        code: `function ValidationError(message) {
+  this.name = "ValidationError";
+  this.message = message;
+}
+ValidationError.prototype = Object.create(Error.prototype);
+ValidationError.prototype.constructor = ValidationError;
 function parseAge(raw) {
   var value = Number(raw);
   if (value !== value) {
     throw new ValidationError("not a number: " + raw);
   }
-  if (value < 0) {
-    throw new RangeError("negative: " + value);
-  }
+  if (value < 0) { throw new RangeError("negative: " + value); }
   return value;
 }
-
 function readAge(raw) {
   try {
     console.log("parsed " + parseAge(raw));
@@ -3060,17 +3389,20 @@ function readAge(raw) {
     }
   }
 }
-
-readAge("42");
-readAge("abc");
-readAge("-3");
-// -> parsed 42
-// -> bad input: not a number: abc
-// -> RangeError: negative: -3`,
+readAge("42"); // -> parsed 42
+readAge("abc"); // -> bad input: not a number: abc
+readAge("-3"); // -> RangeError: negative: -3`,
+        codeFocus: { start: 17, end: 24, label: "the branch on the caught type" },
+        check: {
+          q: "readAge(\"-3\") throws a RangeError. Which branch runs?",
+          options: ["The else branch: RangeError is not a ValidationError, so instanceof is false","The ValidationError branch: every error matches the first instanceof","Neither: RangeError cannot be caught","Both branches, in order"],
+          answer: 0,
+          why: "instanceof checks the prototype chain for that exact type. A RangeError is an Error, but not a ValidationError, so the catch takes the else branch.",
+        },
       },
       {
         heading: "The sugar you'll meet: class extends Error",
-        text: "The class spelling maps onto the constructor above: extends Error links the prototype chain to Error.prototype, and super(message) runs Error constructor work. The class name does not automatically become error.name, which is why both versions assign this.name explicitly. The manual version is a simplified model for name, message and instanceof, not a full Error replacement with identical stack and property behaviour.",
+        text: "The class spelling maps onto the constructor above: extends Error links the prototype chain to Error.prototype, and super(message) runs the Error constructor work. The class name does not automatically become error.name, which is why both versions assign this.name explicitly. The manual version is a simplified model for name, message and instanceof, not a full Error replacement.",
         purpose: "Watch the manual constructor produce the same error the class above spells shorter.",
         codeSugar: `class ValidationError extends Error {
   constructor(message) {
@@ -3083,7 +3415,6 @@ try {
 } catch (err) {
   console.log(err instanceof Error); // -> true
   console.log(err.name + ": " + err.message);
-  // -> ValidationError: not a number: abc
 }`,
         code: `function ValidationError(message) {
   this.message = message;
@@ -3096,8 +3427,11 @@ try {
 } catch (err) {
   console.log(err instanceof Error); // -> true
   console.log(err.name + ": " + err.message);
-  // -> ValidationError: not a number: abc
 }`,
+        sugarMap: [
+          { sugar: "class ValidationError extends Error", real: "a constructor plus Object.create(Error.prototype) as its prototype" },
+          { sugar: "super(message)", real: "storing this.message in the constructor body" },
+        ],
         check: {
           q: "You meet class NotFoundError extends Error { constructor(id) { super(\"no \" + id); } }. What does extends do?",
           options: ["Links NotFoundError's prototype chain to Error.prototype, so instanceof Error works","Copies Error's properties into every instance","Makes the error uncatchable","Registers the error with try/catch"],
@@ -3130,6 +3464,28 @@ console.log(safeDivide(10, 0)); // -> null`,
 
     exercise:
       "Build DivideByZeroError as a constructor linked to Error.prototype, throw it from divide when b is 0, and catch it in safeDivide: log the error's name and message and return null, while a normal division returns the result.",
+
+    notePrompt: "Trace one throw from deep code to its catch: which frames die, what does catch receive, and when does finally run?",
+
+    noteTerms: ["throw", "unwind", "catch", "finally", "custom error", "instanceof branch"],
+
+    exerciseTask: "Build DivideByZeroError linked to Error.prototype, throw it from divide when b is 0, and catch it in safeDivide.",
+
+    exerciseConstraints: [
+
+      "safeDivide logs the error name and message and returns null on the custom error.",
+
+      "A normal division returns the result.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "safeDivide(10, 2) returns 5.",
+
+      "safeDivide(10, 0) logs DivideByZeroError with its message and returns null.",
+
+    ],
 
     solutions: [
       {
@@ -3251,86 +3607,67 @@ console.log(safeDivide(10, 0));
     concepts: [
       {
         heading: "A callback is the function you hand to later code",
-        text: "Before promises, async meant a callback argument: the function runs later, when the operation finishes. The convention is (err, value), here the value is the fetched name, err carries the failure, and the callback checks it first.",
+        text: "Before promises, async meant a callback argument: the function runs later, when the operation finishes. The convention is (err, value): err carries the failure, value carries the result, and the callback checks err first.",
         purpose: "Watch the callback fire after the sync code, carrying err and the fetched name.",
         code: `function fetchName(callback) {
   setTimeout(function () {
     callback(null, "ada");
   }, 20);
 }
-
 console.log("before");
 fetchName(function (err, fetchedName) {
-  if (err) {
-    console.log("failed");
-    return;
-  }
+  if (err) { console.log("failed"); return; }
   console.log("got " + fetchedName);
 });
 console.log("after");
-// -> before
-// -> after
-// -> got ada`,
+// -> before, after, got ada`,
       },
       {
         heading: "A promise is an object with a state machine inside",
-        text: "A promise is a three-state machine: it starts pending, and new Promise(executor) runs the executor immediately with two functions: resolve marks the state fulfilled and remembers the value; reject marks it rejected. Calling then registers a reaction callback on that state machine: if the promise is still pending the reaction waits in its list, and when resolve or reject settles it, the reaction is queued instead of running synchronously. The first of the two to run moves it out of pending, and that move is final.",
-        purpose: "Watch the executor run right away, then register a reaction and see it run after the sync code.",
+        text: "A promise is a three-state machine: pending, fulfilled, rejected. new Promise(executor) runs the executor immediately, with resolve and reject as its two functions. The first of them to run moves the promise out of pending, and that move is final. Calling then registers a reaction callback on the machine; a reaction never runs synchronously, even when the promise is already settled.",
+        purpose: "Watch the executor run right away, then the reaction run after the sync code.",
         code: `var readyPromise = new Promise(function (resolve, reject) {
   console.log("executor runs now"); // synchronous, not later
   resolve("ready");
 });
-
 console.log("after construction");
-
 readyPromise.then(function (value) {
   console.log("resolved with " + value);
 });
-// -> executor runs now
-// -> after construction
-// -> resolved with ready, the reaction ran after the sync code`,
+// -> executor runs now, after construction, resolved with ready`,
         check: {
           q: "When does the promise executor run?",
           options: ["Immediately, during new Promise","When then is first called","When resolve is defined","After the microtask queue drains"],
           answer: 0,
-          why: "The executor is called synchronously by the constructor, the logging order proves it. Only the reactions (then callbacks) wait.",
+          why: "The executor is called synchronously by the constructor; the logging order proves it. Only the reactions (then callbacks) wait.",
         },
       },
       {
         heading: "Promise reactions wait in the microtask queue",
-        text: "A promise does not run its reactions the moment it settles, and they do not wait behind timer callbacks either: the reaction is stored in the microtask queue, a holding line of its own. When the current code finishes and the stack empties, the event loop moves the microtask queue onto the stack before any timer callback. That is why a reaction always logs before setTimeout(…, 0).",
+        text: "A promise does not run its reactions the moment it settles, and they do not wait behind timer callbacks either: each reaction is queued as a microtask job. When the current code finishes and the stack empties, the microtask queue runs before any timer callback. That is why a reaction always logs before setTimeout with a zero delay.",
         purpose: "Watch the reaction run after the sync code but ahead of the 0ms timer.",
         code: `console.log("sync");
-
 var alreadyResolvedPromise = new Promise(function (resolve) {
   resolve("microtask");
 });
-
 alreadyResolvedPromise.then(function (resolvedValue) {
   console.log(resolvedValue);
 });
-setTimeout(function () {
-  console.log("timer");
-}, 0);
-// -> sync
-// -> microtask
-// -> timer`,
+setTimeout(function () { console.log("timer"); }, 0);
+// -> sync, microtask, timer`,
       },
       {
         heading: "then returns a new promise",
-        text: "then registers a reaction and returns a NEW promise, never the same one. The returned promise settles when the callback finishes, settling is its one transition out of pending, with the returned value, or with a returned promise's outcome. That hand-off is the entire chaining mechanism.",
+        text: "then registers a reaction and returns a new promise, never the same one. The returned promise settles when the callback finishes, with the returned value, or with a returned promise's outcome. That hand-off is the entire chaining mechanism.",
         purpose: "Watch two different promises pass one value down a chain.",
         code: `var originalPromise = Promise.resolve("done");
 var chainedPromise = originalPromise.then(function (value) {
   return value + "!";
 });
-
-console.log(originalPromise === chainedPromise); // -> false, then built a new promise
+console.log(originalPromise === chainedPromise); // -> false
 chainedPromise.then(function (value) {
   console.log(value); // -> done!
-});
-// -> false
-// -> done!`,
+});`,
       },
       {
         heading: "catch is then with only a failure handler",
@@ -3339,63 +3676,77 @@ chainedPromise.then(function (value) {
         code: `var rejectedPromise = new Promise(function (resolve, reject) {
   reject("boom");
 });
-
 rejectedPromise.then(null, function (reason) {
   console.log("then caught: " + reason);
 });
-
 rejectedPromise.catch(function (reason) {
   console.log("catch caught: " + reason);
 });
-// -> then caught: boom
-// -> catch caught: boom`,
+// -> then caught: boom, catch caught: boom`,
       },
       {
         heading: "Returning a promise from then makes the chain wait",
-        text: "If a then callback returns a promise, the chain's next step waits for that promise to settle before running. This is how sequential async steps are built without async/await, each return hands the waiting job to the next then.",
+        text: "If a then callback returns a promise, the chain's next step waits for that promise to settle before running. This is how sequential async steps are built without async/await: each return hands the waiting job to the next then.",
         purpose: "Watch two delays run in order, one per then.",
         code: `function delay(ms, valueToResolve) {
   return new Promise(function (resolve) {
-    setTimeout(function () {
-      resolve(valueToResolve);
-    }, ms);
+    setTimeout(function () { resolve(valueToResolve); }, ms);
   });
 }
-
 delay(20, "first").then(function (finishedLabel) {
   console.log(finishedLabel + " finished");
   return delay(10, "second");
 }).then(function (finishedLabel) {
   console.log(finishedLabel + " finished");
 });
-// -> first finished
-// -> second finished`,
+// -> first finished, second finished`,
         check: {
           q: "What makes the second then wait for the second delay?",
           options: ["The first callback returned delay's promise, so the chain settles with it","then adds a fixed 10ms wait","The second then polls the first promise","Delays always run in declaration order"],
           answer: 0,
-          why: "A then callback that returns a promise hands that promise's outcome to the next then. The chain waits, that is the whole mechanism await was built on.",
+          why: "A then callback that returns a promise hands that promise's outcome to the next then. The chain waits: that is the whole mechanism await was built on.",
         },
       },
       {
-        heading: "Build the promise engine by hand",
-        text: "Now assemble the machine this lesson used: state remembers whether the result arrived, settledValue remembers the result for a late then, and reactions remembers callbacks that arrived early, both stores are needed because producer and consumer can arrive in either order. The first resolve or reject call locks the outcome, then queueMicrotask queues each reaction as a microtask job instead of running it synchronously. This simplified engine deliberately leaves out then chaining, executor-throw rejection, thenable adoption, non-function handler pass-through and unhandled-rejection reporting, which the real Promise adds on top.",
-        purpose: "Watch a late then read the stored value from the microtask queue, while the second resolve is ignored.",
+        heading: "Build the promise engine by hand: state and settled value",
+        text: "Now assemble the machine this lesson used, one store at a time. First store: state remembers whether the result arrived, and settledValue remembers the result itself, so a then that arrives after settling can still read it. settle is one-way: the first resolve or reject call locks the outcome, later calls return without changing anything. This step's then only handles the late arrival; reactions that arrive early are the next concept.",
+        purpose: "Watch a late then read the stored value, while the second resolve is ignored.",
+        code: `function ManualPromise(executor) {
+  var state = "pending";
+  var settledValue = null;
+  function settle(nextState, valueToStore) {
+    if (state !== "pending") { return; } // first settle wins
+    state = nextState;
+    settledValue = valueToStore;
+  }
+  this.then = function (onFulfilled) {
+    queueMicrotask(function () { onFulfilled(settledValue); });
+  };
+  executor(
+    function (value) { settle("fulfilled", value); },
+    function (reason) { settle("rejected", reason); }
+  );
+}
+var manualPromise = new ManualPromise(function (resolve) {
+  resolve("manual");
+  resolve("ignored"); // state is no longer pending
+});
+manualPromise.then(function (value) { console.log(value); });
+console.log("sync");
+// -> sync, manual`,
+        codeFocus: { start: 2, end: 8, label: "the two stores and the one-way settle" },
+      },
+      {
+        heading: "Build the promise engine by hand: reactions wait in a list",
+        text: "Second store: reactions remembers callbacks that arrived before the result. Both stores are needed because producer and consumer can arrive in either order: an early then waits in the list, a late then reads settledValue. When settle runs, it queues each waiting reaction with queueMicrotask, so reactions run as microtask jobs, never synchronously inside resolve.",
+        purpose: "Watch an early then wait in the list until settle queues it as a microtask.",
         code: `function ManualPromise(executor) {
   var state = "pending";
   var settledValue = null;
   var reactions = [];
-
-  function queueReaction(reactionToQueue) {
-    queueMicrotask(function () {
-      if (state === "fulfilled") {
-        reactionToQueue.onFulfilled(settledValue);
-      } else if (typeof reactionToQueue.onRejected === "function") {
-        reactionToQueue.onRejected(settledValue);
-      }
-    });
+  function queueReaction(reaction) {
+    queueMicrotask(function () { reaction(settledValue); });
   }
-
   function settle(nextState, valueToStore) {
     if (state !== "pending") { return; }
     state = nextState;
@@ -3404,41 +3755,25 @@ delay(20, "first").then(function (finishedLabel) {
       queueReaction(reactions[i]);
     }
   }
-
-  function resolve(fulfilledValue) {
-    settle("fulfilled", fulfilledValue);
-  }
-
-  function reject(rejectionReason) {
-    settle("rejected", rejectionReason);
-  }
-
-  this.then = function (onFulfilled, onRejected) {
-    var reactionToRegister = {
-      onFulfilled: onFulfilled,
-      onRejected: onRejected,
-    };
+  this.then = function (onFulfilled) {
     if (state === "pending") {
-      reactions[reactions.length] = reactionToRegister;
+      reactions[reactions.length] = onFulfilled; // wait in the list
     } else {
-      queueReaction(reactionToRegister);
+      queueReaction(onFulfilled); // late then: queue it now
     }
   };
-
-  executor(resolve, reject);
+  executor(
+    function (value) { settle("fulfilled", value); },
+    function (reason) { settle("rejected", reason); }
+  );
 }
-
 var manualPromise = new ManualPromise(function (resolve) {
-  resolve("manual");
-  resolve("ignored");
+  setTimeout(function () { resolve("later"); }, 10);
 });
-
-manualPromise.then(function (settledValue) {
-  console.log(settledValue);
-});
+manualPromise.then(function (value) { console.log(value); });
 console.log("sync");
-// -> sync
-// -> manual`,
+// -> sync, later`,
+        codeFocus: { start: 4, end: 22, label: "the reactions list and the early/late then split" },
         check: {
           q: "Why does ManualPromise need both settledValue and reactions?",
           options: ["The result and the callback can arrive in either order, so each side needs somewhere to wait","settledValue is a backup copy of reactions","reactions stores resolved values","queueMicrotask requires two arrays"],
@@ -3447,11 +3782,68 @@ console.log("sync");
         },
       },
       {
+        heading: "Build the promise engine by hand: reject picks the other handler",
+        text: "Last piece: each reaction carries two handlers, and the settled state picks which one queueReaction calls. That is the whole engine. This simplified version deliberately leaves out then chaining, executor-throw rejection, thenable adoption, non-function handler pass-through and unhandled-rejection reporting, which the real Promise adds on top.",
+        purpose: "Watch a rejection skip the success handler and land in the failure handler.",
+        code: `function ManualPromise(executor) {
+  var state = "pending";
+  var settledValue = null;
+  var reactions = [];
+  function queueReaction(reaction) {
+    queueMicrotask(function () {
+      if (state === "fulfilled") {
+        reaction.onFulfilled(settledValue);
+      } else if (typeof reaction.onRejected === "function") {
+        reaction.onRejected(settledValue);
+      }
+    });
+  }
+  function settle(nextState, valueToStore) {
+    if (state !== "pending") { return; }
+    state = nextState;
+    settledValue = valueToStore;
+    for (var i = 0; i < reactions.length; i = i + 1) {
+      queueReaction(reactions[i]);
+    }
+  }
+  this.then = function (onFulfilled, onRejected) {
+    var reaction = { onFulfilled: onFulfilled, onRejected: onRejected };
+    if (state === "pending") {
+      reactions[reactions.length] = reaction;
+    } else {
+      queueReaction(reaction);
+    }
+  };
+  executor(
+    function (value) { settle("fulfilled", value); },
+    function (reason) { settle("rejected", reason); }
+  );
+}
+var manualPromise = new ManualPromise(function (resolve, reject) {
+  reject("boom");
+});
+manualPromise.then(
+  function (value) { console.log("fulfilled: " + value); },
+  function (reason) { console.log("rejected: " + reason); }
+);
+console.log("sync");
+// -> sync, rejected: boom`,
+        codeFocus: { start: 5, end: 13, label: "the state picks which handler runs" },
+        check: {
+          q: "The executor rejects before then is called. What does the late then do?",
+          options: ["It queues the reaction, and queueReaction calls onRejected with the stored reason","It throws, because the promise already settled","It calls onFulfilled with the reason","Nothing: a settled promise ignores then"],
+          answer: 0,
+          why: "settledValue kept the reason and state kept \"rejected\", so a late then queues its reaction and the state picks the failure handler.",
+        },
+      },
+      {
         heading: "The sugar you'll meet: async and await",
-        text: "Lesson 13 teaches this spelling in full; recognize it now: async marks a function that returns a promise, and await p pauses that function until p settles, then continues with the value, the rest of the function is the then reaction. Each await line is one then in this lesson's chain, and a return inside async resolves the returned promise, the implicit wrapping this lesson showed by hand.",
+        text: "Lesson 13 teaches this spelling in full; recognize it now: async marks a function that returns a promise, and await p pauses that function until p settles, then continues with the value. The rest of the function is the then reaction, so each await line is one then in this lesson's chain.",
         purpose: "Watch the then chain do the same waiting the await above spells shorter.",
         codeSugar: `function delay(ms, valueToResolve) {
-  return new Promise((resolve) => setTimeout(() => resolve(valueToResolve), ms));
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(valueToResolve), ms);
+  });
 }
 async function runSequentialDelays() {
   const firstResult = await delay(20, "first");
@@ -3460,8 +3852,7 @@ async function runSequentialDelays() {
   console.log(secondResult + " finished");
 }
 runSequentialDelays();
-// -> first finished
-// -> second finished`,
+// -> first finished, second finished`,
         code: `function delay(ms, valueToResolve) {
   return new Promise(function (resolve) {
     setTimeout(function () { resolve(valueToResolve); }, ms);
@@ -3473,8 +3864,11 @@ delay(20, "first").then(function (firstResult) {
 }).then(function (secondResult) {
   console.log(secondResult + " finished");
 });
-// -> first finished
-// -> second finished`,
+// -> first finished, second finished`,
+        sugarMap: [
+          { sugar: "const firstResult = await delay(20, \"first\")", real: "delay(20, \"first\").then(function (firstResult) { ... })" },
+          { sugar: "return inside async", real: "resolving the promise the async call returned" },
+        ],
         check: {
           q: "You meet const user = await fetchUser(); inside an async function. What is the then version?",
           options: ["fetchUser().then(function (user) { /* the rest of the function */ })","fetchUser(user)","await runs fetchUser synchronously","user is a promise"],
@@ -3510,6 +3904,28 @@ readPromise("theme").then(function (value) {
 
     exercise:
       "Build promisify: it takes an (arg, callback) function and returns a function that returns a Promise. Then chain two Promises with then and catch, returning the second promise from the first reaction so the chain waits.",
+
+    notePrompt: "Name the three promise states, the two stores the hand-built engine needs, and why reactions run as microtasks.",
+
+    noteTerms: ["pending / fulfilled / rejected", "executor", "reaction", "microtask queue", "settledValue", "reactions list"],
+
+    exerciseTask: "Build promisify: it takes an (arg, callback) function and returns a function that returns a Promise, then chain two promises with then and catch.",
+
+    exerciseConstraints: [
+
+      "Return the second promise from the first reaction so the chain waits.",
+
+      "Rejection from the callback err reaches catch.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "The promisified call resolves with the callback value.",
+
+      "A callback error lands in catch, and the chain waits for the returned promise.",
+
+    ],
     solutions: [
       {
         title: "promisify",
@@ -3572,7 +3988,7 @@ delay(30).then(function (ms) {
       "Return a value from then to keep the chain alive",
       "Use catch instead of a second then handler",
       "Promise reactions are stored in the microtask queue and run before timer callbacks",
-      "Build the engine from state, settled value, reactions and one-way settle",
+      "Build the engine in stages: state and settledValue, then the reactions list, then the reject handler",
     ],
     realTalk:
       "A promise is not magic and it is not a thread. It is an object with a state (pending, fulfilled, rejected) and a list of reactions that run as microtasks, queued jobs the engine runs right after your current code finishes. The async/await spelling of this exact machine is the next lesson's subject.",
@@ -3759,6 +4175,17 @@ run().then(function (summary) {
     ],
     exercise:
       "Rewrite the three-step delay chain as one async function with two awaits, keeping the same console.log lines in the same order. Then make the middle step return a rejected promise and wrap the awaits in try/catch to prove the rejection lands in the catch block.",
+    notePrompt: "Translate one await line into its then version: what is registered, what value arrives, and where does a rejection land?",
+    noteTerms: ["async function", "await", "reaction", "rejection as throw", "try/catch"],
+    exerciseTask: "Rewrite the three-step delay chain as one async function with two awaits, keeping the same log lines in the same order.",
+    exerciseConstraints: [
+      "Then make the middle step return a rejected promise.",
+      "Wrap the awaits in try/catch so the rejection lands in the catch block.",
+    ],
+    exerciseDoneWhen: [
+      "The async version logs in the same order as the chain.",
+      "The rejected middle step is caught and reported, not unhandled.",
+    ],
     realTalk:
       "Log an async function's return and open its [[Prototype]]: it is a promise, the same object new Promise built in lesson 12. await is not sleep and not a thread, it is then written infix, with the engine moving the remaining lines into the reaction queue for you. Strip the keywords and the machine from lesson 12 is still the whole story.",
     quiz: [
@@ -3885,7 +4312,6 @@ for (const nextId of idSequence()) console.log(nextId);
     return { value: undefined, done: true };
   }
 };
-
 console.log(it.next()); // -> { value: 0, done: false }
 console.log(it.next()); // -> { value: 1, done: false }
 console.log(it.next()); // -> { value: undefined, done: true }`,
@@ -3903,83 +4329,116 @@ console.log(it.next()); // -> { value: undefined, done: true }`,
     }
   };
 }
-
 var a = makeIterator();
 var b = makeIterator();
 a.next();
 a.next();
 console.log(a.next().value); // -> 3, a's own position
 console.log(b.next().value); // -> 1, b never touched`,
-        diagram: "closure",
+        diagram: "iterator-state",
+        diagramTitle: "Two iterators, two captured positions",
+        diagramCaption: "Each makeIterator() call captures its own position binding. Calling a.next() three times moves only a's position; b still starts at 1.",
+        diagramLabels: ["a: position = 3", "b: position = 1", "next() reads and writes the captured position"],
         check: {
           q: "What remembers an iterator's position between .next() calls?",
-          options: ["The closure, next reads and writes the factory's variables","The engine suspends the function","A cursor stored on the object's prototype","Nothing, each call restarts"],
+          options: ["The closure: next reads and writes the factory's variables","The engine suspends the function","A cursor stored on the object's prototype","Nothing, each call restarts"],
           answer: 0,
           why: "position lives in makeIterator's scope; every next() call updates it. A generator's suspended frame replaces the closure, but the remembering job is identical.",
         },
       },
       {
         heading: "function* is a factory for iterators",
-        text: "The answer to one question, plainly: yes, a function* is the function that creates the iterator. Calling numbers() does NOT run the body; it builds the machine and returns it, exactly like makeIterator returned its object. That produced iterator has a name of its own: a generator. The function* declaration is the generator function, and the object it returns is the generator, colloquially both are called generators, but the object is the one you hold and call .next() on. The body runs one piece at a time: each .next() runs to the next yield, hands that value out, and suspends. yield is both the pause and the return slot, the value after it becomes the value in { value, done }. The engine writes the resume bookkeeping the hand-written closure did, so the sugar replaces exactly that.",
-        purpose: "Watch calling the generator function produce no output at all, then .next() run the generator's body piece by piece.",
+        text: "Yes, plainly: a function* is the function that creates the iterator, exactly like makeIterator returned its object. Calling demo() does not run the body; it builds the machine and returns it. That returned object has a name of its own: a generator. The declaration is the generator function, the object it returns is the generator, and the object is the one you hold and call .next() on.",
+        purpose: "Watch calling the generator function produce no output at all.",
+        code: `function* demo() {
+  console.log("body");
+  yield 1;
+}
+var it = demo(); // nothing printed: the body has not run yet
+console.log("start");
+console.log(typeof it.next); // -> function, the product is the iterator
+it.next(); // -> body, the first next() starts the body`,
+      },
+      {
+        heading: "next() runs the body to the next yield, then suspends",
+        text: "The body runs one piece at a time: each .next() runs to the next yield, hands that value out, and suspends with the locals parked where they were. yield is both the pause and the return slot: the value after it becomes the value in { value, done }. The engine writes the resume bookkeeping the hand-written closure did, so the sugar replaces exactly that.",
+        purpose: "Watch each .next() run one piece of the body and park at the next yield.",
         code: `function* numbers() {
   console.log("body started");
   yield 0;
   console.log("resumed");
   yield 1;
 }
-
-var it = numbers(); // NOTHING printed, the body has not run yet
-console.log(it.next().value); // -> body started
-                              // -> 0
-console.log(it.next().value); // -> resumed
-                              // -> 1
-console.log(it.next().done);  // -> true, the body finished`,
+var it = numbers();
+console.log(it.next().value); // -> body started, then 0
+console.log(it.next().value); // -> resumed, then 1
+console.log(it.next().done); // -> true, the body finished`,
       },
       {
         heading: "The returned generator object is the iterator",
-        text: "Keep the factory and the product separate: demo is the generator function, demo() is the call, and the returned generator object is the iterator. The factory has no next method; the product does. That next is not stored on each generator object, it is found through the prototype chain, the shared-method mechanism from lesson 5, so hasOwnProperty(\"next\") is false and Object.keys(it) is empty even though it.next works. Every generator object is an iterator, but not every iterator is a generator object: the hand-written objects above qualify without any function* behind them.",
+        text: "Keep the factory and the product separate: demo is the generator function, demo() is the call, and the returned generator object is the iterator. The factory has no next method; the product does. That next is not stored on each generator object: it is found through the prototype chain, the shared-method mechanism from lesson 5. Every generator object is an iterator, but not every iterator is a generator object: the hand-written objects above qualify without any function* behind them.",
         purpose: "Watch next exist on the returned object, not on the factory, and not as an own property.",
         code: `function* demo() {
   yield 1;
 }
-
 var it = demo();
-console.log(typeof demo.next);        // -> undefined, factory, not iterator
-console.log(typeof it.next);          // -> function, product is the iterator
-console.log(it.hasOwnProperty("next")); // -> false, found on the prototype
-console.log(Object.keys(it).length);  // -> 0, no own enumerable properties
-console.log(it.next().value);         // -> 1`,
+console.log(typeof demo.next); // -> undefined, factory, not iterator
+console.log(typeof it.next); // -> function, product is the iterator
+console.log(it.hasOwnProperty("next")); // -> false, on the prototype
+console.log(Object.keys(it).length); // -> 0, no own properties
+console.log(it.next().value); // -> 1`,
         check: {
           q: "it.hasOwnProperty(\"next\") is false, yet it.next() works. Why?",
-          options: [
-            "next is found through the prototype chain",
-            "next is created by the first call",
-            "hasOwnProperty does not work on generators",
-            "Object.keys deleted it",
-          ],
+          options: ["next is found through the prototype chain","next is created by the first call","hasOwnProperty does not work on generators","Object.keys deleted it"],
           answer: 0,
           why: "Generator objects share next through their prototype chain. It is callable on the object without being an own property of that object.",
         },
       },
       {
+        heading: "yield hands a value out and parks the body",
+        text: "First direction: yield x pauses the body and x becomes the value in { value, done: false } that next() returns. A return x is different: it ends the body and supplies the final { value: x, done: true }. return does not hand x out as a normal item; it only fills the last result.",
+        purpose: "Watch yield wrap as done: false and return wrap as done: true.",
+        code: `function* echo() {
+  yield "first";
+  yield "second";
+  return "final";
+}
+var gen = echo();
+console.log(gen.next()); // -> { value: "first", done: false }
+console.log(gen.next()); // -> { value: "second", done: false }
+console.log(gen.next()); // -> { value: "final", done: true }`,
+        check: {
+          q: "A generator body ends with return 99. What does the last next() return?",
+          options: ["{ value: 99, done: true }","{ value: 99, done: false }","{ value: undefined, done: true }, return values are dropped","99, unwrapped"],
+          answer: 0,
+          why: "yield x wraps as { value: x, done: false }; return x wraps as { value: x, done: true }. The return value fills the final result, it is not yielded as an item.",
+        },
+      },
+      {
         heading: "yield is a two-way slot: hands a value out, takes one in",
-        text: "yield does two jobs, and the second is the surprise. Hand out: yield 0 pauses the body and 0 becomes the value in { value, done }, that is the return slot. Take in: when the next .next() call resumes the body, that same yield evaluates to the argument the call carried. .next() with no argument resumes with undefined; .next(99) resumes with 99. Nothing says next() writes into a variable directly: yield is an expression, so in var got = yield \"first\" the assignment has not happened while the body is parked. The resuming next(99) first makes the yield expression's result 99, and only then does the ordinary assignment set got = 99. The same next() call also wraps whatever stops the body: yield x becomes { value: x, done: false }, while return x becomes { value: x, done: true }, return does not log or hand x out by itself; it supplies the final value inside next()'s result. That input side is why next may carry an argument at all: the caller can answer whatever the yield handed out and influence what the body does next, instead of the generator only producing values one-way. The first next() argument has nowhere to land, no yield is parked yet, so it is ignored. Hand-written, the closure's next would need a parameter to do the same, the generator body gets it for free, written as the yield expression's result. The second snippet is that hand-written version: a state machine whose next(arg) feeds arg back to the parked line.",
+        text: "Second direction, the surprise: when the next .next() call resumes the body, that same yield evaluates to the argument the call carried. .next() with no argument resumes with undefined; .next(99) resumes with 99. Nothing writes into a variable directly: yield is an expression, so in var got = yield \"first\" the assignment has not happened while the body is parked. The resuming next(99) first makes the yield expression's result 99, and only then does the ordinary assignment set got = 99. The first next() argument has nowhere to land, no yield is parked yet, so it is ignored. That input side is why next may carry an argument at all: the caller can answer whatever the yield handed out.",
         purpose: "Watch one .next(99) resume the parked body with 99 as the yield's value.",
         code: `function* echo() {
-  var got = yield "first"; // hands "first" out; assignment waits for resume
+  var got = yield "first"; // hands "first" out; assignment waits
   console.log("received: " + got);
   yield "second";
 }
-
 var gen = echo();
-console.log(gen.next().value);    // -> first (body parked at the yield)
-console.log(gen.next(99).value);  // -> received: 99, the yield took 99 in
-                                  // -> second
-console.log(gen.next().done);     // -> true`,
-        codeNoSugar: `// echo without yield: the resume point is the "atFirst" state,
-// and the arg of the SECOND next() call, the resume, lands in got.
-function makeEcho() {
+console.log(gen.next().value); // -> first, body parked at the yield
+console.log(gen.next(99).value); // -> received: 99, then second
+console.log(gen.next().done); // -> true`,
+        check: {
+          q: "var got = yield \"first\"; then gen.next(99) is called. What is got?",
+          options: ["99, the yield evaluates to the argument the resuming call carried","\"first\", the yield evaluates to what it handed out","undefined, yields never receive values","A promise of 99"],
+          answer: 0,
+          why: "A yield hands its value out, then evaluates to the argument of the .next() call that resumes the body. With no argument that value is undefined.",
+        },
+      },
+      {
+        heading: "Hand-written: next(arg) feeds the parked line",
+        text: "The same machine without yield: a state variable remembers where the body is parked, and next(arg) feeds arg back to that parked line. The arg of the second next() call, the resume, is what lands in got. A generator body gets this for free, written as the yield expression's result; by hand, next needs a parameter and a state check to do the same job.",
+        purpose: "Watch the state machine hand \"first\" out, then take 99 in on the resume.",
+        code: `function makeEcho() {
   var state = "atFirst"; // parked at: var got = yield "first";
   var got = undefined;
   return {
@@ -3990,64 +4449,53 @@ function makeEcho() {
       }
       if (state === "afterFirst") {
         state = "done";
-        got = arg; // the resume: the parked line's value arrives NOW
-        console.log("received: " + got); // same line the body runs
+        got = arg; // the resume: the parked line's value arrives now
+        console.log("received: " + got);
         return { value: "second", done: false };
       }
       return { value: undefined, done: true };
     }
   };
 }
-
 var gen = makeEcho();
-console.log(gen.next().value);   // -> first
-console.log(gen.next(99).value); // -> received: 99, arg fed the resume
-                                 // -> second
-console.log(gen.next().done);    // -> true`,
+console.log(gen.next().value); // -> first
+console.log(gen.next(99).value); // -> received: 99, then second
+console.log(gen.next().done); // -> true`,
+        codeFocus: { start: 10, end: 15, label: "the resume branch: arg lands in got" },
         check: {
-          q: "var got = yield \"first\"; then gen.next(99) is called. What is got?",
-          options: [
-            "99, the yield evaluates to the argument the resuming call carried",
-            "\"first\", the yield evaluates to what it handed out",
-            "undefined, yields never receive values",
-            "A promise of 99",
-          ],
+          q: "In makeEcho, which next() call's argument lands in got?",
+          options: ["The second call, the resume: the first call only hands \"first\" out","The first call: got is set when \"first\" is handed out","Both calls write into got","Neither: got stays undefined"],
           answer: 0,
-          why: "A yield hands its value out, then evaluates to the argument of the .next() call that resumes the body. With no argument that value is undefined.",
+          why: "The first next() reaches the parked line and hands \"first\" out; got is assigned only when the second next(99) resumes past that line, exactly like the yield version.",
         },
       },
       {
         heading: "Iterable and iterator are two separate protocols",
-        text: "An iterator has next(), which returns { value, done }; an iterable has a method under the well-known key Symbol.iterator, and calling that method returns an iterator. The protocols are independent: an array is iterable but not an iterator, a hand-written object with only next() is an iterator but not iterable, and a generator object is both because its Symbol.iterator method returns itself. for...of therefore starts from an iterable, calls Symbol.iterator once to get the iterator, then calls next() until done is true, without handing the final done: true value to the loop body.",
+        text: "An iterator has next(), which returns { value, done }. An iterable has a method under the well-known key Symbol.iterator, and calling that method returns an iterator. The protocols are independent: an array is iterable but not an iterator, a hand-written object with only next() is an iterator but not iterable, and a generator object is both because its Symbol.iterator method returns itself. for...of starts from an iterable, calls Symbol.iterator once, then calls next() until done is true.",
         purpose: "Classify three objects by which protocol method each one actually has.",
         code: `var arr = [10, 20];
-var iteratorOnly = { next: function () { return { value: 1, done: false }; } };
+var iteratorOnly = {
+  next: function () { return { value: 1, done: false }; }
+};
 function* demo() { yield 1; }
 var gen = demo();
-
 console.log(typeof arr.next, typeof arr[Symbol.iterator]);
 // -> undefined function, iterable only
 console.log(typeof iteratorOnly.next, typeof iteratorOnly[Symbol.iterator]);
 // -> function undefined, iterator only
 console.log(typeof gen.next, typeof gen[Symbol.iterator]);
 // -> function function, both protocols
-console.log(gen[Symbol.iterator]() === gen);
-// -> true, a generator object returns itself, so it is one-shot`,
+console.log(gen[Symbol.iterator]() === gen); // -> true, one-shot`,
         check: {
           q: "An object has next() but no Symbol.iterator method. What is it?",
-          options: [
-            "An iterator, but not an iterable, for...of cannot start from it",
-            "An iterable, but not an iterator",
-            "Both, next() automatically supplies Symbol.iterator",
-            "Neither, an iterator must have both methods",
-          ],
+          options: ["An iterator, but not an iterable: for...of cannot start from it","An iterable, but not an iterator","Both: next() automatically supplies Symbol.iterator","Neither: an iterator must have both methods"],
           answer: 0,
           why: "next() satisfies the iterator protocol. Symbol.iterator is the separate iterable protocol, and for...of needs that method to obtain an iterator.",
         },
       },
       {
         heading: "An infinite iterator never reaches done",
-        text: "Nothing in the iterator protocol requires done: an id generator can hand out values forever. The returned object is an iterator because it has next(), even though it has no Symbol.iterator method, that missing method only means it is not iterable, so for...of cannot start from it until Symbol.iterator is added. The consumer decides when to stop pulling, which is why infinite iterators are safe as long as nothing walks them blindly.",
+        text: "Nothing in the iterator protocol requires done: an id iterator can hand out values forever. It is an iterator because it has next(), even though it has no Symbol.iterator method; that missing method only means it is not iterable, so for...of cannot start from it. The consumer decides when to stop pulling, which is why infinite iterators are safe as long as nothing walks them blindly.",
         purpose: "Watch three pulls from a machine that never says done.",
         code: `function makeIdIterator() {
   var n = 0;
@@ -4058,7 +4506,6 @@ console.log(gen[Symbol.iterator]() === gen);
     }
   };
 }
-
 var idIterator = makeIdIterator();
 console.log(idIterator.next().value); // -> 1
 console.log(idIterator.next().value); // -> 2
@@ -4066,7 +4513,7 @@ console.log(idIterator.next().value); // -> 3`,
       },
       {
         heading: "The sugar you'll meet: for...of",
-        text: "for (const value of iterable) is the two protocols spelled as a loop: it calls iterable[Symbol.iterator]() once to get an iterator, then calls next() until done is true, binding each value. The return value of a generator never appears as a loop value, it arrives with done: true, and the loop stops. Recognize the loop and you can write the protocol calls by hand.",
+        text: "for (const value of iterable) is the two protocols spelled as a loop: it calls iterable[Symbol.iterator]() once to get an iterator, then calls next() until done is true, binding each value. The return value of a generator never appears as a loop value: it arrives with done: true, and the loop stops. Recognize the loop and you can write the protocol calls by hand.",
         purpose: "Watch the protocol calls by hand do the same walk the loop above spells shorter.",
         codeSugar: `function* demo() {
   yield 10;
@@ -4076,8 +4523,7 @@ console.log(idIterator.next().value); // -> 3`,
 for (const value of demo()) {
   console.log(value);
 }
-// -> 10
-// -> 20, 99 never appears: it arrived with done: true`,
+// -> 10, 20; 99 never appears, it arrived with done: true`,
         code: `function* demo() {
   yield 10;
   yield 20;
@@ -4089,8 +4535,11 @@ while (!iterationResult.done) {
   console.log(iterationResult.value);
   iterationResult = iterator.next();
 }
-// -> 10
-// -> 20, the result with value 99 has done: true, so the loop stopped`,
+// -> 10, 20; the 99 result has done: true, so the loop stopped`,
+        sugarMap: [
+          { sugar: "for (const value of demo())", real: "demo()[Symbol.iterator]() once, then next() until done is true" },
+          { sugar: "the loop binding value", real: "iterationResult.value, only while done is false" },
+        ],
         check: {
           q: "for (const x of gen()) never logs the generator's return value. Why?",
           options: ["The return value arrives in the iteration result where done is true, and the loop stops before binding it","return values are deleted by yield","for...of only reads the first yield","The generator must yield its return value twice"],
@@ -4120,6 +4569,28 @@ console.log(it.next());`,
 
     exercise:
       "Build makeThree() that returns an iterator yielding 0, 1, 2 then done. Use only var, function, and a closure-based state machine. Do not use function* or yield.",
+
+    notePrompt: "Separate the factory from the product: what does demo() return, what does yield hand out, and what does the resuming next(arg) hand in?",
+
+    noteTerms: ["iterator", "iterable", "Symbol.iterator", "yield out", "next(arg) in", "{ value, done }"],
+
+    exerciseTask: "Build makeThree() returning an iterator that yields 0, 1, 2, then done.",
+
+    exerciseConstraints: [
+
+      "Use only var, function, and a closure-based state machine.",
+
+      "Do not use function* or yield.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "next() returns 0, 1, 2 with done: false.",
+
+      "The fourth next() returns done: true.",
+
+    ],
 
     solutions: [
       {
@@ -4315,21 +4786,14 @@ readyEmitter.emit("ready"); // -> nothing: once removed the listener`,
     concepts: [
       {
         heading: "The constructor owns storage; the prototype owns methods",
-        text: "EventEmitter starts with the split every prototype lesson teaches: this.events = {} in the constructor gives each emitter its own listener map, the event name is the key, and the array of waiting functions is the value, while methods such as on live on the prototype, one shared copy for all emitters; emit, off and once join it in the next concepts. A listener is just a callback registered to be called when its event happens; it does not check anything itself. on registers it, and emit is the trigger that calls it.",
+        text: "EventEmitter starts with the split every prototype lesson teaches: this.events = {} in the constructor gives each emitter its own listener map. The event name is the key, and the array of waiting functions is the value. Methods such as on live on the prototype, one shared copy for all emitters; emit, off and once join it in the next concepts. A listener is just a callback registered to be called when its event happens; it does not check anything itself. on registers it, and emit is the trigger that calls it.",
         purpose: "Watch two emitters keep separate listener maps through shared methods.",
-        code: `function Emitter() {
-  this.events = {};
-}
+        code: `function Emitter() { this.events = {}; }
 Emitter.prototype.on = function (event, listener) {
-  var listenersForEvent = this.events[event];
-  if (typeof listenersForEvent !== "object") {
-    listenersForEvent = [];
-    this.events[event] = listenersForEvent;
-  }
-  listenersForEvent[listenersForEvent.length] = listener;
-  return this;
+  var list = this.events[event] || [];
+  list[list.length] = listener;
+  this.events[event] = list;
 };
-
 var a = new Emitter();
 var b = new Emitter();
 a.on("ping", function () {});
@@ -4338,94 +4802,80 @@ console.log(b.events.ping); // -> undefined, b has its own map`,
       },
       {
         heading: "emit forwards arguments with apply",
-        text: "emit declares only event, yet callers pass more, JavaScript allows that: fewer arguments leave parameters undefined, extra ones are still kept. Every ordinary function call automatically receives arguments, the array-like from lesson 3 holding everything that actually arrived, declared or not. slice.call grabs everything after the event name, and apply spreads it into each listener. apply exists for exactly this job.",
+        text: "emit declares only event, yet callers pass more: JavaScript allows that. Fewer arguments leave parameters undefined; extra ones are still kept. Every ordinary function call automatically receives arguments, the array-like from lesson 3 holding everything that actually arrived, declared or not. slice.call grabs everything after the event name, and apply spreads it into each listener. apply exists for exactly this job.",
         purpose: "Watch three extra arguments reach a listener intact.",
-        code: `function Emitter() {
-  this.events = {};
-}
+        code: `function Emitter() { this.events = {}; }
 Emitter.prototype.on = function (event, listener) {
-  var listenersForEvent = this.events[event];
-  if (typeof listenersForEvent !== "object") { listenersForEvent = []; this.events[event] = listenersForEvent; }
-  listenersForEvent[listenersForEvent.length] = listener;
+  var list = this.events[event] || [];
+  list[list.length] = listener;
+  this.events[event] = list;
 };
 Emitter.prototype.emit = function (event) {
-  var forwardedArgs = Array.prototype.slice.call(arguments, 1); // drop the event name
-  var listeners = this.events[event];
-  if (typeof listeners !== "object") { return false; }
-  for (var i = 0; i < listeners.length; i = i + 1) {
-    listeners[i].apply(this, forwardedArgs); // spread into each listener
+  var args = Array.prototype.slice.call(arguments, 1);
+  var list = this.events[event] || [];
+  for (var i = 0; i < list.length; i = i + 1) {
+    list[i].apply(this, args);
   }
-  return true;
 };
-
 var emitter = new Emitter();
 emitter.on("order", function (item, count, note) {
   console.log(item + " x" + count + " (" + note + ")");
 });
 emitter.emit("order", "coffee", 2, "urgent"); // -> coffee x2 (urgent)`,
+        codeFocus: { start: 7, end: 14, label: "emit: slice the extra arguments, apply them into each listener" },
       },
       {
         heading: "off rebuilds the list instead of splicing",
-        text: "Removing while iterating shifts indexes under your feet. Emitter.prototype.off avoids the whole problem by building a kept array with every listener that is NOT the exact reference being removed, then swapping it in. That exact-reference removal is what once relies on next, when its wrapper removes itself.",
+        text: "Removing while iterating shifts indexes under your feet. Emitter.prototype.off avoids the whole problem by building a kept array with every listener that is not the exact reference being removed, then swapping it in. That exact-reference removal is what once relies on next, when its wrapper removes itself.",
         purpose: "Watch the real off method rebuild one event list without the removed listener.",
         code: `function Emitter() { this.events = {}; }
 Emitter.prototype.on = function (event, listener) {
-  var listenersForEvent = this.events[event] || [];
-  listenersForEvent[listenersForEvent.length] = listener;
-  this.events[event] = listenersForEvent;
+  var list = this.events[event] || [];
+  list[list.length] = listener;
+  this.events[event] = list;
 };
 Emitter.prototype.off = function (event, listenerToRemove) {
-  var currentListeners = this.events[event] || [];
-  var remainingListeners = [];
-  for (var i = 0; i < currentListeners.length; i = i + 1) {
-    if (currentListeners[i] !== listenerToRemove) {
-      remainingListeners[remainingListeners.length] = currentListeners[i];
-    }
+  var list = this.events[event] || [];
+  var kept = [];
+  for (var i = 0; i < list.length; i = i + 1) {
+    if (list[i] !== listenerToRemove) { kept[kept.length] = list[i]; }
   }
-  this.events[event] = remainingListeners;
+  this.events[event] = kept;
 };
 var emitter = new Emitter();
 function readyListener() {}
 emitter.on("ready", readyListener);
 emitter.off("ready", readyListener);
 console.log(emitter.events.ready.length); // -> 0, exact reference removed`,
+        codeFocus: { start: 7, end: 15, label: "off: rebuild the list without the exact reference" },
       },
       {
         heading: "once: react to the first emit only",
-        text: "The goal of once is to react to the first occurrence of an event and ignore every later occurrence, for example, run setup when a connection first becomes ready, even if ready is emitted again. once(event, originalListener) registers now and waits: it does not run originalListener, and it does not watch for a state, a later emit(event) is the trigger, with event selecting which listener list to call. Defining var wrapper = function () { ... } only creates that function and assigns it to the wrapper binding, then this.on(event, wrapper) puts the wrapper, not originalListener, in the list, while the wrapper's closure remembers originalListener. On the first emit, the wrapper body finally runs; by then wrapper points at the wrapper itself, so self.off(event, wrapper) removes it before originalListener() runs, and the second emit finds an empty list.",
-        purpose: "See the goal first, react to the first ready emit and ignore the second, then follow how the wrapper makes that happen.",
+        text: "The goal of once is to react to the first occurrence of an event and ignore every later occurrence: run setup when a connection first becomes ready, even if ready is emitted again. This concept is stage one, registration. once(event, originalListener) registers now and waits: it does not run originalListener, and it does not watch for a state. Defining var wrapper = function () { ... } only creates that function and assigns it to the wrapper binding. Then this.on(event, wrapper) puts the wrapper, not originalListener, in the list, while the wrapper's closure remembers originalListener. A later emit(event) is the trigger, with event selecting which listener list to call.",
+        purpose: "Stage one: watch registration store one wrapper and run nothing yet.",
         code: `function Emitter() { this.events = {}; }
-Emitter.prototype.on = function (event, listenerToRegister) {
-  var listenersForEvent = this.events[event] || [];
-  listenersForEvent[listenersForEvent.length] = listenerToRegister;
-  this.events[event] = listenersForEvent;
+Emitter.prototype.on = function (event, listener) {
+  var list = this.events[event] || [];
+  list[list.length] = listener;
+  this.events[event] = list;
 };
 Emitter.prototype.off = function (event, listenerToRemove) {
-  var currentListeners = this.events[event] || [];
-  var remainingListeners = [];
-  for (var i = 0; i < currentListeners.length; i = i + 1) {
-    if (currentListeners[i] !== listenerToRemove) {
-      remainingListeners[remainingListeners.length] = currentListeners[i];
-    }
+  var list = this.events[event] || [];
+  var kept = [];
+  for (var i = 0; i < list.length; i = i + 1) {
+    if (list[i] !== listenerToRemove) { kept[kept.length] = list[i]; }
   }
-  this.events[event] = remainingListeners;
-};
-Emitter.prototype.emit = function (event) {
-  var forwardedArgs = Array.prototype.slice.call(arguments, 1);
-  var listenersToCall = this.events[event] || [];
-  for (var i = 0; i < listenersToCall.length; i = i + 1) {
-    listenersToCall[i].apply(this, forwardedArgs);
-  }
+  this.events[event] = kept;
 };
 Emitter.prototype.once = function (event, originalListener) {
   var self = this;
-  // 1. Define the wrapper. Its body does not run yet.
+  // Define the wrapper. Its body does not run yet.
   var wrapper = function () {
-    // 3. First emit reaches here: remove wrapper, then run listener.
+    // First emit reaches here: remove wrapper, then run listener.
     self.off(event, wrapper);
     originalListener.apply(self, arguments);
   };
-  // 2. Register the wrapper now. originalListener is not in the list.
+  // Register the wrapper now. originalListener is not in the list.
   this.on(event, wrapper);
 };
 var emitter = new Emitter();
@@ -4434,17 +4884,8 @@ emitter.once("ready", function (readyMessage) {
   console.log("ready listener ran: " + readyMessage);
 });
 console.log(emitter.events.ready.length); // -> 1 wrapper waiting
-console.log("first emit");
-emitter.emit("ready", "connected");
-console.log("second emit");
-emitter.emit("ready", "connected again");
-console.log(emitter.events.ready.length); // -> 0 wrapper removed
-// -> registering
-// -> 1
-// -> first emit
-// -> ready listener ran: connected
-// -> second emit
-// -> 0`,
+// -> registering, then 1; the listener has not run`,
+        codeFocus: { start: 16, end: 26, label: "once: define the wrapper, register the wrapper" },
         check: {
           q: "Immediately after emitter.once(\"ready\", originalListener), before any emit, what has happened?",
           options: ["The wrapper is stored in events.ready; originalListener has not run","originalListener has already run once","originalListener is stored in events.ready","once is watching for the ready state by itself"],
@@ -4453,8 +4894,62 @@ console.log(emitter.events.ready.length); // -> 0 wrapper removed
         },
       },
       {
-        heading: "The sugar you'll meet: class, rest, spread",
-        text: "The modern spelling maps onto this lesson's machine line by line: class puts on, off, emit and once on the prototype, the constructor body is the storage owner, ...args collects emit's extra arguments into a true array, and listener(...args) spreads that array back into the call, the arguments, slice.call and apply steps, spelled shorter. A subclass written class MyEmitter extends EventEmitter is the prototype link from lesson 5.",
+        heading: "The first emit runs the wrapper, which removes itself",
+        text: "Stage two, the trigger. On the first emit, the wrapper body finally runs. By then the wrapper binding points at the wrapper itself, so self.off(event, wrapper) removes it from the list before originalListener runs. Removing first matters: if originalListener emitted the same event again, the wrapper is already gone, so it cannot re-enter itself. The second emit then finds an empty list and calls nobody. That is the whole design: register a self-removing stand-in, because the list must hold something removable by exact reference, and originalListener alone has no removal step inside it.",
+        purpose: "Stage two: watch the first emit run the listener once, and the second emit find nobody.",
+        code: `function Emitter() { this.events = {}; }
+Emitter.prototype.on = function (event, listener) {
+  var list = this.events[event] || [];
+  list[list.length] = listener;
+  this.events[event] = list;
+};
+Emitter.prototype.off = function (event, listenerToRemove) {
+  var list = this.events[event] || [];
+  var kept = [];
+  for (var i = 0; i < list.length; i = i + 1) {
+    if (list[i] !== listenerToRemove) { kept[kept.length] = list[i]; }
+  }
+  this.events[event] = kept;
+};
+Emitter.prototype.emit = function (event) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  var list = this.events[event] || [];
+  for (var i = 0; i < list.length; i = i + 1) {
+    list[i].apply(this, args);
+  }
+};
+Emitter.prototype.once = function (event, originalListener) {
+  var self = this;
+  // Define the wrapper. Its body does not run yet.
+  var wrapper = function () {
+    // First emit reaches here: remove wrapper, then run listener.
+    self.off(event, wrapper);
+    originalListener.apply(self, arguments);
+  };
+  // Register the wrapper now. originalListener is not in the list.
+  this.on(event, wrapper);
+};
+var emitter = new Emitter();
+emitter.once("ready", function (readyMessage) {
+  console.log("ready listener ran: " + readyMessage);
+});
+console.log("first emit");
+emitter.emit("ready", "connected");
+console.log("second emit");
+emitter.emit("ready", "connected again");
+console.log(emitter.events.ready.length); // -> 0 wrapper removed
+// -> first emit, ready listener ran: connected, second emit, 0`,
+        codeFocus: { start: 24, end: 34, label: "the wrapper body: remove itself, then run the original" },
+        check: {
+          q: "Why does the wrapper remove itself before calling originalListener, not after?",
+          options: ["If originalListener emits the same event again, the wrapper is already gone and cannot re-enter itself","off only works before a listener runs","Removing after would delete originalListener from the list","The order makes no difference"],
+          answer: 0,
+          why: "Remove-first closes the re-entry path: a nested emit of the same event during originalListener finds an empty list. It also guarantees once even if originalListener throws.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: class puts methods on the prototype",
+        text: "The modern spelling maps onto this lesson's machine: class Emitter puts on and emit on Emitter.prototype, one shared copy, and the constructor body is the storage owner, this.events = {} per emitter. A subclass written class MyEmitter extends EventEmitter is the prototype link from lesson 5. Recognize the class body as prototype assignments spelled shorter.",
         purpose: "Watch the prototype form do the same jobs the class above spells shorter.",
         codeSugar: `class Emitter {
   constructor() { this.events = {}; }
@@ -4467,34 +4962,21 @@ console.log(emitter.events.ready.length); // -> 0 wrapper removed
       listener(...args);
     }
   }
-  off(event, listenerToRemove) {
-    this.events[event] = (this.events[event] || []).filter(
-      (listener) => listener !== listenerToRemove
-    );
-  }
-  once(event, originalListener) {
-    const wrapper = (...args) => {
-      this.off(event, wrapper);
-      originalListener(...args);
-    };
-    this.on(event, wrapper);
-  }
 }
 const emitter = new Emitter();
 emitter.on("order", (item, count) => console.log(item + " x" + count));
 emitter.emit("order", "coffee", 2); // -> coffee x2`,
         code: `function Emitter() { this.events = {}; }
 Emitter.prototype.on = function (event, listener) {
-  var listenersForEvent = this.events[event];
-  if (typeof listenersForEvent !== "object") { listenersForEvent = []; this.events[event] = listenersForEvent; }
-  listenersForEvent[listenersForEvent.length] = listener;
+  var list = this.events[event] || [];
+  list[list.length] = listener;
+  this.events[event] = list;
 };
 Emitter.prototype.emit = function (event) {
-  var forwardedArgs = Array.prototype.slice.call(arguments, 1);
-  var listeners = this.events[event];
-  if (typeof listeners !== "object") { return; }
-  for (var i = 0; i < listeners.length; i = i + 1) {
-    listeners[i].apply(this, forwardedArgs);
+  var args = Array.prototype.slice.call(arguments, 1);
+  var list = this.events[event] || [];
+  for (var i = 0; i < list.length; i = i + 1) {
+    list[i].apply(this, args);
   }
 };
 var emitter = new Emitter();
@@ -4502,16 +4984,54 @@ emitter.on("order", function (item, count) {
   console.log(item + " x" + count);
 });
 emitter.emit("order", "coffee", 2); // -> coffee x2`,
+        sugarMap: [
+          { sugar: "class Emitter { on(event, listener) { ... } }", real: "Emitter.prototype.on = function (event, listener) { ... }" },
+          { sugar: "constructor() { this.events = {}; }", real: "function Emitter() { this.events = {}; }" },
+          { sugar: "class MyEmitter extends EventEmitter", real: "the prototype link from lesson 5" },
+        ],
+        check: {
+          q: "You meet class Emitter { on(event, listener) { ... } } in real code. Where does on live?",
+          options: ["On Emitter.prototype, one shared copy for all emitters","Copied into every emitter the constructor builds","On the global object","Inside this.events, beside the listener lists"],
+          answer: 0,
+          why: "class methods are prototype methods spelled shorter. The constructor body owns per-emitter storage; the class body owns the shared methods.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: rest and spread forward arguments",
+        text: "Two spellings do emit's forwarding job. Rest, ...args in the parameter list, collects the extra arguments into a true array. Spread, listener(...args) in the call, passes that array back out one argument at a time. Together they are concept 2's arguments, slice.call and apply, spelled shorter. The same pair spells the once wrapper: const wrapper = (...args) => { this.off(event, wrapper); originalListener(...args); }; the arrow also keeps this, so no var self = this is needed.",
+        purpose: "Watch slice.call plus apply do the same forwarding rest and spread spell shorter.",
+        codeSugar: `function emitTo(listener, ...args) {
+  listener(...args);
+}
+emitTo(
+  (item, count) => console.log(item + " x" + count),
+  "coffee",
+  2
+);
+// -> coffee x2`,
+        code: `function emitTo(listener) {
+  var forwardedArgs = Array.prototype.slice.call(arguments, 1);
+  listener.apply(null, forwardedArgs);
+}
+emitTo(function (item, count) {
+  console.log(item + " x" + count);
+}, "coffee", 2);
+// -> coffee x2`,
+        sugarMap: [
+          { sugar: "emit(event, ...args)", real: "Array.prototype.slice.call(arguments, 1) to collect the extras" },
+          { sugar: "listener(...args)", real: "listener.apply(this, forwardedArgs) to spread them back out" },
+          { sugar: "const wrapper = (...args) => { ... }", real: "var wrapper = function () { ... } plus var self = this for the closure" },
+        ],
         check: {
           q: "You meet emit(event, ...args) { listener(...args); } in real code. What machine is that?",
-          options: ["arguments minus the event name, forwarded into the listener, slice.call plus apply, spelled shorter","A new kind of event that only classes can emit","The listener receiving one array argument","apply with this locked by bind"],
+          options: ["arguments minus the event name, forwarded into the listener: slice.call plus apply, spelled shorter","A new kind of event that only classes can emit","The listener receiving one array argument","apply with this locked by bind"],
           answer: 0,
           why: "Rest collects the extra arguments into an array and spread passes them back out one by one: concept 2's arguments, slice.call and apply in modern spelling.",
         },
       },
       {
         heading: "The sugar you'll meet: import and export",
-        text: "A module exports names and another file imports them; the IIFE below is the same shape built by hand, a function runs once, its locals stay private inside the closure, and the returned object is the export list. When you meet export function on(...) in one file and import { on } in another, read it as: someone built this object of functions and handed it over, with everything not returned kept hidden.",
+        text: "A module exports names and another file imports them. The IIFE below is the same shape built by hand: a function runs once, its locals stay private inside the closure, and the returned object is the export list. When you meet export function on(...) in one file and import { on } in another, read it as: someone built this object of functions and handed it over, with everything not returned kept hidden.",
         purpose: "Watch an IIFE return only its public names and keep the rest private.",
         codeSugar: `// bus.js, the file that owns the state
 const listeners = [];
@@ -4525,7 +5045,7 @@ import { on, emit } from "./bus.js";
 on(() => console.log("ping"));
 emit(); // -> ping`,
         code: `var bus = (function () {
-  var listeners = []; // private: only the returned functions can reach it
+  var listeners = []; // private: only the returned functions reach it
   function on(listener) { listeners[listeners.length] = listener; }
   function emit() {
     for (var i = 0; i < listeners.length; i = i + 1) { listeners[i](); }
@@ -4534,10 +5054,15 @@ emit(); // -> ping`,
 })();
 bus.on(function () { console.log("ping"); });
 bus.emit(); // -> ping
-console.log(typeof bus.listeners); // -> undefined, not exported, not reachable`,
+console.log(typeof bus.listeners); // -> undefined, not exported`,
+        sugarMap: [
+          { sugar: "export function on(listener) { ... }", real: "on in the object the IIFE returns" },
+          { sugar: "import { on, emit } from \"./bus.js\"", real: "var bus = (function () { ... })(); then bus.on, bus.emit" },
+          { sugar: "unexported module locals", real: "closure variables never returned" },
+        ],
         check: {
           q: "In the IIFE version, why can outside code not touch listeners?",
-          options: ["It lives in the closure and was never returned, only on and emit were exported","Arrays are private by default","The parentheses hide it from the parser","emit deletes it after running"],
+          options: ["It lives in the closure and was never returned: only on and emit were exported","Arrays are private by default","The parentheses hide it from the parser","emit deletes it after running"],
           answer: 0,
           why: "The returned object is the whole public surface. Everything else stays in the closure, exactly like a module's unexported locals.",
         },
@@ -4594,6 +5119,28 @@ ee.emit("ready", 2);`,
 
     exercise:
       "Extend EventEmitter with once(event, fn) that removes itself after the first call. Use prototypes and a closure wrapper.",
+
+    notePrompt: "Stage by stage: what does once store at registration, what runs at the first emit, and why does the wrapper remove itself before calling the original?",
+
+    noteTerms: ["listener list", "wrapper", "exact-reference removal", "emit trigger", "closure state", "export list"],
+
+    exerciseTask: "Extend EventEmitter with once(event, fn) that removes itself after the first call.",
+
+    exerciseConstraints: [
+
+      "Use prototypes and a closure wrapper.",
+
+      "Register the wrapper, not the original listener.",
+
+    ],
+
+    exerciseDoneWhen: [
+
+      "The listener runs on the first emit with the emitted arguments.",
+
+      "The second emit does not run it again.",
+
+    ],
     solutions: [
       {
         title: "once with a self-removing wrapper",
@@ -4654,6 +5201,7 @@ console.log(ee.events.ready.length); // -> 0`,
       "Forward emit arguments with apply",
       "Rebuild the listener array in off",
       "Register the wrapper, not the original, in once",
+      "The wrapper removes itself before calling the original, so a re-emit cannot re-enter it",
       "Keep module state private in a closure and export only the API",
     ],
     realTalk:
@@ -4727,73 +5275,81 @@ console.log(originalSettings.tags); // -> ["dev"], deep branch cloned`,
     concepts: [
       {
         heading: "= shares the shell",
-        text: "Assigning an object copies the reference: both names point at one shell. Change through either name and the other sees it, there is no such thing as a copy until you explicitly build one.",
+        text: "Assigning an object copies the reference: both names point at one shell. Change through either name and the other sees it. There is no such thing as a copy until you explicitly build one.",
         purpose: "Watch one rename flow through both names, one shell.",
         code: `var original = { name: "Ada", tags: ["dev", "js"] };
 var alias = original;
-
 alias.name = "Grace";
-console.log(original.name); // -> Grace, same shell, changed through either name
+console.log(original.name); // -> Grace, same shell
 console.log(alias === original); // -> true, still one object`,
-        diagram: "reference",
+        diagram: "reference-shell",
+        diagramTitle: "Alias: two names, one shell",
+        diagramCaption: "alias = original copied the reference, not the object. Renaming through alias changes the one shared shell, so original.name reads Grace too.",
+        diagramLabels: ["original", "alias = original", "one shared object: name Grace, tags dev/js"],
       },
       {
         heading: "A shallow copy builds a new shell, same branches",
-        text: "A shallow copy allocates a new object and copies each top-level property. Primitives copy by value, so the top levels disconnect, but every nested object or array is copied by reference: the new shell holds the SAME branches inside.",
+        text: "A shallow copy allocates a new object and copies each top-level property. Primitives copy by value, so the top levels disconnect. Every nested object or array copies by reference: the new shell holds the same branches inside.",
         purpose: "Watch the top level disconnect while the nested array stays shared.",
         code: `var original = { name: "Ada", tags: ["dev", "js"] };
-
-var shallowCopy = { name: original.name, tags: original.tags }; // new shell, same branch
+var shallowCopy = { name: original.name, tags: original.tags };
 shallowCopy.name = "Alan";
 shallowCopy.tags[shallowCopy.tags.length] = "copy";
-
-console.log(original.name); // -> Ada, the primitive copied by value
-console.log(original.tags); // -> ["dev", "js", "copy"], the branch was shared
-console.log(shallowCopy.tags === original.tags); // -> true, one array, two shells`,
+console.log(original.name); // -> Ada, primitive copied by value
+console.log(original.tags); // -> ["dev", "js", "copy"], branch shared
+console.log(shallowCopy.tags === original.tags); // -> true`,
         diagram: "shallow-copy",
+        diagramTitle: "Shallow copy: new shell, shared tags branch",
+        diagramCaption: "The copy has its own name, so renaming it leaves original.name as Ada. Both shells hold a reference to the same tags array, so pushing through the copy is visible in the original.",
+        diagramLabels: ["original shell: name Ada", "shallow copy shell: name Alan", "shared tags array: dev, js, copy"],
         check: {
           q: "After a shallow copy, renaming shallowCopy.name to \"Alan\", what does original.name read?",
-          options: ["Ada, primitives copied by value into the new shell","Alan, the names are linked","undefined","An error"],
+          options: ["Ada: primitives copied by value into the new shell","Alan: the names are linked","undefined","An error"],
           answer: 0,
           why: "Top-level primitives were copied by value, so the shells are separate. Only the nested branch (tags) is shared, because that property holds a reference.",
         },
       },
       {
         heading: "Side by side: = shares the shell, spread builds one",
-        text: "The difference is which shell copied names. With = copied and original are two names for one shell, so replacing a top-level property through copied changes original. Spread builds a new shell and copies top-level properties into it, so replacing a top-level property only changes the new shell. Both still share the nested branch object until that branch is cloned.",
+        text: "The difference is which shell copied names. With =, copied and original are two names for one shell, so replacing a top-level property through copied changes original. Spread builds a new shell and copies top-level properties into it, so replacing a top-level property only changes the new shell. Both still share the nested branch object until that branch is cloned.",
         purpose: "Compare identity first, then top-level replacement, then mutation inside the shared branch.",
         codeSugar: `const original = { top: 1, branch: { count: 1 } };
 const alias = original;
 const shallowCopy = { ...original };
 console.log(alias === original); // -> true, same shell
 console.log(shallowCopy === original); // -> false, new shell
-console.log(shallowCopy.branch === original.branch); // -> true, same branch`,
+console.log(shallowCopy.branch === original.branch); // -> true`,
         code: `var original = { top: 1, branch: { count: 1 } };
 var alias = original;
 var shallowCopy = { top: original.top, branch: original.branch };
 console.log(alias === original); // -> true, same shell
 console.log(shallowCopy === original); // -> false, new shell
-console.log(shallowCopy.branch === original.branch); // -> true, same branch`,
+console.log(shallowCopy.branch === original.branch); // -> true`,
+        sugarMap: [
+          { sugar: "const shallowCopy = { ...original }", real: "a new {} with each top-level property copied across" },
+          { sugar: "const alias = original", real: "the same assignment: one shell, two names, no copy at all" },
+        ],
         table: {
-          columns: ["Operation on copied", "`copied = original`", "`copied = { ...original }`"],
+          caption: "Alias versus shallow copy: what changes original when you write through copied. Read each row as one operation, then compare the two columns.",
+          columns: ["Operation on copied", "copied = original (alias)", "copied = { ...original } (shallow copy)"],
           rows: [
-            ["`copied === original`", "✅ true", "❌ false"],
-            ["`copied.branch === original.branch`", "✅ true", "✅ true"],
-            ["Change primitive (`copied.top = 99`)", "Changes `original.top`", "Keeps `original.top` as 1"],
-            ["Reassign nested key (`copied.branch = { count: 9 }`)", "Changes `original.branch`", "Keeps `original.branch` as `{ count: 1 }`"],
-            ["Mutate inside nested (`copied.branch.count = 2`)", "Changes `original.branch.count`", "Changes `original.branch.count`"],
+            ["copied === original", "true", "false"],
+            ["copied.branch === original.branch", "true", "true"],
+            ["Change primitive: copied.top = 99", "Changes original.top", "Keeps original.top as 1"],
+            ["Reassign nested key: copied.branch = { count: 9 }", "Changes original.branch", "Keeps original.branch as { count: 1 }"],
+            ["Mutate inside nested: copied.branch.count = 2", "Changes original.branch.count", "Changes original.branch.count"],
           ],
         },
         check: {
           q: "After const copied = { ...original }; copied.branch = { count: 9 };, what is original.branch.count?",
-          options: ["1, replacing a top-level key only changes the new shell", "9, spread shares the shell", "undefined", "An error"],
+          options: ["1: replacing a top-level key only changes the new shell","9: spread shares the shell","undefined","An error"],
           answer: 0,
           why: "Spread built a new shell, so assigning copied.branch replaces the branch reference in that shell only. Mutating copied.branch.count before reassignment would still be shared.",
         },
       },
       {
         heading: "A deep copy clones every branch",
-        text: "A deep copy recurses, the function calls itself on every nested value: primitives copy as-is, arrays clone element by element, plain objects clone key by key. Nothing is shared afterwards, changing the copy can never reach the original, at any depth.",
+        text: "A deep copy recurses: the function calls itself on every nested value. Primitives copy as-is, arrays clone element by element, plain objects clone key by key. Nothing is shared afterwards, so changing the copy can never reach the original, at any depth.",
         purpose: "Watch the deep clone mutate freely while the original stands still.",
         code: `function deepCopy(valueToCopy) {
   if (valueToCopy === null || typeof valueToCopy !== "object") {
@@ -4813,14 +5369,16 @@ console.log(shallowCopy.branch === original.branch); // -> true, same branch`,
   }
   return clonedObject;
 }
-
 var original = { name: "Ada", tags: ["dev"] };
 var deepCopyResult = deepCopy(original);
 deepCopyResult.tags[deepCopyResult.tags.length] = "deep";
-
 console.log(original.tags); // -> ["dev"], untouched at depth
-console.log(deepCopyResult.tags === original.tags); // -> false, a brand-new branch`,
+console.log(deepCopyResult.tags === original.tags); // -> false`,
+        codeFocus: { start: 1, end: 18, label: "the recursion: clone every branch, return primitives as-is" },
         diagram: "deep-copy",
+        diagramTitle: "Deep copy: nothing shared",
+        diagramCaption: "deepCopy cloned the tags array as well as the shell. Pushing deep into the copy's tags cannot reach the original tags array.",
+        diagramLabels: ["original: name Ada, tags dev", "deep copy: name Ada, tags dev/deep", "two separate tags arrays"],
       },
       {
         heading: "JSON.parse(JSON.stringify) is not a deep copy",
@@ -4831,33 +5389,52 @@ console.log(deepCopyResult.tags === original.tags); // -> false, a brand-new bra
   note: undefined,
   run: function () {}
 };
-
-var jsonRoundTripResult = JSON.parse(JSON.stringify(source));
-console.log(Object.keys(jsonRoundTripResult)); // -> ["createdAt"], note and run silently dropped
-console.log(jsonRoundTripResult.createdAt); // -> "2024-01-01T00:00:00.000Z", a string, not a Date
-console.log(typeof jsonRoundTripResult.createdAt); // -> string`,
+var jsonResult = JSON.parse(JSON.stringify(source));
+console.log(Object.keys(jsonResult)); // -> ["createdAt"] only
+console.log(typeof jsonResult.createdAt); // -> string, not a Date`,
         check: {
           q: "Why does the JSON shortcut drop the run function?",
-          options: ["JSON.stringify only writes what JSON can represent, functions are not","Functions are private","JSON runs the function first","run was not enumerable"],
+          options: ["JSON.stringify only writes what JSON can represent; functions are not","Functions are private","JSON runs the function first","run was not enumerable"],
           answer: 0,
-          why: "JSON has no way to represent a function or undefined, so stringify skips them. A deep copy keeps every key, the JSON shortcut is a format conversion, not a copy.",
+          why: "JSON has no way to represent a function or undefined, so stringify skips them. A deep copy keeps every key: the JSON shortcut is a format conversion, not a copy.",
         },
       },
       {
-        heading: "The sugar you'll meet: spread and structuredClone",
-        text: "Two modern spellings map onto this lesson's shells: { ...original } builds the new shell and copies each top-level property across, a shallow copy, branches still shared. structuredClone(original) is the built-in deep copy for cloneable data: it clones nested objects and arrays and keeps Dates as Dates, but it throws on functions and does not preserve class prototypes. The manual version below is scoped to plain objects and arrays with own enumerable string keys. Recognize which shell each spelling builds and the behaviour follows.",
-        purpose: "Watch the manual shell-building do the same jobs the spellings above hide.",
+        heading: "The sugar you'll meet: spread builds a shallow shell",
+        text: "{ ...original } builds the new shell and copies each top-level property across: a shallow copy, branches still shared. Recognize which shell the spelling builds and the behaviour follows: top-level writes stay in the copy, nested writes are shared.",
+        purpose: "Watch the manual shell-building do the same job the spread above hides.",
         codeSugar: `const original = { name: "Ada", tags: ["dev"] };
 const shallowCopy = { ...original };
-const deepCopyResult = structuredClone(original);
 shallowCopy.tags.push("shallow");
-deepCopyResult.tags.push("deep");
-console.log(original.tags); // -> ["dev", "shallow"], branch shared
-console.log(deepCopyResult.tags); // -> ["dev", "deep"], branch cloned`,
+console.log(original.tags); // -> ["dev", "shallow"], branch shared`,
         code: `var original = { name: "Ada", tags: ["dev"] };
 var shallowCopy = { name: original.name, tags: original.tags };
+shallowCopy.tags[shallowCopy.tags.length] = "shallow";
+console.log(original.tags); // -> ["dev", "shallow"], branch shared`,
+        sugarMap: [
+          { sugar: "const shallowCopy = { ...original }", real: "a new {} with name and tags copied across, tags by reference" },
+        ],
+        check: {
+          q: "You meet const copy = { ...settings }; copy.theme.dark = true;, what happens to settings.theme.dark?",
+          options: ["It becomes true: spread copied the top level, the theme branch is still shared","Nothing: spread is a deep copy","settings is replaced by copy","An error: spread cannot copy nested objects"],
+          answer: 0,
+          why: "Spread builds a new shell but copies nested objects by reference. Writing through the shared branch is visible from both names.",
+        },
+      },
+      {
+        heading: "The sugar you'll meet: structuredClone clones every branch",
+        text: "structuredClone(original) is the built-in deep copy for cloneable data: it clones nested objects and arrays and keeps Dates as Dates, but it throws on functions and does not preserve class prototypes. The manual version below is scoped to plain objects and arrays with own enumerable string keys. Same goal, wider built-in: every branch cloned, nothing shared.",
+        purpose: "Watch the manual recursion do the same job structuredClone spells in one call.",
+        codeSugar: `const original = { name: "Ada", tags: ["dev"] };
+const deepCopyResult = structuredClone(original);
+deepCopyResult.tags.push("deep");
+console.log(original.tags); // -> ["dev"], branch cloned
+console.log(deepCopyResult.tags); // -> ["dev", "deep"]`,
+        code: `var original = { name: "Ada", tags: ["dev"] };
 function deepCopy(valueToCopy) {
-  if (typeof valueToCopy !== "object" || valueToCopy === null) { return valueToCopy; }
+  if (valueToCopy === null || typeof valueToCopy !== "object") {
+    return valueToCopy; // primitives: nothing to clone
+  }
   if (Array.isArray(valueToCopy)) {
     var clonedArray = [];
     for (var i = 0; i < valueToCopy.length; i = i + 1) {
@@ -4873,21 +5450,35 @@ function deepCopy(valueToCopy) {
   return clonedObject;
 }
 var deepCopyResult = deepCopy(original);
-shallowCopy.tags[shallowCopy.tags.length] = "shallow";
 deepCopyResult.tags[deepCopyResult.tags.length] = "deep";
-console.log(original.tags); // -> ["dev", "shallow"], branch shared
-console.log(deepCopyResult.tags); // -> ["dev", "deep"], branch cloned`,
+console.log(original.tags); // -> ["dev"], branch cloned
+console.log(deepCopyResult.tags); // -> ["dev", "deep"]`,
+        codeFocus: { start: 2, end: 19, label: "the manual recursion structuredClone replaces" },
+        sugarMap: [
+          { sugar: "structuredClone(original)", real: "deepCopy(original): recurse into every nested object and array" },
+        ],
         check: {
-          q: "You meet const copy = { ...settings }; copy.theme.dark = true;, what happens to settings.theme.dark?",
-          options: ["It becomes true, spread copied the top level, the theme branch is still shared","Nothing, spread is a deep copy","settings is replaced by copy","An error, spread cannot copy nested objects"],
+          q: "You meet const copy = structuredClone(settings); copy.theme.dark = true;, what happens to settings.theme.dark?",
+          options: ["Nothing: structuredClone cloned the theme branch too","It becomes true: only the shell is new","settings is replaced by copy","An error: structuredClone cannot copy nested objects"],
           answer: 0,
-          why: "Spread builds a new shell but copies nested objects by reference. Writing through the shared branch is visible from both names.",
+          why: "structuredClone is the built-in deep copy: nested branches are cloned, so writing through the copy cannot reach the original at any depth.",
         },
       },
     ],
     starter: `// Exercise: write deepCopy(obj)\n// It should clone plain objects and arrays recursively.\n// Primitives are returned as-is.\n\nfunction deepCopy(value) {\n  // your recursive copy here\n  return value;\n}\n\nvar original = { a: 1, b: { c: 2 } };\nvar clone = deepCopy(original);\nclone.b.c = 99;\nconsole.log(original.b.c); // should still be 2`,
     exercise:
       "Write deepCopy(value) that returns a fully disconnected copy of plain objects and arrays. Primitives are returned as-is. Use only var, function, Object.keys, Array.isArray, and for loops. Do not use {...} or structuredClone.",
+    notePrompt: "Draw the shells: what is shared after =, after a shallow copy, and after a deep copy? Which write proves each one?",
+    noteTerms: ["shell", "alias", "shallow copy", "deep copy", "shared branch", "structuredClone"],
+    exerciseTask: "Write deepCopy(value) returning a fully disconnected copy of plain objects and arrays; primitives return as-is.",
+    exerciseConstraints: [
+      "Use only var, function, Object.keys, Array.isArray, and for loops.",
+      "Do not use spread or structuredClone.",
+    ],
+    exerciseDoneWhen: [
+      "Mutating a nested value in the clone leaves the original unchanged.",
+      "Primitives, arrays and nested objects all copy correctly.",
+    ],
     solutions: [
       {
         title: "Manual shallow copy",
@@ -4949,6 +5540,7 @@ console.log(typeof safe.run); // "function", the hand-rolled copy keeps it calla
       "Shallow copy copies the top-level shell only; nested objects stay shared",
       "Deep copy recurses into every nested object and array",
       "Object.keys lists own enumerable keys for manual copying",
+      "Spread builds a shallow shell: reassigning a top-level key stays in the copy, mutating a nested branch is shared",
       "structuredClone is the built-in deep copy, know what it replaces",
       "JSON.parse(JSON.stringify()) drops keys and mangles types, not a deep copy",
     ],

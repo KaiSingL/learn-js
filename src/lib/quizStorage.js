@@ -1,7 +1,11 @@
 // localStorage persistence for quiz answers, mirroring the patterns of
 // progress.js: pure functions, injected storage, defensive parsing.
 //
-// Shape on disk: { v: 1, quizzes: { "<quizId>": { "<questionIndex>": <optionIndex> } } }
+// Shape on disk: { v: 1, quizzes: { "<quizId>": { "<questionKey>": "<optionKey>" } } }
+// Question and option keys are stable hashes (see quizPicks.js), so a
+// pick survives question and option reordering. Legacy numeric index
+// keys and numeric option values still parse so old picks can migrate
+// on read, resolved through the current shuffle.
 // quizId is provided by the caller (e.g. "lesson-1-quiz" or
 // "lesson-1-concept-<heading>") and must be stable across reloads.
 
@@ -35,9 +39,12 @@ export function parseQuiz(raw) {
       let any = false;
       for (let k = 0; k < keys.length; k += 1) {
         const index = keys[k];
-        if (!/^\d+$/.test(index)) continue;
+        if (!/^(\d+|q[0-9a-z]+)$/.test(index)) continue;
         const option = picks[index];
-        if (typeof option !== "number" || option < 0 || option !== Math.floor(option)) continue;
+        const isOptionKey = typeof option === "string" && /^o[0-9a-z]+$/.test(option);
+        const isLegacyIndex =
+          typeof option === "number" && option >= 0 && option === Math.floor(option);
+        if (!isOptionKey && !isLegacyIndex) continue;
         clean[index] = option;
         any = true;
       }

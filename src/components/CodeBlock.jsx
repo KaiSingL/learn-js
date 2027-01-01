@@ -30,7 +30,8 @@ const STATUS_TEXT = {
 
 export default function CodeBlock({
   code,
-  label,
+  kindLabel,
+  purpose,
   onPlayground,
   minimal = false,
   className = "",
@@ -103,11 +104,14 @@ export default function CodeBlock({
         className
       }
     >
-      {label ? (
-        <div className="flex items-center justify-between gap-2 bg-card px-1 py-2">
-          <span className="mono truncate text-[10px] uppercase tracking-[0.12em] text-muted">
-            {label}
-          </span>
+      {purpose ? (
+        <p className="purpose-line mb-2">
+          <strong>Look for:</strong> {purpose}
+        </p>
+      ) : null}
+      {kindLabel ? (
+        <div className="flex items-center justify-between gap-2 bg-card py-1.5">
+          <span className="code-kind">{kindLabel}</span>
           {action}
         </div>
       ) : (
@@ -116,14 +120,14 @@ export default function CodeBlock({
         </div>
       )}
       <pre
-        className="code overflow-x-auto p-3 text-[12.5px] leading-[1.8] text-paper lg:p-4"
+        className="code scrollbar-auto-hide overflow-x-auto py-2 pr-3 text-[12.5px] leading-[1.8] text-paper"
         style={maxHeight ? { maxHeight, overflowY: "auto" } : undefined}
       >
         <code className="mono">{highlight(code)}</code>
       </pre>
       {hasOutput ? (
         <div className="border-t border-line bg-ink">
-          <div className="flex items-center justify-between gap-2 px-3 pt-1.5">
+          <div className="flex items-center justify-between gap-2 pt-1.5">
             <span className="mono text-[10px] uppercase tracking-[0.12em] text-muted">Output</span>
             <div className="flex items-center gap-2">
               <span className="mono text-[10px] text-muted">
@@ -140,13 +144,13 @@ export default function CodeBlock({
               </button>
             </div>
           </div>
-          <div className="max-h-[240px] space-y-0.5 scrollbar-auto-hide overflow-y-auto px-3 pb-2 pt-1">
+          <div className="max-h-[240px] space-y-0.5 scrollbar-auto-hide overflow-y-auto pb-2 pt-1">
             {output.lines.map(function (line, index) {
               const tone =
                 line.kind === "error"
                   ? "text-danger"
                   : line.kind === "warn"
-                    ? "text-accent"
+                    ? "text-paper/70"
                     : line.kind === "result"
                       ? "text-muted"
                       : "text-paper/85";

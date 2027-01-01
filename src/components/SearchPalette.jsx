@@ -4,6 +4,7 @@ import { LESSONS } from "../data/lessons.js";
 import { PROJECT_STEPS } from "../data/project.js";
 import { Kbd } from "./Kbd.jsx";
 import Icon from "./Icon.jsx";
+import { claimModal, trapTabKey } from "../lib/modalOwnership.js";
 
 const PAGES = [
   { type: "page", label: "Overview", title: "Course overview", sub: "Purpose, rule #0 and the course map", path: "/" },
@@ -95,6 +96,9 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef(null);
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const index = useMemo(buildIndex, []);
 
   useEffect(
@@ -114,11 +118,31 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
 
   useEffect(
     function () {
-      if (!open) return;
+      if (!open) return undefined;
       const previous = document.body.style.overflow;
       document.body.style.overflow = "hidden";
+      const releaseModal = claimModal("search");
+      const previouslyFocused = document.activeElement;
+      function onKey(event) {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onCloseRef.current();
+        } else {
+          trapTabKey(event, dialogRef.current, document.activeElement);
+        }
+      }
+      window.addEventListener("keydown", onKey);
       return function () {
         document.body.style.overflow = previous;
+        releaseModal();
+        window.removeEventListener("keydown", onKey);
+        if (
+          previouslyFocused &&
+          previouslyFocused.focus &&
+          document.contains(previouslyFocused)
+        ) {
+          previouslyFocused.focus();
+        }
       };
     },
     [open]
@@ -157,11 +181,6 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
   }
 
   function onKeyDown(event) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-      return;
-    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActive(function (value) {
@@ -183,15 +202,26 @@ export default function SearchPalette({ open, onClose, onNavigate }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Search the course">
+    <div
+      ref={dialogRef}
+      className="fixed inset-0 z-[60]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search the course"
+      style={{
+        paddingLeft: "calc(0.75rem + env(safe-area-inset-left, 0px))",
+        paddingRight: "calc(0.75rem + env(safe-area-inset-right, 0px))",
+      }}
+    >
       <button
         type="button"
         tabIndex={-1}
-        aria-label="Close search"
+        aria-hidden="true"
         onClick={onClose}
         className="absolute inset-0 bg-ink/85 backdrop-blur-sm"
       />
-      <div className="relative mx-auto mt-[8vh] w-[min(660px,calc(100%-1.5rem))] overflow-hidden rounded-card border border-line bg-card shadow-2xl">
+      <div className="relative mx-auto w-full max-w-[660px] overflow-hidden rounded-card border border-line bg-card shadow-2xl"
+        style={{ marginTop: "calc(8vh + env(safe-area-inset-top, 0px))" }}>
         <div className="flex items-center gap-2 border-b border-line px-4">
           <Icon name="search" size={16} className="shrink-0 text-muted" />
           <input
