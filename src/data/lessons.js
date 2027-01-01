@@ -925,7 +925,7 @@ console.log(typeof plainObjectCopy); // -> object, callability did not make the 
       },
       {
         heading: "State can live on the function object",
-        text: "A function's properties persist between calls, which makes the function itself a place for state. The classic counter: increment fn.count on every call. Any code that can reach the function can also read, and overwrite, that state, because it is an ordinary property.",
+        text: "A function's properties persist between calls, which makes the function itself a place for state. The classic counter increments counter.count on every call. It writes counter, the function's own name, not this: counter always points at this function object, while this is supplied by how the function is called, so a plain nextCount() call would not make this the counter. Lesson 4 teaches how this is chosen. Any code that can reach the function can also read, and overwrite, that state, because it is an ordinary property.",
         purpose: "Watch a count climb across calls, and survive an outside overwrite.",
         code: `function makeCounter() {
   function counter() {
