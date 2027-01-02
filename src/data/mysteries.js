@@ -30,7 +30,7 @@ export const MYSTERIES = {
     why: "this is decided by the call site, not by where the function was defined or stored. checkThisUser() has no object before the dot, so that call does not supply user as this.",
   },
   5: {
-    q: "bark was never written onto rex. Why can rex.bark() work?",
+    q: "What does rex.bark() print?",
     code: `function Dog(name) { this.name = name; }\nDog.prototype.bark = function () { return this.name; };\nvar rex = new Dog("Rex");\nconsole.log(rex.bark());`,
     options: ["new copies every prototype method into rex", "Property lookup follows rex's prototype link and finds bark there", "Dog and rex are the same object", "bark is a built-in method of every object"],
     answer: 1,
@@ -58,14 +58,14 @@ export const MYSTERIES = {
     why: "Spread builds a new array shell and copies element references into it. The nested object is still one shared branch.",
   },
   9: {
-    q: "The same assignment worked in sloppy mode. What changes under strict mode?",
+    q: "What happens when this strict-mode code runs?",
     code: `"use strict";\nmissingName = 1;`,
     options: ["It creates a global more safely", "It throws a ReferenceError", "It declares missingName with var", "It silently does nothing"],
     answer: 1,
     why: "Strict mode closes the implicit-global path. Assignment to a name that exists nowhere becomes a loud ReferenceError.",
   },
   10: {
-    q: "The timer delay is zero. Why does sync still print first?",
+    q: "What order do the two logs print in?",
     code: `setTimeout(function () { console.log("timer"); }, 0);\nconsole.log("sync");`,
     options: ["sync, timer, the callback waits for the current stack to empty", "timer, sync, zero means immediate", "Only sync, zero cancels the timer", "The order is random"],
     answer: 0,
@@ -79,7 +79,7 @@ export const MYSTERIES = {
     why: "throw can throw any value. Error objects carry name (a string naming the type), message (the detail text) and stack (text listing the call frames where the error was created, in engines that provide it), but catch itself simply receives whatever was thrown.",
   },
   12: {
-    q: "resolve() has already run. Why does callback still print after sync?",
+    q: "What order do the two logs print in?",
     code: `var savedResolve;\nvar promise = new Promise(function (resolve) {\n  savedResolve = resolve;\n});\npromise.then(function () { console.log("callback"); });\nsavedResolve("done");\nconsole.log("sync");`,
     options: ["callback, sync, resolve runs reactions immediately", "sync, callback, reactions are queued as microtasks", "Only sync, then was registered too early", "The order depends on the browser"],
     answer: 1,
@@ -93,7 +93,7 @@ export const MYSTERIES = {
     why: "An async function returns a promise. At await, the remaining lines are stored as a reaction and the caller keeps running.",
   },
   14: {
-    q: "The generator body contains a log. Why is start printed first?",
+    q: "What order do the two logs print in?",
     code: `function* demo() {\n  console.log("body");\n  yield 1;\n}\nvar iterator = demo();\nconsole.log("start");\niterator.next();`,
     options: ["body, start, calling demo runs its body", "start, body, demo() only creates the iterator", "Only start, next cannot enter the body", "Only body"],
     answer: 1,
@@ -107,7 +107,7 @@ export const MYSTERIES = {
     why: "on stores listener references in the ready list. off rebuilds that list without the exact firstListener reference, so emit calls only secondListener. once later automates this same removal.",
   },
   16: {
-    q: "A shallow copy has a new outer object. Why does the nested value still change?",
+    q: "What does console.log(original.branch.count) print?",
     code: `var original = { branch: { count: 1 } };\nvar copied = { ...original };\ncopied.branch.count = 2;\nconsole.log(original.branch.count);`,
     options: ["1, spread copies nested objects too", "2, only the outer shell is new; branch is shared", "undefined", "It throws because branch is nested"],
     answer: 1,
