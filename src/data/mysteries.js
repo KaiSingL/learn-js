@@ -30,9 +30,9 @@ export const MYSTERIES = {
     why: "this is decided by the call site, not by where the function was defined or stored. checkThisUser() has no object before the dot, so that call does not supply user as this.",
   },
   5: {
-    q: "What does rex.bark() print?",
+    q: "What does console.log(rex.bark()) print?",
     code: `function Dog(name) { this.name = name; }\nDog.prototype.bark = function () { return this.name; };\nvar rex = new Dog("Rex");\nconsole.log(rex.bark());`,
-    options: ["new copies every prototype method into rex", "Property lookup follows rex's prototype link and finds bark there", "Dog and rex are the same object", "bark is a built-in method of every object"],
+    options: ["Rex, new copies every prototype method into rex", "Rex, property lookup follows rex's prototype link and finds bark there", "undefined, bark was never written onto rex", "It throws, bark is not a method of rex"],
     answer: 1,
     why: "rex owns name, not bark. Lookup misses on rex, follows the prototype link, and finds the one shared bark function.",
   },

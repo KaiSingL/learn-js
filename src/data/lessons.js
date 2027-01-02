@@ -1273,7 +1273,7 @@ console.log(speaker.speak("hi")); // -> Nova: hi, the original is untouched`,
       },
       {
         heading: "var self = this keeps the call site's this",
-        text: "An inner function called on its own does not inherit the outer call's this, the call site decides, and a plain call supplies none. The fix is to capture this in an ordinary variable while it is still correct, and use that variable inside.",
+        text: "An inner function called on its own does not inherit the outer call's this, the call site decides, and a plain call supplies none. The fix is to capture this in an ordinary variable while it is still correct, and use that variable inside. In this example counter.count would also work, because the outer counter binding is reachable, but that hard-codes one object; self keeps whichever object this call supplied, so the same bump still works if another counter borrows it.",
         purpose: "Watch a detached inner call keep writing on the object thanks to self.",
         code: `var counter = {
   count: 0,
