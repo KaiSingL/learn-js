@@ -79,7 +79,14 @@ describe("graph migration v1 to v2", () => {
     // recorded extra equality uses, so its edge count grew past v1's.
     // Batch C splits added node entries for new split parts and dropped
     // one stale try/catch entry that sat on the L15 import/export concept.
-    expect(counts(GRAPH)).toEqual({ nodes: 101, edges: 14, newNames: 153, overrides: 16 });
+    // Batch B added ten backed gloss records (parameter/argument, method,
+    // Dog.prototype, try/catch, error.name, ||, Array.prototype, settled,
+    // resolve/reject mapping, ISO string) with no new nodes or edges.
+    // Batch C added nine backed gloss records (falsy/truthiness, &&,
+    // single-threaded, frame, task queue, macrotask, factory, well-known
+    // key, own enumerable object spread) and renamed the Error and splice
+    // records to match the glosses their concept text now gives.
+    expect(counts(GRAPH)).toEqual({ nodes: 101, edges: 14, newNames: 172, overrides: 16 });
     expect(Object.keys(GRAPH.teaching.lessons).length).toBe(16);
     // The stale L13:4 entry was dropped by the warning-fix remap.
     expect(GRAPH.nodes["L13:4"]).toBeUndefined();

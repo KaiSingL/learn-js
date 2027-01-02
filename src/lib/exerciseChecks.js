@@ -158,17 +158,18 @@ __checkTest("the built-in higher-order methods are not called", function () {
 `,
   9: `
 __checkTest("safeSet returns the assigned value", function () {
-  __checkEqual(safeSet("target", 42), 42, "returned value");
-  __checkEqual(safeSet("other", "ok"), "ok", "second value");
+  __checkEqual(safeSet(42), 42, "returned value");
+  __checkEqual(safeSet("ok"), "ok", "second value");
 });
 __checkTest("the demo assigns the returned value to a declared variable", function () {
   var shown = typeof target !== "undefined" ? target : typeof result !== "undefined" ? result : undefined;
   __checkEqual(shown, 42, "demo value");
 });
-__checkTest("safeSet does not create an accidental global", function () {
-  delete globalThis.__learnJsAccidental;
-  safeSet("__learnJsAccidental", 99);
-  __checkEqual(globalThis.__learnJsAccidental, undefined, "global property");
+__checkTest("the undeclared assignment really throws and creates no global", function () {
+  __checkAssert(/undeclaredTargetAttempt\\s*=/.test(__checkCodeOnly), "no assignment to undeclaredTargetAttempt was found");
+  delete globalThis.undeclaredTargetAttempt;
+  __checkEqual(attemptUndeclaredAssignment(), "ReferenceError", "caught error name");
+  __checkEqual(globalThis.undeclaredTargetAttempt, undefined, "global property");
 });
 __checkTest("strict mode is switched on", function () {
   __checkAssert(/['"]use strict['"]/.test(__checkSource), "'use strict' was not found");

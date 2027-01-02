@@ -153,7 +153,7 @@ console.log(oldCount, newCount, limit, box.count);
       },
       {
         heading: "typeof reads the type: with one famous bug",
-        text: "typeof is the built-in way to ask what kind of value a name holds. It answers correctly for every primitive, but it has one bug from 1995 that cannot be fixed without breaking the web: typeof null returns \"object\".",
+        text: "typeof is the built-in way to ask what kind of value a name holds. undefined, shown below, is the value of a declared name not assigned yet; the next concept separates it from null. typeof answers correctly for every primitive, but it has one bug from 1995 that cannot be fixed without breaking the web: typeof null returns \"object\".",
         purpose: "Watch typeof answer for every primitive, and lie about null.",
         code: `console.log(typeof 5);         // -> number
 console.log(typeof "hello");   // -> string
@@ -171,7 +171,7 @@ console.log(typeof null);      // -> object, the bug. null is not an object`,
       },
       {
         heading: "undefined and null are two kinds of nothing",
-        text: "undefined means \"never assigned\", a declared name with no value yet. null means \"intentionally empty\", a value you set on purpose. They are different values, so check each with ===, never with truthiness: 0, \"\" and false are real values too.",
+        text: "undefined means \"never assigned\", a declared name with no value yet. null means \"intentionally empty\", a value you set on purpose. One vocabulary pair before the exercise spends it: six values count as false in an if test, false, 0, the empty string, null, undefined and NaN; those are the falsy values. Every other value is truthy, and truthiness is that yes-or-no reading. They are different values, so check each with ===, never with truthiness alone: 0, \"\" and false are real values too.",
         purpose: "Watch the explicit === checks separate the two kinds of nothing.",
         code: `var missing;
 if (missing === undefined) {
@@ -287,7 +287,7 @@ console.log(leaked === globalThis.leaked); // -> true, leaked is a global proper
       },
       {
         heading: "One global object, three names",
-        text: "The object is always the same, only the name changes with where the code runs. globalThis is the ECMAScript standard and exists in every runtime: browsers, Node.js, workers. window is the browser's name for it; global is Node's name. Each per-runtime name exists only in its own home, window in Node is undefined, and so is global in a browser. Make globalThis your default and the other two stop being surprises: when you meet them in someone else's code, they are just local names for the object you already know.",
+        text: "The object is always the same, only the name changes with where the code runs. globalThis is the ECMAScript standard and exists in every runtime: browsers, Node.js, workers. window is the browser page's name for it, self is the worker name from the earlier concept, and global is Node's name. Each per-runtime name exists only in its own home, window in Node is undefined, and so is global in a browser. Make globalThis your default and the other two stop being surprises: when you meet them in someone else's code, they are just local names for the object you already know.",
         purpose: "Watch the same object answer to globalThis, and window and global stay undefined outside their homes.",
         code: `score = 10;
 
@@ -475,9 +475,9 @@ console.log(describe("hi")); // -> string`,
     tier: 1,
     sugarReplaces: "const and per-iteration let bindings",
     intro:
-      "A binding lives inside the function that declares it, and it exists from the moment the function starts, not from the line where it is written. Only functions create that home; blocks do nothing for var. let draws the same boundary around any block and punishes reads that come too early.",
+      "A binding lives inside the function that declares it, and it exists from the moment the function starts, not from the line where it is written. For var, only functions create that home; blocks do nothing. let draws the same boundary around any block and punishes reads that come too early.",
     sugarPreview: {
-      text: "In everyday code const holds the collection while for (let i ...) gives each callback its own i to remember, and the lesson below takes apart scope, hoisting and the TDZ underneath.",
+      text: "In everyday code const holds the collection while for (let i ...) gives each callback, a stored function called later, its own i to remember. Two spellings to read in the code: scheduledIndex++ adds 1, the short form of scheduledIndex = scheduledIndex + 1, and () => scheduledIndex is an arrow function, the short function spelling lesson 3 maps, here returning scheduledIndex. The lesson below takes apart scope, hoisting and the TDZ underneath.",
       code: `const callbacksToRunLater = [];
 for (let scheduledIndex = 0; scheduledIndex < 3; scheduledIndex++) {
   callbacksToRunLater[scheduledIndex] = () => scheduledIndex;
@@ -605,7 +605,7 @@ console.log(callbacks[0](), callbacks[1](), callbacks[2]()); // -> 0 1 2`,
           { sugar: "for (let i = 0; i < limit; i++)", real: "an IIFE per iteration capturing its own copy of i" },
           { sugar: "const callbacks = [];", real: "var callbacks = []; with reassignment of the binding forbidden" },
         ],
-        text: "const is let with the re-pointing removed: same block scope, same TDZ, but the binding cannot be assigned again. And for (let i = 0; ...) gives every iteration its own i binding automatically, the fresh-binding-per-iteration the IIFE built by hand earlier in this lesson. When a loop with let prints 0 1 2 from callbacks, that is the IIFE capture, spelled into the loop.",
+        text: "const is let with the re-pointing removed: same block scope, same TDZ, but the binding cannot be assigned again. And for (let i = 0; ...) gives every iteration its own i binding automatically, the fresh-binding-per-iteration the IIFE built by hand earlier in this lesson. i++ is i = i + 1 and () => i is the arrow spelling from Sugar first. When a loop with let prints 0 1 2 from callbacks, that is the IIFE capture, spelled into the loop.",
         purpose: "Watch the IIFE capture do by hand what for (let i) does automatically.",
         codeSugar: `const limit = 3;
 const callbacks = [];
@@ -750,13 +750,13 @@ console.log(typeof a.count); // -> undefined`,
     ],
     checklist: [
       "Remember var hoists as undefined",
-      "Only functions create a new scope",
+      "Only functions create a new scope for var; let and const are block-scoped",
       "Use an IIFE to capture a loop value",
       "let throws in the temporal dead zone before its line",
       "Closures keep live bindings, not copies",
     ],
     realTalk:
-      "Hoisting is not the engine moving your code around. It is the environment record creating every var binding at function entry, before the first line runs. let does not hoist in the same way, it stays in the TDZ until its line executes.",
+      "Hoisting is not the engine moving your code around. At function entry the engine creates every var binding in the scope's binding list, called the environment record, before the first line runs. let does not hoist in the same way, it stays in the TDZ until its line executes.",
     quiz: [
       {
         q: "What is a hoisted var before its assignment?",
@@ -856,8 +856,8 @@ console.log(greetCustomer()); // -> hi friend`,
     concepts: [
       {
         heading: "A function is a callable object",
-        text: "typeof answers \"function\" for functions, a special case for callable objects. Being an object means a function can carry properties. Some properties are built in: when the engine creates a function, it gives that function object its own length property, counting the parameters declared before the first default or rest parameter. A property nobody created still reads as undefined; length already has a value because the engine created it at function birth, before any call.",
-        purpose: "Watch a built-in property exist before the call, while a missing property reads as undefined.",
+        text: "Two words first: a parameter is a name declared in a function definition, and an argument is a value passed in a call. In function add(a, b), a and b are parameters; in add(2, 3), 2 and 3 are arguments filling them. typeof answers \"function\" for callable objects, and being an object means a function can carry properties. Some are built in: at function birth the engine gives it a length property counting parameters declared before the first default or rest parameter. A property nobody created reads as undefined.",
+        purpose: "Watch parameters a and b receive arguments 2 and 3, and a built-in property exist before the call.",
         code: `function add(a, b) {
   return a + b;
 }
@@ -865,14 +865,15 @@ console.log(greetCustomer()); // -> hi friend`,
 console.log(typeof add); // -> function, callable, and still an object
 console.log(add.length); // -> 2, built in: two declared parameters
 console.log(add.missingProperty); // -> undefined, nobody created this property
+console.log(add(2, 3)); // -> 5, arguments 2 and 3 filled parameters a and b
 
 add.description = "adds two numbers"; // you can attach your own property too
 console.log(add.description); // -> adds two numbers`,
       },
       {
         heading: "arguments holds the actual values passed",
-        text: "Every real function call creates an arguments object holding the values that actually arrived, whether or not they match the parameter list. Extra arguments are not lost, they are right there. Do not mix up the two lengths: arguments.length counts values received in this call; the function object's built-in length, from the previous concept, counts parameters declared when the function was defined.",
-        purpose: "Watch a function read more values than it declared parameters for.",
+        text: "Every real function call creates an arguments object holding the argument values that actually arrived, whether or not they match the parameter list. joinArguments declares zero parameters, yet the call below passes three arguments, and the extra arguments are not lost: they are right there in arguments. Do not mix up the two lengths: arguments.length counts argument values received in this call; the function object's built-in length, from the previous concept, counts parameters declared when the function was defined.",
+        purpose: "Watch zero declared parameters receive three passed arguments through arguments.",
         code: `function joinArguments() {
   var joinedText = "";
   for (var i = 0; i < arguments.length; i = i + 1) {
@@ -886,7 +887,7 @@ console.log(joinArguments.length); // -> 0, built in: zero declared parameters`,
       },
       {
         heading: "arguments is array-like, not an Array",
-        text: "arguments has length and numeric indexes, which makes it array-like, but it is not an Array, so none of the array methods hang off it. The conversion this lesson needs is an ordinary loop: allocate a new array and append each indexed value from arguments.",
+        text: "One more word before it is spent: a method is a function stored as a property of an object, normally called through that object, as in speaker.speak(). Array methods such as push and map (lesson 8) are functions stored on one shared object every array looks to; lesson 8 names that object. arguments has length and numeric indexes, which makes it array-like, but it is not an Array and does not look to that shared object, so none of the array methods hang off it. The conversion this lesson needs is an ordinary loop: allocate a new array and append each indexed value from arguments.",
         purpose: "Watch a loop collect arguments into a true array.",
         code: `function argumentsToArray() {
   var collectedArray = [];
@@ -902,7 +903,7 @@ console.log(collectedArray[1]); // -> y, a real array, not just array-like`,
       },
       {
         heading: "Callability is not a property",
-        text: "Two words say which properties a copy takes: own means directly on add itself, and enumerable is a true/false flag on a property meaning it is included when properties are listed or copied, so assignment-created description is enumerable while engine-created length and name are non-enumerable (lesson 6 teaches property flags in full). Object.assign(target, source) is a built-in copy tool that copies the source object's own enumerable properties into the target and returns the target, so Object.assign({}, add) starts from a new plain object and description travels while length and name stay behind. Callability is not a property at all: it is an internal engine trait created at function birth, so the copy holds the travelled properties, typeof still says object, and calling the copy throws a TypeError.",
+        text: "Which properties does a copy take? own means directly on add itself, and enumerable is a true/false flag for inclusion when properties are listed or copied. So assignment-created description is enumerable, while engine-created length and name are non-enumerable; name holds the function's name, and lesson 6 teaches property flags in full. Object.assign(target, source) is a built-in copy tool that copies the source object's own enumerable properties into the target and returns the target, so description travels, length and name stay behind. Callability is not a property but an internal trait, so typeof the copy says object and calling it throws a TypeError.",
         purpose: "Watch description travel into the new plain object, while length, name and callability stay behind.",
         code: `function add(a, b) {
   return a + b;
@@ -1182,7 +1183,7 @@ console.log(toArray("a", "b").length); // -> 2`,
     title: "this, call, apply, bind",
     goal: "See that this is decided by the call site, then control it explicitly.",
     tier: 0,
-    sugarReplaces: "arrow functions capturing lexical this",
+    sugarReplaces: "arrow functions keeping the surrounding this",
     intro:
       "A real function does not own this, every call supplies it. The object before the dot, call, apply or bind: four ways to set it, each with a different way of passing the rest of the arguments. And when a nested call would lose the right this, an ordinary variable holds onto it. None of these are new syntax: call, apply and bind come with every function, found on one shared object rather than written onto each one.",
     sugarPreview: {
@@ -1201,7 +1202,7 @@ counterToIncrement.scheduleIncrement();`,
     concepts: [
       {
         heading: "this is decided by the call site",
-        text: "A real function does not own its this. Every call carries a this with it: the object before the dot becomes this; calling the function on its own leaves this without a home (undefined in strict mode). Same function, different call sites, different this.",
+        text: "A real function does not own its this. Every call carries a this with it: the object before the dot becomes this; calling the function on its own leaves this without a home (undefined in strict mode). greet below is a method in lesson 3's sense, a function stored as a property of speaker, so speaker.greet() supplies speaker. Same function, different call sites, different this.",
         purpose: "Watch one function answer with two different verdicts, depending on how it was called.",
         code: `function isThisSpeaker() {
   return this === speaker; // in strict mode a plain call makes this undefined
@@ -1228,7 +1229,7 @@ console.log(greet.call(kai, "Hey"));    // -> Hey Kai`,
       },
       {
         heading: "apply sets this and takes the arguments as an array",
-        text: "apply is call with a different signature: this first, then an array-like of arguments. Same result, different packing, exactly what you need when the arguments are already collected in an array or in arguments itself.",
+        text: "apply is call with a different signature, a different shape and order of arguments it expects: this first, then an array-like of arguments. Same result, different packing, exactly what you need when the arguments are already collected in an array or in arguments itself.",
         purpose: "Watch the same call run through apply with its arguments packed in an array.",
         code: `function greet(greeting, punctuation) {
   return greeting + " " + this.name + punctuation;
@@ -1256,7 +1257,7 @@ console.log(typeof greetAlex);   // -> function, a new function, not a result`,
       },
       {
         heading: "Borrowing a method with call",
-        text: "A method is just a function stored on an object, any object with a matching shape can lend itself as this. call lets a different object run someone else's method without copying the code.",
+        text: "Recall lesson 3: a method is just a function stored as a property of an object. Borrowing one means a different object lends itself as this while that same function runs: call lets borrower run speaker's speak method without copying the code or the function onto borrower.",
         purpose: "Watch borrower borrow a speaker's method, no copying, just call.",
         code: `var speaker = {
   name: "Nova",
@@ -1300,7 +1301,7 @@ console.log(counter.count); // -> 2, self carried this through the plain calls`,
         sugarMap: [
           { sugar: "const incrementCount = () => { this.count = this.count + 1; };", real: "var self = this; then a plain function reading self.count" },
         ],
-        text: "An arrow function has no this of its own, so this inside it means the this of the code around it, the capture var self = this did by hand. When you meet () => { this.count = this.count + 1; } inside a method, read it as the self version below: the inner call cannot lose the object, because the arrow never asked the call site for a this.",
+        text: "An arrow function has no this of its own, so this inside it means the this of the code around it, the capture var self = this did by hand. That surrounding-code capture is called lexical this: lexical means taken from where the code is written, not from the call. When you meet () => { this.count = this.count + 1; } inside a method, read it as the self version below: the inner call cannot lose the object, because the arrow never asked the call site for a this.",
         purpose: "Watch the self capture do by hand what the arrow above does automatically.",
         codeSugar: `const counter = {
   count: 0,
@@ -1503,18 +1504,20 @@ console.log(studentToGreet instanceof Person); // -> true`,
     concepts: [
       {
         heading: "new builds the object in four steps",
-        text: "new Dog(\"Rex\") does four things in order: it creates a fresh object, links it to Dog.prototype, calls Dog once with this set to that object, and, unless the constructor returns an object of its own, in which case that returned object is what new hands back, hands the fresh object back. Everything the constructor writes on this lands on the fresh object.",
-        purpose: "Watch the constructor's this become the returned instance.",
+        text: "First, Dog.prototype: when the engine creates Dog, it automatically gives Dog its own prototype property whose value is an object. That object is not an instance and is not copied into one. new Dog(\"Rex\") then creates a fresh object, links it to Dog.prototype (its internal prototype link points at that object), calls Dog with this set to the fresh object, and hands the fresh object back, unless the constructor returns an object of its own. The link is not a property named prototype on rex, so rex.prototype reads as undefined. The next concept puts shared methods on Dog.prototype.",
+        purpose: "Watch Dog.prototype exist as the constructor's own object property, distinct from rex and from any rex.prototype property.",
         code: `function Dog(name) {
   // new made the object and set this to it:
   this.name = name;
   this.tricks = [];
 }
 
+console.log(typeof Dog.prototype); // -> object, created with Dog
 var rex = new Dog("Rex");
 console.log(rex.name);   // -> Rex
 console.log(rex.tricks); // -> [], the constructor built this one
-console.log(typeof rex); // -> object`,
+console.log(typeof rex); // -> object
+console.log(rex.prototype); // -> undefined, link is not a property`,
         check: {
           q: "What does new Dog(\"Rex\") do before running the constructor body?",
           options: ["Creates an empty object linked to Dog.prototype and sets this to it","Copies Dog.prototype onto the new object","Calls Dog once to warm it up","Creates a string with the name"],
@@ -1524,7 +1527,7 @@ console.log(typeof rex); // -> object`,
       },
       {
         heading: "Prototype methods are shared, not copied",
-        text: "This sharing should already feel familiar: lesson 4 found call, apply and bind worked without anyone writing them onto each function, they were found on a shared object every function looks to. That shared object has a name, the prototype, and from this lesson on the mechanism is yours to use: a method assigned to Dog.prototype exists once. Instances do not own it, reaching rex.bark walks the prototype link and finds it on the prototype. hasOwnProperty makes the split visible: name is on rex, bark is not.",
+        text: "This sharing should already feel familiar: lesson 4 found call, apply and bind worked without anyone writing them onto each function, they were found on a shared object every function looks to. That shared object has a name, the prototype, and from this lesson on the mechanism is yours to use: a method assigned to Dog.prototype exists once. Instances do not own it, reaching rex.bark walks the prototype link and finds it on the prototype. hasOwnProperty asks whether a property is the object's own: name is on rex itself, bark is not, it is inherited through the link. That makes the split visible.",
         purpose: "Watch the instance own its data but borrow its method.",
         code: `function Dog(name) {
   this.name = name;
@@ -1754,7 +1757,7 @@ console.log(s instanceof Person); // -> true`,
       "Restore constructor after replacing the prototype",
     ],
     realTalk:
-      "Log any class instance and open its [[Prototype]]. A class builds a constructor function and prototype wiring like this lesson, with extra rules around calling without new, enumerability, statics and super. The manual version shows the main wiring, not every class behaviour.",
+      "Log any class instance and open its [[Prototype]], the console label for its internal prototype link, not a property named prototype. A class builds a constructor function and prototype wiring like this lesson, with extra rules around calling without new, enumerable flags, constructor-side methods and super. The manual version shows the main wiring, not every class behaviour.",
     quiz: [
       {
         q: "What does new Dog(\"Rex\") create first?",
@@ -1810,9 +1813,9 @@ console.log(s instanceof Person); // -> true`,
     tier: 1,
     sugarReplaces: "plain assignment and get/set syntax",
     intro:
-      "Writing obj.age = 21 defines a property with three flags silently set to true. Object.defineProperty is the long form that makes those flags explicit, and every flag you leave out defaults to false. The flags decide who can write, list, or delete the property; accessors swap value for a get/set pair.",
+      "When obj.age = 21 creates a new own data property, it defines that property with three flags silently set to true. Assignment to an existing property, or through an inherited setter, follows a different path, named at the end of the lesson. Object.defineProperty is the long form that makes those flags explicit, and every flag you leave out defaults to false. The flags decide who can write, list, or delete the property; accessors swap value for a get/set pair.",
     sugarPreview: {
-      text: "In everyday code plain assignment stores a property while get and set syntax runs code on read and write, and the lesson below takes apart the descriptors behind both.",
+      text: "In everyday code plain assignment creating a new own data property stores it with every flag true, while get and set syntax runs code on read and write, and the lesson below takes apart the descriptors behind both.",
       code: `const accountToUpdate = {
   balanceInDollars: 100,
   get balanceInCents() { return this.balanceInDollars * 100; },
@@ -1825,7 +1828,7 @@ console.log(accountToUpdate.balanceInCents); // -> 250, get ran`,
     concepts: [
       {
         heading: "A newly assigned property gets every flag true",
-        text: "obj.age = 21 does more than store a value: it defines the property with writable, enumerable and configurable all true. The long form makes those choices explicit, the descriptor shows what assignment silently picked.",
+        text: "When obj.age = 21 creates a new own data property, it does more than store a value: it defines the property with writable (can be assigned), enumerable (listed or copied) and configurable (can be deleted or redefined) all true. A descriptor is the object describing those choices; Object.getOwnPropertyDescriptor returns that descriptor for a named own property, showing what assignment silently picked. The long form makes those choices explicit.",
         purpose: "Watch the descriptor that the short assignment form created.",
         code: `var person = { name: "Lydia" };
 person.age = 21;
@@ -1837,7 +1840,7 @@ console.log(descriptor.configurable); // -> true`,
       },
       {
         heading: "Missing flags default to false on a new property",
-        text: "defineProperty with only a value leaves every flag false. The property exists and reads fine, but it cannot be written, it hides from Object.keys and for-in, and it cannot be deleted or redefined. Object.keys(person) returns an array of the enumerable own property names; Concept 4 gives that rule in full.",
+        text: "defineProperty with only a value leaves every flag false. The property exists and reads fine, but it cannot be written, it hides from Object.keys and for-in, a loop over keys, and it cannot be deleted or redefined. Object.keys(person) returns an array of the enumerable own property names; Concept 4 gives that rule in full.",
         purpose: "Watch a defined property exist, read, and stay invisible to Object.keys, the list of enumerable own names.",
         code: `var person = { name: "Lydia" };
 Object.defineProperty(person, "age", { value: 21 });
@@ -1881,8 +1884,8 @@ console.log(mixedVisibilityObject.c); // -> 3, still there when read directly`,
       },
       {
         heading: "configurable: false prevents deletion and redefinition",
-        text: "Configurable is the flag that controls whether a property can be deleted or have its descriptor changed. With configurable: false, delete leaves the property in place and a later defineProperty cannot turn it into a different kind of property.",
-        purpose: "Watch delete and redefinition both fail on a non-configurable property.",
+        text: "Configurable controls whether a property can be deleted or its descriptor changed. With configurable: false, delete leaves it in place and defineProperty cannot redefine it. Showing that refusal needs one seeded tool, taught in full in lesson 11: in try { risky lines } catch (error) { recovery lines }, if a try line throws, the rest of the try block is skipped and catch runs with the thrown error bound to error; if nothing throws, catch is skipped. error.name is a string naming the error type, here \"TypeError\". Here try/catch only lets the refusal print instead of stopping the snippet.",
+        purpose: "Watch delete fail, then try/catch catch the redefinition error and print its error.name.",
         code: `var config = {};
 Object.defineProperty(config, "version", {
   value: 2,
@@ -2031,11 +2034,11 @@ console.log(config.version); // -> 2`,
       "Remember missing flags default to false",
       "Use Object.getOwnPropertyDescriptor to inspect",
       "Object.keys only lists enumerable own properties",
-      "Normal assignment is sugar for all three flags true",
+      "Assignment creating a new own data property is sugar for all three flags true",
       "Accessors use get and set instead of value and writable",
     ],
     realTalk:
-      "obj.age = 21 is not magic. It is Object.defineProperty(obj, \"age\", { value: 21, writable: true, enumerable: true, configurable: true }) written in short form. The long form is what gives you control, and the default for every missing flag is false.",
+      "When obj.age = 21 creates a new own data property, it is not magic: it matches Object.defineProperty(obj, \"age\", { value: 21, writable: true, enumerable: true, configurable: true }) written in short form. Assignment to an existing property, or through an inherited setter, can differ. The long form is what gives you control, and the default for every missing flag is false.",
     quiz: [
       {
         q: "What does Object.keys return for a property defined with enumerable: false?",
@@ -2102,7 +2105,7 @@ console.log(Number(enteredCodeAsText) === 42); // -> true, converted first`,
     concepts: [
       {
         heading: "== coerces, === does not",
-        text: "== converts the operands to a common type before comparing; === compares type and value with no conversion. Same pair of values, opposite answers, which is why this course writes === everywhere and reaches for == only deliberately.",
+        text: "== converts the operands to a common type before comparing; ===, strict equality, compares type and value with no conversion. Same pair of values, opposite answers, which is why this course writes === everywhere and reaches for == only deliberately.",
         purpose: "Watch one pair split into two answers by the operator alone.",
         code: `var numberFive = 5;
 var stringFive = "5";
@@ -2114,9 +2117,9 @@ console.log(null == undefined); // -> true, the one special pair
 console.log(null === undefined); // -> false`,
       },
       {
-        heading: "ToPrimitive: valueOf first for +, toString first for strings",
-        text: "When an object meets + or a string context, the engine converts it to a primitive first, that is ToPrimitive. With a numeric hint (like +) it calls valueOf first; with a string hint (like String()) it calls toString first. An object controls its own conversion by defining these. Arrays use their joining toString, so [] becomes the empty string and [1, 2] becomes \"1,2\".",
-        purpose: "Watch one wallet answer three ways, depending on the hint.",
+        heading: "ToPrimitive: the hint chooses valueOf or toString first",
+        text: "When an object meets + or a string context, the engine converts it to a primitive first: ToPrimitive. valueOf returns a primitive value for the object, toString returns its string form, and String(value) converts a value to a string. The hint says which kind of primitive it would prefer. A number hint, from wallet - 0, tries valueOf first. A string hint, from String(wallet), tries toString first. A default hint is what + gives, and for an ordinary object like wallet it tries valueOf first, the same order as number, so wallet + \"\" gives \"2\", not \"2 dollars\". Defining both methods controls the conversion; arrays join, so [1, 2] becomes \"1,2\".",
+        purpose: "Watch one wallet answer by hint: number and default try valueOf first, string tries toString first.",
         code: `var wallet = {
   dollars: 2,
   valueOf: function () {
@@ -2127,20 +2130,27 @@ console.log(null === undefined); // -> false`,
   }
 };
 
-console.log(wallet + 1); // -> 3, numeric hint: valueOf ran
-console.log(wallet + ""); // -> 2, valueOf already returned a primitive
-console.log(String(wallet)); // -> 2 dollars, string hint: toString ran`,
+console.log(wallet - 0); // -> 2, number hint: valueOf ran first
+console.log(wallet + 1); // -> 3, default hint from +: valueOf ran first
+console.log(wallet + ""); // -> 2, default hint: valueOf first
+console.log(String(wallet)); // -> 2 dollars, string hint: toString ran first`,
       },
       {
         heading: "Deriving [] == ![] one conversion at a time",
-        text: "Start with truthiness: Boolean(value) asks whether a value is truthy, and an array is an object, so Boolean([]) is true and ![] is false. Number(value) and String(value) make the next conversions explicit. Loose equality then converts false to 0, converts [] through ToPrimitive to the empty string, and converts that empty string to 0. Both sides meet at 0, so [] == ![] is true even though === would refuse every conversion.",
-        purpose: "Watch each side of [] == ![] become 0 before the comparison.",
+        text: "Boolean(value) asks whether a value is truthy, so Boolean([]) is true, an array is an object, and ![] is false. Number and String make the conversions explicit: false becomes 0, [] becomes the empty string through ToPrimitive, and that becomes 0, so [] == ![] is true. That test drives ||, logical OR, needed from lesson 15: left || right returns left when left is truthy, otherwise right, and short-circuits, so the right side is not evaluated when the left is truthy. storedList || [] is the fallback idiom, but 0 and \"\" fall back too. Its partner &&, logical AND, needed in lesson 14: left && right returns left when left is falsy, otherwise right, and short-circuits when the left is falsy.",
+        purpose: "Watch each side of [] == ![] become 0, then || return a fallback only for a falsy left side.",
         code: `console.log(Boolean([])); // -> true, an object is truthy
 console.log(![]); // -> false
 console.log(Number(false)); // -> 0
 console.log(String([])); // -> "", array toString joins zero elements
 console.log(Number("")); // -> 0
-console.log([] == ![]); // -> true, both sides converted to 0`,
+console.log([] == ![]); // -> true, both sides converted to 0
+var storedList; // undefined: no list stored yet
+console.log(storedList || []); // -> [], fallback array
+console.log(0 || "fallback"); // -> fallback, 0 is falsy, so it falls back too
+function fallbackValue() { console.log("fallback ran"); return "fallback"; }
+console.log("kept" || fallbackValue()); // -> kept, never ran
+console.log("" || fallbackValue()); // -> fallback ran, then fallback`,
         check: {
           q: "In [] == ![], what number do both sides become?",
           options: ["0", "1", "NaN", "They stay an array and a boolean"],
@@ -2296,10 +2306,10 @@ console.log(obj2["42"]); // "answer", number keys become strings too`,
       "Property keys become strings or Symbols",
       "[] == ![] is true: ![] is false, [] converts to an empty string then 0, and false converts to 0",
       "A number key like obj[42] is stored as obj[\"42\"]",
-      "ToPrimitive calls valueOf first for +, toString for string contexts",
+      "ToPrimitive takes a hint: number and default (from +) try valueOf first on an ordinary object, string tries toString first",
     ],
     realTalk:
-      "Coercion is not a bug, it is the spec. The bug is forgetting it happens. === removes the guesswork, and knowing that object keys become strings explains why a[b] = 123 never uses b as the key.",
+      "Coercion is not a bug, it follows the spec, the language specification: the written rules every engine implements. The bug is forgetting it happens. === removes the guesswork, and knowing that object keys become strings explains why a[b] = 123 never uses b as the key.",
     quiz: [
       {
         q: "What does 5 == \"5\" return?",
@@ -2326,8 +2336,8 @@ console.log(obj2["42"]); // "answer", number keys become strings too`,
         q: "What does wallet + \"\" return when wallet.valueOf() returns 2?",
         options: ["\"2\"", "\"[object Object]\"", "\"2 dollars\"", "2"],
         answer: 0,
-        why: "The + operator uses the default hint, which tries valueOf first. It returns the primitive 2, so the concatenation gives \"2\".",
-        tests: "ToPrimitive: valueOf first for +, toString first for strings",
+        why: "The + operator gives the default hint, which for an ordinary object like wallet tries valueOf first, the same order as the number hint. valueOf returns the primitive 2, so the concatenation gives \"2\", not the string hint result \"2 dollars\".",
+        tests: "ToPrimitive: the hint chooses valueOf or toString first",
       },
       {
         q: "What is new String(\"\") == new String(\"\")?",
@@ -2374,9 +2384,9 @@ console.log(obj2["42"]); // "answer", number keys become strings too`,
     tier: 0,
     sugarReplaces: ".map .filter .find .reduce, spread [...]",
     intro:
-      "Every array method you have used is a loop plus a callback. Writing the loop by hand shows the allocation, the index, the early exit and the accumulator that the method hides, and appending is just one honest move: arr[arr.length] = value.",
+      "Every array method you have used is a loop plus a callback, a function handed to another function; a method taking a callback like that is called higher-order. Writing the loop by hand shows the allocation, creating a new array in memory, the index, the early exit and the accumulator that the method hides, and appending is just one honest move: arr[arr.length] = value.",
     sugarPreview: {
-      text: "In everyday code map, filter, reduce, find and spread transform arrays without hand-written loops, and the lesson below takes apart the loop inside each one.",
+      text: "In everyday code map, filter, reduce, find and spread transform arrays without hand-written loops. One spelling in the code: condition ? 1 : 0 is the ternary choice, picking 1 when the condition is truthy and 0 when it is falsy. The lesson below takes apart the loop inside each one.",
       code: `const usersToCheck = [{ name: "Ada", isActive: true }, { name: "Grace", isActive: false }, { name: "Edsger", isActive: true }];
 const activeUserNames = usersToCheck.filter((userToCheck) => userToCheck.isActive).map((activeUser) => activeUser.name);
 const firstActiveUser = usersToCheck.find((userToCheck) => userToCheck.isActive);
@@ -2448,8 +2458,8 @@ console.log(originalList[0].count); // -> 2, same branch`,
       },
       {
         heading: "The sugar you'll meet: push appends at length",
-        text: "arr.push(value) is arr[arr.length] = value with the index arithmetic hidden. It writes into the array it is called on, so push on a copy never touches the original array.",
-        purpose: "Watch the length write do the same job push spells shorter.",
+        text: "arr.push(value) is arr[arr.length] = value with the index arithmetic hidden. It writes into the array it is called on, so push on a copy never touches the original array. Where does push itself live? Array is the built-in constructor function for arrays, and Array.prototype is its prototype property, the shared object lesson 3 pointed at and lesson 5 explained: every array links to Array.prototype, and the array methods, push, map, filter and the rest, are stored there once. copy.push therefore misses on copy itself, follows copy's prototype link, and finds push on Array.prototype, which is why a brand-new [] can push before anyone writes anything onto it.",
+        purpose: "Watch the length write do push's job, and push itself live on Array.prototype, not on the copy.",
         codeSugar: `const copy = [5, 12, 8];
 copy.push(99);
 console.log(copy); // -> [5, 12, 8, 99]
@@ -2457,7 +2467,9 @@ console.log(copy.length); // -> 4`,
         code: `var copy = [5, 12, 8];
 copy[copy.length] = 99;
 console.log(copy); // -> [5, 12, 8, 99]
-console.log(copy.length); // -> 4`,
+console.log(copy.length); // -> 4
+console.log(copy.hasOwnProperty("push")); // -> false, not on copy
+console.log(Array.prototype.hasOwnProperty("push")); // -> true, shared`,
         sugarMap: [
           { sugar: "copy.push(99)", real: "copy[copy.length] = 99" },
         ],
@@ -2494,7 +2506,7 @@ console.log(firstNumberOverTen); // -> 12, the element itself`,
       },
       {
         heading: "map is a loop that allocates a new array",
-        text: "map's contract, written by hand: loop over every index, call the function with (value, index, array), and append the result to a new array of the same length. The input is untouched; the allocation is visible because you wrote it.",
+        text: "map's contract, written by hand: loop over every index, call the function with (value, index, array), and append the result to a new array of the same length. The input is untouched; that creation of a new array in memory is the allocation, visible because you wrote it.",
         purpose: "Watch the callback receive value and index, and the input stay unchanged.",
         code: `function map(array, transform) {
   var mappedValues = [];
@@ -2546,7 +2558,7 @@ console.log(total); // -> 10`,
       },
       {
         heading: "Early return is the exit a method hides",
-        text: "A loop can stop the moment it finds what it needs: return from inside. That is how a hand-written indexOf works. map, filter and reduce must visit every index by contract, so among them the early exit is something only your own loop can do.",
+        text: "A loop can stop the moment it finds what it needs: return from inside. That is how a hand-written indexOf, find the position of a value or -1 when absent, works. map, filter and reduce must visit every index by contract, so among them the early exit is something only your own loop can do.",
         purpose: "Watch the loop stop at the first match and return the index.",
         code: `function indexOf(array, valueToFind) {
   for (var i = 0; i < array.length; i = i + 1) {
@@ -2575,7 +2587,7 @@ console.log(taggedNames); // -> ["0:ada", "1:grace", "2:edsger"]`,
         code: `function map(array, transform) {
   var mappedValues = [];
   for (var i = 0; i < array.length; i = i + 1) {
-    mappedValues[mappedValues.length] = transform(array[i]);
+    mappedValues[mappedValues.length] = transform(array[i], i, array);
   }
   return mappedValues;
 }
@@ -2828,11 +2840,11 @@ console.log(indexOf(["a", "b", "c"], "z")); // -> -1`,
     title: "Global Pollution & Strict Mode",
     goal: "See how accidental globals are created, and how \"use strict\" fails fast.",
     tier: 1,
-    sugarReplaces: "automatic strict mode in modules and classes",
+    sugarReplaces: "automatic strict mode in modules",
     intro:
       "In sloppy mode, the default, assigning to a name that was never declared creates a property on the global object. A typo becomes a working global and nothing points at the mistake. \"use strict\" changes that trade: the same assignment throws at its own line, per file or per function.",
     sugarPreview: {
-      text: "In everyday code modules are automatically strict, so an accidental assignment to an undeclared name throws instead of creating a global. The lesson below takes apart that silent-global bug.",
+      text: "In everyday code modules are automatically strict, so an accidental assignment to an undeclared name throws instead of creating a global. export marks saveSettings as a name other module files can import, load and use; lesson 15 builds import and export in full. The lesson below takes apart that silent-global bug.",
       code: `// settings.js, an ES module: strict mode is automatic
 export function saveSettings(settingsToSave) {
   savedSettings = settingsToSave; // typo: savedSettings was never declared
@@ -2883,20 +2895,24 @@ console.log(typeof globalThis.greetign); // -> undefined, no global was created`
       {
         heading: "Strict mode is per file or per function",
         text: "\"use strict\" is a directive, not a global switch: at the top of a file it governs that file's code; at the top of a function body it governs just that function. Sloppy code around it stays sloppy.",
-        purpose: "Watch one function run strict while its neighbor stays sloppy.",
-        code: `function sloppy() {
+        purpose: "Watch the same undeclared assignment leak in the sloppy neighbor and throw in the strict function.",
+        code: `function leakInSloppyMode() {
   leakedGlobal = "sloppy"; // creates a global
   return leakedGlobal;
 }
 
-function strict() {
+function tryLeakInStrictMode() {
   "use strict";
-  var contained = "strict"; // declared, no leak possible
-  return contained;
+  try {
+    strictLeakAttempt = "strict"; // undeclared, strict mode refuses
+  } catch (errorCaught) {
+    return errorCaught.name;
+  }
 }
 
-console.log(sloppy() === globalThis.leakedGlobal); // -> true, the leak is real
-console.log(strict()); // -> strict, declared with var, nothing leaked`,
+console.log(leakInSloppyMode() === globalThis.leakedGlobal); // -> true, the leak is real
+console.log(tryLeakInStrictMode()); // -> ReferenceError
+console.log(typeof globalThis.strictLeakAttempt); // -> undefined, no global was created`,
       },
       {
         heading: "A bare call's this is the global object: until strict mode",
@@ -2929,7 +2945,7 @@ console.log(strictCall()); // -> true, undefined, not the global object`,
         sugarMap: [
           { sugar: "export function saveSettings(...) in a module file", real: "the same function under a hand-written \"use strict\"; directive" },
         ],
-        text: "An ES module does not need a directive: module code is strict automatically, and class bodies are strict too. The explicit directive below is the same rule spelled by hand for a script or function.",
+        text: "An ES module does not need a directive: module code is strict automatically, and class bodies are strict too: code inside class { ... }, the lesson 5 spelling, also runs under strict rules even in a sloppy file. The explicit directive below is the same rule spelled by hand for a script or function.",
         purpose: "Watch the explicit directive do the job a module gets automatically.",
         codeSugar: `// settings.js, an ES module
 export function saveSettings(settingsToSave) {
@@ -2960,59 +2976,75 @@ console.log(typeof globalThis.savedSettings); // -> undefined, no global was cre
       },
     ],
 
-    starter: `// Exercise: write a strict-mode function that rejects accidental globals.
-// It should assign to a declared variable only, and throw if given an undeclared target.
+    starter: `// Exercise: assign safely under strict mode, then show the throw.
+// safeSet assigns to a declared local variable and returns it.
+// attemptUndeclaredAssignment tries the undeclared assignment for real,
+// catches the error, and returns the error's name.
 
-function safeSet(name, value) {
+function safeSet(valueToAssign) {
   'use strict';
-  // your code here: assign value to a declared local variable and return it
+  // your code here: assign valueToAssign to a declared local variable and return it
 }
 
-var target = safeSet("target", 42);
-console.log(target); // should be 42`,
+function attemptUndeclaredAssignment() {
+  'use strict';
+  // your code here: in a try block, assign to undeclaredTargetAttempt
+  // (declared nowhere), catch the error, and return its name
+}
+
+var target = safeSet(42);
+console.log(target); // should be 42
+console.log(attemptUndeclaredAssignment()); // should be ReferenceError
+console.log(typeof globalThis.undeclaredTargetAttempt); // should be undefined`,
 
     exercise:
-      "Write safeSet that runs under 'use strict' and only assigns to declared variables. Show that an undeclared assignment would throw a ReferenceError instead of creating a property on the global object.",
+      "Write safeSet(valueToAssign) running under 'use strict': assign to a declared local variable and return it. Then write attemptUndeclaredAssignment(), also strict, that really assigns to the undeclared name undeclaredTargetAttempt inside a try block, catches the ReferenceError, and returns the error's name, so the throw is shown and no global is created.",
 
     notePrompt: "How does a typo become a real global in sloppy mode, and what exactly does \"use strict\" change about that path?",
 
     noteTerms: ["implicit global", "\"use strict\"", "ReferenceError", "bare call this"],
 
-    exerciseTask: "Write safeSet running under 'use strict' that only assigns to declared variables.",
+    exerciseTask: "Write safeSet(valueToAssign) assigning to a declared local under 'use strict', and attemptUndeclaredAssignment() showing the strict throw.",
 
     exerciseConstraints: [
 
-      "Put 'use strict' where it governs safeSet.",
+      "Put 'use strict' where it governs both functions.",
 
-      "Show that an undeclared assignment throws instead of creating a global property.",
+      "attemptUndeclaredAssignment must really assign to undeclaredTargetAttempt, declared nowhere, and catch the error.",
 
     ],
 
     exerciseDoneWhen: [
 
-      "Declared assignments work normally.",
+      "safeSet(42) returns 42 from a declared local variable.",
 
-      "An undeclared assignment throws a ReferenceError and creates no global.",
+      "attemptUndeclaredAssignment() returns ReferenceError and globalThis.undeclaredTargetAttempt stays undefined.",
 
     ],
     solutions: [
       {
         title: "Strict mode rejects accidental globals",
-        note: "With 'use strict', assigning to an undeclared identifier throws ReferenceError instead of silently creating a global.",
-        code: `'use strict';
-
-function safeSet(name, value) {
-  // name is a string key; we only assign to declared variables below.
-  var target;
-  target = value;
-  return target;
+        note: "safeSet assigns to a declared local, so it works. attemptUndeclaredAssignment really assigns to an undeclared name under 'use strict', so it throws a ReferenceError instead of silently creating a global.",
+        code: `function safeSet(valueToAssign) {
+  'use strict';
+  var declaredTarget;
+  declaredTarget = valueToAssign;
+  return declaredTarget;
 }
 
-var result = safeSet("target", 42);
-console.log(result); // -> 42
+function attemptUndeclaredAssignment() {
+  'use strict';
+  try {
+    undeclaredTargetAttempt = 99; // declared nowhere, strict mode refuses
+  } catch (errorCaught) {
+    return errorCaught.name;
+  }
+}
 
-// This would throw in strict mode:
-// undeclared = 99; // ReferenceError`,
+var target = safeSet(42);
+console.log(target); // -> 42
+console.log(attemptUndeclaredAssignment()); // -> ReferenceError
+console.log(typeof globalThis.undeclaredTargetAttempt); // -> undefined, no global was created`,
 
       },
     ],
@@ -3074,7 +3106,7 @@ console.log("sync");
     concepts: [
       {
         heading: "JavaScript runs one stack at a time",
-        text: "The engine executes one thing at a time: the call stack. Statements run top to bottom, a function call pushes a frame, returning pops it, and nothing interleaves while that stack is busy.",
+        text: "JavaScript is single-threaded for your code: the engine executes one thing at a time on the call stack. Statements run top to bottom, a function call pushes a frame, one call's entry holding its locals and where to resume, returning pops it, and nothing interleaves while that stack is busy.",
         purpose: "Watch nested function calls push, run and pop in order.",
         code: `function inner() {
   console.log("inner runs"); // -> inner runs
@@ -3089,7 +3121,7 @@ console.log("stack empty"); // -> stack empty`,
       },
       {
         heading: "setTimeout queues work for when the stack is empty",
-        text: "setTimeout does not run the function after exactly 0ms. It hands the callback to the timer system, and when the stack empties, the event loop moves the callback onto the stack. The wait is until the stack is free, not a precise delay.",
+        text: "setTimeout does not run the function after exactly 0ms. It hands the callback to the timer system, and when the stack empties, the event loop moves the callback onto the stack. Eligible timer callbacks wait in the task queue, the line of queued jobs; each such timer job is often called a macrotask, the name lesson 12 contrasts with microtask jobs. The wait is until the stack is free, not a precise delay.",
         purpose: "Watch the queued callback land after all synchronous code, whatever the delay.",
         code: `console.log("start");
 
@@ -3254,7 +3286,7 @@ console.log("done"); // -> done
     checklist: [
       "JavaScript is single-threaded, one call stack",
       "setTimeout callbacks go to the task queue, not the stack",
-      "The queue drains only when the stack is empty",
+      "A queued task runs only when the stack is empty",
       "var in a for loop is one binding shared by all iterations",
       "Capture loop values with an IIFE when using timers",
     ],
@@ -3320,7 +3352,7 @@ console.log("done"); // -> done
     concepts: [
       {
         heading: "throw stops the line and unwinds the stack",
-        text: "throw stops the current line, and the engine walks the call stack outward looking for a catch. Each function frame it passes is discarded, and its local bindings die with it. If no catch exists anywhere, the program itself fails. That is how a deep function hands a failure to an ancestor that knows what to do, without the callers in between passing it along.",
+        text: "new Error with a message uses the built-in Error constructor to create an error object: its message is the detail text, its name is the string naming the type, so err.name reads that type name, and its stack, where the engine provides it, is text listing the call frames at creation. throw stops the current line, and the engine walks the call stack outward looking for a catch. Each function frame it passes is discarded, and its local bindings die with it. If no catch exists anywhere, the program itself fails. That is how a deep function hands a failure to an ancestor that knows what to do, without the callers in between passing it along.",
         purpose: "Watch one throw skip two callers and land in a catch far above.",
         code: `function deep() {
   throw new Error("engine trouble");
@@ -3445,7 +3477,7 @@ readAge("-3"); // -> RangeError: negative: -3`,
       },
       {
         heading: "The sugar you'll meet: class extends Error",
-        text: "The class spelling maps onto the constructor above: extends Error links the prototype chain to Error.prototype, and super(message) runs the Error constructor work. The class name does not automatically become error.name, which is why both versions assign this.name explicitly. The manual version is a simplified model for name, message and instanceof, not a full Error replacement.",
+        text: "The class spelling maps onto the constructor above: extends Error links the prototype chain to Error.prototype, and super(message) runs the Error constructor work. The class name does not automatically become error.name, which is why both versions assign this.name explicitly. The manual version is a simplified model for name, message and instanceof, not a full Error replacement: it creates no stack text, which the real Error constructor records.",
         purpose: "Watch the manual constructor produce the same error the class above spells shorter.",
         codeSugar: `class ValidationError extends Error {
   constructor(message) {
@@ -3637,7 +3669,7 @@ console.log(safeDivide(10, 0));
     intro:
       "Asynchronous code is a function you hand to code that runs later. A promise makes that hand-off composable: an object holding a state and a list of waiting functions, the state calls them reactions, built once by the function you hand to new Promise, the executor, which runs immediately. then chains those reactions. The next lesson names the spelling modern code uses for exactly this machine.",
     sugarPreview: {
-      text: "In everyday code fetch(url) starts a request and returns a promise for the response; then chains the next step onto that promise and catch handles a rejection. The lesson below takes apart the promise state machine and reactions underneath.",
+      text: "In everyday code fetch(url) starts a request and returns a promise for the response; response.json() reads the response body as JSON text and returns a promise for the parsed data, with JSON itself lesson 16's text format. then chains the next step onto that promise and catch handles a rejection. The lesson below takes apart the promise state machine and reactions underneath.",
       code: `fetch("/api/user")
   .then((response) => response.json())
   .then((loadedUser) => {
@@ -3667,7 +3699,7 @@ console.log("after");
       },
       {
         heading: "A promise is an object with a state machine inside",
-        text: "A promise is a three-state machine: pending, fulfilled, rejected. new Promise(executor) runs the executor immediately, with resolve and reject as its two functions. The first of them to run moves the promise out of pending, and that move is final. Calling then registers a reaction callback on the machine; a reaction never runs synchronously, even when the promise is already settled. fetch(url) from Sugar first is a host function that starts a request and returns such a promise; it fulfills with a response or rejects when the request fails.",
+        text: "A promise is a three-state machine: pending, fulfilled, rejected. The executor is the function you hand to new Promise; new Promise(executor) runs it immediately, with resolve and reject as its two functions. The mapping is fixed: resolve(value) with a plain value moves it to fulfilled with that value; reject(reason) moves it to rejected with that reason. Settled means no longer pending, either fulfilled or rejected, and to settle is to make that one final move out of pending; the first of resolve or reject to run wins. then registers a reaction, which never runs synchronously, even on a settled promise. fetch(url) returns such a promise.",
         purpose: "Watch the executor run right away, then the reaction run after the sync code.",
         code: `var readyPromise = new Promise(function (resolve, reject) {
   console.log("executor runs now"); // synchronous, not later
@@ -3686,8 +3718,8 @@ readyPromise.then(function (value) {
         },
       },
       {
-        heading: "Promise reactions wait in the microtask queue",
-        text: "A promise does not run its reactions the moment it settles, and they do not wait behind timer callbacks either: each reaction is queued as a microtask job. When the current code finishes and the stack empties, the microtask queue runs before any timer callback. That is why a reaction always logs before setTimeout with a zero delay.",
+        heading: "Promise reactions are queued as microtask jobs",
+        text: "A promise does not run its reactions the moment it settles, leaves pending for fulfilled or rejected, and they do not wait behind timer callbacks either: each reaction is queued as a microtask job. When the current code finishes and the stack empties, the microtask queue runs before any timer callback. That is why a reaction always logs before setTimeout with a zero delay.",
         purpose: "Watch the reaction run after the sync code but ahead of the 0ms timer.",
         code: `console.log("sync");
 var alreadyResolvedPromise = new Promise(function (resolve) {
@@ -3701,8 +3733,8 @@ setTimeout(function () { console.log("timer"); }, 0);
       },
       {
         heading: "then returns a new promise",
-        text: "then registers a reaction and returns a new promise, never the same one. The returned promise settles when the callback finishes, with the returned value, or with a returned promise's outcome. That hand-off is the entire chaining mechanism.",
-        purpose: "Watch two different promises pass one value down a chain.",
+        text: "then registers a reaction and returns a new promise, never the same one. The returned promise settles when the callback finishes, with the returned value, or with a returned promise's outcome. That hand-off is the entire chaining mechanism. The code starts from Promise.resolve(\"done\"), a built-in shortcut stored on the Promise constructor: Promise.resolve(value) returns a promise that, for a plain value like \"done\", is already fulfilled with value, the same end state as new Promise(function (resolve) { resolve(value); }) without writing the executor. Its reactions still wait as microtasks; already fulfilled does not mean synchronous.",
+        purpose: "Watch Promise.resolve hand over an already fulfilled promise, then two different promises pass one value down a chain.",
         code: `var originalPromise = Promise.resolve("done");
 var chainedPromise = originalPromise.then(function (value) {
   return value + "!";
@@ -3826,7 +3858,7 @@ console.log("sync");
       },
       {
         heading: "Build the promise engine by hand: reject picks the other handler",
-        text: "Last piece: each reaction carries two handlers, and the settled state picks which one queueReaction calls. That is the whole engine. This simplified version deliberately leaves out then chaining, executor-throw rejection, thenable adoption, non-function handler pass-through and unhandled-rejection reporting, which the real Promise adds on top.",
+        text: "Last piece: each reaction carries two handlers, and the settled state picks which one queueReaction calls. That is the whole engine. This simplified version deliberately leaves out then chaining (then returning a new promise), executor-throw rejection (a throw inside the executor rejecting it), thenable adoption (following an object with a then method), non-function handler pass-through (a missing handler forwarding the outcome) and unhandled-rejection reporting (warning when a rejection has no catch), which the real Promise adds on top.",
         purpose: "Watch a rejection skip the success handler and land in the failure handler.",
         code: `function ManualPromise(executor) {
   var state = "pending";
@@ -4033,7 +4065,7 @@ delay(30).then(function (ms) {
       "Construct promises with new Promise(executor)",
       "Return a value from then to keep the chain alive",
       "Use catch instead of a second then handler",
-      "Promise reactions are stored in the microtask queue and run before timer callbacks",
+      "Promise reactions are queued as microtask jobs and run before timer callbacks",
       "Build the engine in stages: state and settledValue, then the reactions list, then the reject handler",
     ],
     realTalk:
@@ -4048,7 +4080,7 @@ delay(30).then(function (ms) {
       },
       {
         q: "What is catch(fn) equivalent to?",
-        options: ["then(fn, fn)", "then(null, fn)", "new Promise(fn)", "finally(fn)"],
+        options: ["then(fn, fn)", "then(null, fn)", "new Promise(fn)", "then(fn, null)"],
         answer: 1,
         why: "catch is a convenience wrapper around a rejected handler in then.",
         tests: "catch is then with only a failure handler",
@@ -4074,8 +4106,8 @@ delay(30).then(function (ms) {
           "They run together",
         ],
         answer: 0,
-        why: "Both wait for the stack to empty, but promise reactions are stored in the microtask queue and run before timer tasks. The stack-first rule stands; the queue has layers.",
-        tests: "Promise reactions wait in the microtask queue",
+        why: "Both wait for the stack to empty, but promise reactions are queued as microtask jobs and run before timer tasks. The stack-first rule stands; the queue has layers.",
+        tests: "Promise reactions are queued as microtask jobs",
       },
     ],
   },
@@ -4233,7 +4265,7 @@ run().then(function (summary) {
       "The rejected middle step is caught and reported, not unhandled.",
     ],
     realTalk:
-      "Log an async function's return and open its [[Prototype]]: it is a promise, the same object new Promise built in lesson 12. await is not sleep and not a thread, it is then written infix, with the engine moving the remaining lines into the reaction queue for you. Strip the keywords and the machine from lesson 12 is still the whole story.",
+      "Log an async function's return and open its [[Prototype]], the internal prototype link label from lesson 5: it is a promise, the same object new Promise built in lesson 12. await is not sleep and not a thread, it is then written in the middle of the function, with the engine moving the remaining lines into the reaction queue for you. Strip the keywords and the machine from lesson 12 is still the whole story.",
     quiz: [
       {
         q: "What does calling an async function return?",
@@ -4364,7 +4396,7 @@ console.log(it.next()); // -> { value: undefined, done: true }`,
       },
       {
         heading: "State lives in a closure between calls",
-        text: "Between next() calls the iterator must remember where it was. The hand-written way is a closure: the factory creates the state variables, and next reads and writes them. Each factory call produces an independent machine.",
+        text: "A factory is a function whose job is to make and return a new object. Between next() calls the iterator must remember where it was. The hand-written way is a closure: the factory makeIterator creates the state variables, and next reads and writes them. Each factory call produces an independent machine.",
         purpose: "Watch two iterators keep separate positions.",
         code: `function makeIterator() {
   var position = 0;
@@ -4517,7 +4549,7 @@ console.log(gen.next().done); // -> true`,
       },
       {
         heading: "Iterable and iterator are two separate protocols",
-        text: "An iterator has next(), which returns { value, done }. An iterable has a method under the well-known key Symbol.iterator, and calling that method returns an iterator. The protocols are independent: an array is iterable but not an iterator, a hand-written object with only next() is an iterator but not iterable, and a generator object is both because its Symbol.iterator method returns itself. for...of starts from an iterable, calls Symbol.iterator once, then calls next() until done is true.",
+        text: "An iterator has next(), which returns { value, done }. An iterable has a method under Symbol.iterator, a well-known key: a built-in Symbol key the engine and the protocols agree to look up, rather than a string name anyone could overwrite. Calling that method returns an iterator. The protocols are independent: an array is iterable but not an iterator, a hand-written object with only next() is an iterator but not iterable, and a generator object is both because its Symbol.iterator method returns itself. for...of starts from an iterable, calls Symbol.iterator once, then calls next() until done is true.",
         purpose: "Classify three objects by which protocol method each one actually has.",
         code: `var arr = [10, 20];
 var iteratorOnly = {
@@ -4559,7 +4591,7 @@ console.log(idIterator.next().value); // -> 3`,
       },
       {
         heading: "The sugar you'll meet: for...of",
-        text: "for (const value of iterable) is the two protocols spelled as a loop: it calls iterable[Symbol.iterator]() once to get an iterator, then calls next() until done is true, binding each value. The return value of a generator never appears as a loop value: it arrives with done: true, and the loop stops. Recognize the loop and you can write the protocol calls by hand.",
+        text: "for (const value of iterable) is the two protocols spelled as a loop: it calls iterable[Symbol.iterator]() once to get an iterator, then calls next() until done is true, binding each value. The return value of a generator never appears as a loop value: it arrives with done: true, and the loop stops. The real form below uses while (!iterationResult.done): while repeats its block while the condition is truthy, here while done is false. Recognize the loop and you can write the protocol calls by hand.",
         purpose: "Watch the protocol calls by hand do the same walk the loop above spells shorter.",
         codeSugar: `function* demo() {
   yield 10;
@@ -4711,7 +4743,7 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
       "Symbol.iterator is the well-known key that for...of looks up",
     ],
     realTalk:
-      "Generators look like magic, but they are just a compiler trick: the engine turns function* into a state machine and stores your locals on that machine. Writing it by hand with a closure and a switch shows there is nothing hidden, just variables and an if chain.",
+      "Generators look like magic, but they are just a compiler trick: the engine turns function* into a state machine and stores your locals on that machine. Writing it by hand with a closure and a state check shows there is nothing hidden, just variables and an if chain.",
     quiz: [
       {
         q: "What does .next() return from a generator iterator?",
@@ -4805,7 +4837,7 @@ console.log(ids.next()); // -> { value: 2, done: false }`,
     intro:
       "The capstone: an EventEmitter and a module built from the primitives the whole course taught. The constructor owns storage, the prototype owns methods, apply forwards arguments, and closures remember private state. Nothing here is new, it is earlier pieces, assembled into two real tools.",
     sugarPreview: {
-      text: "In everyday code you import a ready-made EventEmitter and register a listener with once. You also split code into modules with export and import. The lesson below builds both tools from primitives so you can see what the sugar is doing for you.",
+      text: "In everyday code you import a ready-made EventEmitter and register a listener with once. You also split code into modules with export and import: export marks a name other files can import, and import brings such names into this file. The string after from is the module specifier, where the import loads from: node:events names Node's built-in events module, while ./counter.js names a nearby file. count += 1 is count = count + 1. The lesson below builds both tools from primitives so you can see what the sugar is doing for you.",
       code: `// counter.js
 export function createCounter() {
   let count = 0;
@@ -4832,7 +4864,7 @@ readyEmitter.emit("ready"); // -> nothing: once removed the listener`,
     concepts: [
       {
         heading: "The constructor owns storage; the prototype owns methods",
-        text: "EventEmitter starts with the split every prototype lesson teaches: this.events = {} in the constructor gives each emitter its own listener map. The event name is the key, and the array of waiting functions is the value. Methods such as on live on the prototype, one shared copy for all emitters; emit, off and once join it in the next concepts. A listener is just a callback registered to be called when its event happens; it does not check anything itself. on registers it, and emit is the trigger that calls it.",
+        text: "EventEmitter starts with the split every prototype lesson teaches: this.events = {} in the constructor gives each emitter its own listener map, event name as key, array of waiting functions as value. Methods such as on live on the prototype, one shared copy; emit, off and once join it next. The list line uses lesson 7's || fallback: this.events[event] || [] keeps a stored list, or falls back to a new empty array for a first listener. A listener is a callback registered for an event; it checks nothing itself. on registers it, emit triggers it.",
         purpose: "Watch two emitters keep separate listener maps through shared methods.",
         code: `function Emitter() { this.events = {}; }
 Emitter.prototype.on = function (event, listener) {
@@ -4848,8 +4880,8 @@ console.log(b.events.ping); // -> undefined, b has its own map`,
       },
       {
         heading: "emit forwards arguments with apply",
-        text: "emit declares only event, yet callers pass more: JavaScript allows that. Fewer arguments leave parameters undefined; extra ones are still kept. Every ordinary function call automatically receives arguments, the array-like from lesson 3 holding everything that actually arrived, declared or not. Array.prototype.slice.call(arguments, 1) borrows the array slice method to copy everything after the event name into a true array, and apply spreads it into each listener. apply exists for exactly this job.",
-        purpose: "Watch three extra arguments reach a listener intact.",
+        text: "emit declares only the parameter event, yet callers pass more arguments. Every call receives arguments, lesson 3's array-like holding all that arrived. Read Array.prototype.slice.call(arguments, 1) as method borrowing: slice is stored on Array.prototype (lesson 8), and arr.slice(1) copies from index 1 into a new true array. arguments has no slice of its own, not being an array, so .call(arguments, 1) borrows the function: call (lesson 4) runs slice with this set to arguments and 1 as its argument. slice needs only length and indexes, which arguments has, so the tail copies into a true array. apply then spreads it into each listener.",
+        purpose: "Watch slice borrowed with call turn the extra arguments into a true array, then reach a listener intact.",
         code: `function Emitter() { this.events = {}; }
 Emitter.prototype.on = function (event, listener) {
   var list = this.events[event] || [];
@@ -4871,8 +4903,8 @@ emitter.emit("order", "coffee", 2, "urgent"); // -> coffee x2 (urgent)`,
         codeFocus: { start: 7, end: 14, label: "emit: slice the extra arguments, apply them into each listener" },
       },
       {
-        heading: "off rebuilds the list instead of splicing",
-        text: "Removing while iterating shifts indexes under your feet. Emitter.prototype.off avoids the whole problem by building a kept array with every listener that is not the exact reference being removed, then swapping it in. That exact-reference removal is what once relies on next, when its wrapper removes itself.",
+        heading: "off rebuilds the list instead of removing in place",
+        text: "splice is the array method that removes or inserts in place: list.splice(index, 1) deletes one item and shifts later items down. Removing while iterating shifts indexes under your feet. Emitter.prototype.off avoids splice and the whole problem by building a kept array with every listener that is not the exact reference being removed, then swapping it in. That exact-reference removal is what once relies on next, when its wrapper removes itself.",
         purpose: "Watch the real off method rebuild one event list without the removed listener.",
         code: `function Emitter() { this.events = {}; }
 Emitter.prototype.on = function (event, listener) {
@@ -4995,7 +5027,7 @@ console.log(emitter.events.ready.length); // -> 0 wrapper removed
       },
       {
         heading: "The sugar you'll meet: class puts methods on the prototype",
-        text: "The modern spelling maps onto this lesson's machine: class Emitter puts on and emit on Emitter.prototype, one shared copy, and the constructor body is the storage owner, this.events = {} per emitter. A subclass written class MyEmitter extends EventEmitter is the prototype link from lesson 5. Recognize the class body as prototype assignments spelled shorter.",
+        text: "The modern spelling maps onto this lesson's machine: class Emitter puts on and emit on Emitter.prototype, one shared copy, and the constructor body is the storage owner, this.events = {} per emitter. A subclass written class MyEmitter extends EventEmitter is the prototype link from lesson 5. The emit line previews the next concept's forwarding spellings: ...args in the parameter list collects the extra arguments into an array, and listener(...args) in the call spreads that array back out as separate arguments; the next concept maps both to slice.call and apply. Recognize the class body as prototype assignments spelled shorter.",
         purpose: "Watch the prototype form do the same jobs the class above spells shorter.",
         codeSugar: `class Emitter {
   constructor() { this.events = {}; }
@@ -5257,7 +5289,7 @@ console.log(ee.events.ready.length); // -> 0`,
         q: "How does emit forward extra arguments?",
         options: ["With arguments.slice", "With Array.prototype.slice.call(arguments, 1) and apply", "With rest parameters", "It cannot"],
         answer: 1,
-        why: "arguments is array-like. slice.call converts the tail to an array, and apply spreads it into each listener.",
+        why: "arguments is array-like and has no slice method of its own. Array.prototype.slice.call(arguments, 1) borrows the slice function from Array.prototype and runs it with this set to arguments, copying from index 1 into a true array; apply then spreads that array into each listener.",
         tests: "emit forwards arguments with apply",
       },
       {
@@ -5265,7 +5297,7 @@ console.log(ee.events.ready.length); // -> 0`,
         options: ["It is required by the engine", "To avoid mutating while iterating and keep the logic explicit", "To sort listeners", "To clear all events"],
         answer: 1,
         why: "Rebuilding keeps the removal visible and avoids index-shifting bugs while looping.",
-        tests: "off rebuilds the list instead of splicing",
+        tests: "off rebuilds the list instead of removing in place",
       },
       {
         q: "What does once register?",
@@ -5357,20 +5389,30 @@ console.log(shallowCopy.tags === original.tags); // -> true`,
       },
       {
         heading: "Side by side: = shares the shell, spread builds one",
-        text: "The difference is which shell copied names. With =, copied and original are two names for one shell, so replacing a top-level property through copied changes original. Spread builds a new shell and copies top-level properties into it, so replacing a top-level property only changes the new shell. Both still share the nested branch object until that branch is cloned.",
+        text: "The difference is which shell each name reaches. With =, alias and original are two names for one shell, so replacing a top-level property through alias changes original. Spread builds a new shell and copies top-level properties into it: the own enumerable ones, directly on original and flagged enumerable (lesson 6), including Symbol keys, while inherited and non-enumerable properties stay behind. So replacing a top-level property on shallowCopy only changes the new shell. Both still share the nested branch object until that branch is cloned, so mutating inside branch is visible through every name.",
         purpose: "Compare identity first, then top-level replacement, then mutation inside the shared branch.",
         codeSugar: `const original = { top: 1, branch: { count: 1 } };
 const alias = original;
 const shallowCopy = { ...original };
-console.log(alias === original); // -> true, same shell
-console.log(shallowCopy === original); // -> false, new shell
-console.log(shallowCopy.branch === original.branch); // -> true`,
+console.log(alias === original, shallowCopy === original); // -> true false
+console.log(shallowCopy.branch === original.branch); // -> true, branch shared
+shallowCopy.top = 99; // replace a top-level property in the new shell
+console.log(original.top); // -> 1, replacement stayed in the copy
+shallowCopy.branch.count = 2; // mutate inside the shared branch
+console.log(original.branch.count); // -> 2, mutation is shared
+alias.top = 7; // replace through the alias, same shell
+console.log(original.top); // -> 7, alias writes land on original`,
         code: `var original = { top: 1, branch: { count: 1 } };
 var alias = original;
 var shallowCopy = { top: original.top, branch: original.branch };
-console.log(alias === original); // -> true, same shell
-console.log(shallowCopy === original); // -> false, new shell
-console.log(shallowCopy.branch === original.branch); // -> true`,
+console.log(alias === original, shallowCopy === original); // -> true false
+console.log(shallowCopy.branch === original.branch); // -> true, branch shared
+shallowCopy.top = 99; // replace a top-level property in the new shell
+console.log(original.top); // -> 1, replacement stayed in the copy
+shallowCopy.branch.count = 2; // mutate inside the shared branch
+console.log(original.branch.count); // -> 2, mutation is shared
+alias.top = 7; // replace through the alias, same shell
+console.log(original.top); // -> 7, alias writes land on original`,
         sugarMap: [
           { sugar: "const shallowCopy = { ...original }", real: "a new {} with each top-level property copied across" },
           { sugar: "const alias = original", real: "the same assignment: one shell, two names, no copy at all" },
@@ -5395,7 +5437,7 @@ console.log(shallowCopy.branch === original.branch); // -> true`,
       },
       {
         heading: "A deep copy clones every branch",
-        text: "A deep copy recurses: the function calls itself on every nested value. Primitives copy as-is, arrays clone element by element, plain objects clone key by key. Array.isArray(valueToCopy) is the built-in yes or no test that tells an array branch from a plain-object branch, which typeof cannot do. Nothing is shared afterwards, so changing the copy can never reach the original, at any depth.",
+        text: "A deep copy recurses: the function calls itself on every nested value. Its first line is lesson 7's || inside a condition: valueToCopy === null || typeof valueToCopy !== \"object\" is truthy when either side is truthy, so null and every primitive return as-is, and short-circuiting means the typeof side is not even evaluated once the null side is true. Primitives copy as-is, arrays clone element by element, plain objects clone key by key. Array.isArray(valueToCopy) is the built-in yes or no test that tells an array branch from a plain-object branch, which typeof cannot do. Nothing is shared afterwards, so changing the copy can never reach the original, at any depth.",
         purpose: "Watch the deep clone mutate freely while the original stands still.",
         code: `function deepCopy(valueToCopy) {
   if (valueToCopy === null || typeof valueToCopy !== "object") {
@@ -5428,26 +5470,30 @@ console.log(deepCopyResult.tags === original.tags); // -> false`,
       },
       {
         heading: "JSON.parse(JSON.stringify) is not a deep copy",
-        text: "The JSON shortcut looks like a deep copy but loses its way: undefined values and functions are dropped, Dates become strings, and an object that contains itself (a circular reference) throws. It copies only what JSON can represent, not what the object holds.",
-        purpose: "Watch two properties vanish and a Date degrade through the JSON shortcut.",
+        text: "Date is the built-in constructor for a moment in time: new Date(\"2024-01-01\") creates a Date object. JSON is a text format, and its tools run opposite ways: JSON.stringify(value) converts object to JSON text, JSON.parse(text) converts text back to a value. The shortcut goes object to text to object, so only what text can represent survives. A Date cannot survive as a Date: stringify writes an ISO string, standard date-time text like \"2024-01-01T00:00:00.000Z\" (T separates date and time, Z is UTC), and parse sees only a string. undefined and functions fail the same trip; a circular reference, an object referring back to itself, makes stringify throw.",
+        purpose: "Watch stringify turn the object into JSON text with an ISO string, then parse return text values, not a Date.",
         code: `var source = {
   createdAt: new Date("2024-01-01"),
   note: undefined,
   run: function () {}
 };
-var jsonResult = JSON.parse(JSON.stringify(source));
+var jsonText = JSON.stringify(source); // object to JSON text
+console.log(jsonText);
+// -> {"createdAt":"2024-01-01T00:00:00.000Z"} only
+var jsonResult = JSON.parse(jsonText); // JSON text back to an object
 console.log(Object.keys(jsonResult)); // -> ["createdAt"] only
+console.log(jsonResult.createdAt); // -> 2024-01-01T00:00:00.000Z, an ISO string
 console.log(typeof jsonResult.createdAt); // -> string, not a Date`,
         check: {
           q: "Why does the JSON shortcut drop the run function?",
           options: ["JSON.stringify only writes what JSON can represent; functions are not","Functions are private","JSON runs the function first","run was not enumerable"],
           answer: 0,
-          why: "JSON has no way to represent a function or undefined, so stringify skips them. A deep copy keeps every key: the JSON shortcut is a format conversion, not a copy.",
+          why: "JSON.stringify converts object to text, and JSON text has no way to represent a function or undefined, so stringify skips them. JSON.parse converts that text back, but what the text never held cannot return. The JSON shortcut is a format conversion, not a copy.",
         },
       },
       {
         heading: "The sugar you'll meet: spread builds a shallow shell",
-        text: "{ ...original } builds the new shell and copies each top-level property across: a shallow copy, branches still shared. Recognize which shell the spelling builds and the behaviour follows: top-level writes stay in the copy, nested writes are shared.",
+        text: "{ ...original } builds the new shell and copies each own enumerable top-level property across, inherited and non-enumerable staying behind: a shallow copy, branches still shared. Recognize which shell the spelling builds and the behaviour follows: top-level writes stay in the copy, nested writes are shared.",
         purpose: "Watch the manual shell-building do the same job the spread above hides.",
         codeSugar: `const original = { name: "Ada", tags: ["dev"] };
 const shallowCopy = { ...original };
@@ -5538,7 +5584,7 @@ console.log(deepCopyResult.tags); // -> ["dev", "deep"]`,
       },
       {
         title: "Why JSON is not a deep copy",
-        note: "JSON.stringify drops undefined and function values, stringifies Dates, and throws on circular references, the hand-rolled copy keeps the shape.",
+        note: "JSON.stringify drops undefined and function values, stringifies Dates, and throws on circular references. The hand-rolled copy keeps every key and the function, but it is scoped to plain objects and arrays: a Date has no own enumerable keys to copy, so it comes back as an empty plain object, not a Date.",
         code: `function deepCopy(value) {
   if (value === null || typeof value !== "object") {
     return value;
@@ -5578,7 +5624,8 @@ try {
 
 var safe = deepCopy(source);
 console.log(Object.keys(safe)); // ["when", "note", "run"], every key survives
-console.log(typeof safe.run); // "function", the hand-rolled copy keeps it callable`,
+console.log(typeof safe.run); // "function", the hand-rolled copy keeps it callable
+console.log(safe.when); // {}, the Date did not survive: no own enumerable keys to copy`,
       },
     ],
     checklist: [
@@ -5633,7 +5680,7 @@ console.log(typeof safe.run); // "function", the hand-rolled copy keeps it calla
         q: "What does JSON.parse(JSON.stringify(obj)) do to a Date property?",
         options: ["Keeps it a Date", "Turns it into an ISO string", "Drops the key", "Throws on any Date"],
         answer: 1,
-        why: "Dates stringify to ISO strings and parsing never rebuilds them, the copy silently changes the type.",
+        why: "JSON.stringify writes a Date as an ISO string, standard date-time text such as 2024-01-01T00:00:00.000Z. JSON.parse converts text back to values and sees only that string, so it never rebuilds a Date: the copy silently changes the type.",
         tests: "JSON.parse(JSON.stringify) is not a deep copy",
       },
       {
@@ -5649,15 +5696,15 @@ console.log(typeof safe.run); // "function", the hand-rolled copy keeps it calla
         tests: "Object.keys lists enumerable own properties only",
       },
       {
-        q: "deepCopy starts with if (valueToCopy === null || typeof valueToCopy !== \"object\"), why is the null check needed first?",
+        q: "deepCopy returns valueToCopy as-is when it is null, and also when typeof valueToCopy is not \"object\". Why does null need its own check?",
         options: [
           "typeof null is \"object\", the famous bug would send null down the clone path",
           "null cannot be compared",
           "null is always an object",
-          "Order does not matter",
+          "null is cloned key by key like other objects",
         ],
         answer: 0,
-        why: "Lesson 1's bug: typeof null answers \"object\". Without the null check first, deepCopy(null) would try to clone it as an object. Old bugs shape new code.",
+        why: "Lesson 1's bug: typeof null answers \"object\", so the typeof test alone would not return null as-is and deepCopy(null) would try to clone it as an object. The separate null check catches it. Old bugs shape new code.",
         tests: "typeof reads the type: with one famous bug",
       },
     ],

@@ -347,7 +347,7 @@ export var TEACHING_SEED = {
           "L9:2"
         ],
         "source": "explicit",
-        "note": "Strict safeSet rejects accidental globals."
+        "note": "safeSet assigns to a declared local; attemptUndeclaredAssignment shows the strict throw with no global created."
       }
     },
     "10": {
@@ -749,6 +749,78 @@ export var TEACHING_SEED = {
           "fullTeaching": "L12:1",
           "source": "explicit",
           "note": "Lesson 12 Sugar first seeds fetch as request-plus-promise; the promise state-machine concept names it again in full."
+      },
+      {
+          "name": "method",
+          "seededAt": "L3:2",
+          "seedKind": "seed",
+          "meaning": "A method is a function stored as a property of an object, normally called through that object; array methods are stored on one shared object every array looks to, named in lesson 8.",
+          "fullTeaching": "L4:4",
+          "source": "explicit",
+          "note": "Lesson 3 array-like concept defines method before spending array methods; lesson 4 Sugar first and the borrowing concept then use it, with borrowing as the full application."
+      },
+      {
+          "name": "try/catch",
+          "seededAt": "L6:4",
+          "seedKind": "seed",
+          "meaning": "try { risky lines } catch (error) { recovery lines }: if a try line throws, the rest of the try block is skipped and catch runs with the thrown error bound to error; if nothing throws, catch is skipped. Lesson 11 teaches throw and catch in full.",
+          "fullTeaching": "L11:1",
+          "source": "explicit",
+          "note": "Lesson 6 configurable concept seeds try/catch at its first spend, showing the redefinition refusal; lesson 9 spends it again before lesson 11 teaches it in full."
+      },
+      {
+          "name": "error.name",
+          "seededAt": "L6:4",
+          "seedKind": "seed",
+          "meaning": "error.name is a string naming the error type, such as TypeError or ReferenceError. Lesson 11 teaches custom errors and their name property in full.",
+          "fullTeaching": "L11:3",
+          "source": "explicit",
+          "note": "Lesson 6 configurable concept seeds error.name beside try/catch before printing TypeError; lesson 9 prints ReferenceError the same way."
+      },
+      {
+          "name": "callback",
+          "seededAt": "L2:mystery",
+          "seedKind": "seed",
+          "meaning": "A callback is a stored function meant to be called later. Lesson 12 teaches the callback hand-off in full.",
+          "fullTeaching": "L12:0",
+          "source": "explicit",
+          "note": "Lesson 2 mystery stem defines callback before spending it; Sugar first repeats the plain meaning. Full teaching is Lesson 12 Concept 1."
+      },
+      {
+          "name": "arrow function",
+          "seededAt": "L2:sugar",
+          "seedKind": "seed",
+          "meaning": "An arrow function is the short function spelling: () => scheduledIndex returns scheduledIndex. Lesson 3 maps it onto the function object.",
+          "fullTeaching": "L3:7",
+          "source": "explicit",
+          "note": "Lesson 2 Sugar first glosses the arrow spelling before its code spends it; Lesson 3 sugar concept teaches arrow, rest and defaults."
+      },
+      {
+          "name": "++",
+          "seededAt": "L2:sugar",
+          "seedKind": "seed",
+          "meaning": "scheduledIndex++ adds 1, the short form of scheduledIndex = scheduledIndex + 1.",
+          "fullTeaching": "L2:4",
+          "source": "explicit",
+          "note": "Lesson 2 Sugar first glosses ++ before its code spends it; the const and for (let i) sugar concept repeats i++ with the same gloss."
+      },
+      {
+          "name": "export",
+          "seededAt": "L9:sugar",
+          "seedKind": "seed",
+          "meaning": "export marks a name other module files can import, load and use. Lesson 15 builds import and export in full.",
+          "fullTeaching": "L15:7",
+          "source": "explicit",
+          "note": "Lesson 9 Sugar first seeds export before its module code spends it; the import and export sugar concept in Lesson 15 is the full teaching."
+      },
+      {
+          "name": "module specifier",
+          "seededAt": "L15:sugar",
+          "seedKind": "seed",
+          "meaning": "The string after from is the module specifier, where the import loads from: node:events names Node's built-in events module, while ./counter.js names a nearby file.",
+          "fullTeaching": "L15:7",
+          "source": "explicit",
+          "note": "Lesson 15 Sugar first seeds the specifier, including node:events, before its import code spends it; the import and export concept maps the spelling in full."
       }
   ]
 

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { CHEATSHEET } from "../src/data/cheatsheet.js";
 import { LESSONS } from "../src/data/lessons.js";
+import { MYSTERIES } from "../src/data/mysteries.js";
 import { PROJECT_STEPS } from "../src/data/project.js";
 import { lintSource } from "../src/lib/lint.js";
 import { PRESETS } from "../src/lib/presets.js";
@@ -311,6 +312,125 @@ describe("Batch C presentation fields", function () {
     for (const row of concept.table.rows) {
       expect(row.length).toBe(concept.table.columns.length);
     }
+  });
+
+  test("Batch B names are defined or seeded before their first spend", function () {
+    function conceptText(lessonId, index) {
+      const lesson = LESSONS.find(function (item) { return item.id === lessonId; });
+      return lesson.concepts[index].text;
+    }
+    // Parameter vs argument: defined in the mystery stem, then Concept 1.
+    expect(MYSTERIES[3].q).toContain("parameter, the name");
+    expect(MYSTERIES[3].q).toContain("argument values");
+    expect(conceptText(3, 0)).toContain("a parameter is a name declared");
+    expect(conceptText(3, 0)).toContain("an argument is a value passed");
+    // Method: defined at its first spend in L3, before L4 Sugar/borrowing.
+    expect(conceptText(3, 2)).toContain("a method is a function stored as a property");
+    expect(conceptText(3, 2).indexOf("a method is"))
+      .toBeLessThan(conceptText(3, 2).indexOf("array methods"));
+    // Dog.prototype seeded in L5 Concept 1, before shared methods in Concept 2.
+    expect(conceptText(5, 0)).toContain("its own prototype property");
+    expect(conceptText(5, 0)).toContain("rex.prototype reads as undefined");
+    // try/catch and error.name seeded at first spend, L6 Concept 5.
+    expect(conceptText(6, 4)).toContain("taught in full in lesson 11");
+    expect(conceptText(6, 4)).toContain("error.name is a string naming the error type");
+    // Hint: all three kinds defined in L7 Concept 2, before the quiz spends default.
+    expect(conceptText(7, 1)).toContain("A number hint");
+    expect(conceptText(7, 1)).toContain("A string hint");
+    expect(conceptText(7, 1)).toContain("default hint is what + gives");
+    // || taught in L7, before load-bearing L15 fallback and L16 condition.
+    expect(conceptText(7, 2)).toContain("left || right returns left");
+    expect(conceptText(7, 2)).toContain("short-circuits");
+    expect(conceptText(15, 0)).toContain("lesson 7's || fallback");
+    expect(conceptText(16, 3)).toContain("lesson 7's || inside a condition");
+    // Array.prototype inside an L8 concept, not only the quiz.
+    expect(conceptText(8, 3)).toContain("Array.prototype is its prototype property");
+    expect(conceptText(8, 3)).toContain("every array links to Array.prototype");
+    // Promise settled mapping and Promise.resolve defined in L12.
+    expect(conceptText(12, 1)).toContain("resolve(value)");
+    expect(conceptText(12, 1)).toContain("moves it to fulfilled");
+    expect(conceptText(12, 1)).toContain("reject(reason) moves it to rejected");
+    expect(conceptText(12, 1)).toContain("Settled means no longer pending");
+    expect(conceptText(12, 3)).toContain("Promise.resolve(value) returns a promise");
+    expect(conceptText(12, 3)).toContain("already fulfilled with value");
+    // Date, JSON direction and ISO string seeded in L16 Concept 5.
+    expect(conceptText(16, 4)).toContain("Date is the built-in constructor");
+    expect(conceptText(16, 4)).toContain("JSON.stringify(value) converts object to JSON text");
+    expect(conceptText(16, 4)).toContain("JSON.parse(text) converts text back");
+    expect(conceptText(16, 4)).toContain("ISO string");
+    // slice.call borrowing explained step by step in L15 Concept 2.
+    expect(conceptText(15, 1)).toContain("method borrowing");
+    expect(conceptText(15, 1)).toContain("arguments has no slice of its own");
+    expect(conceptText(15, 1)).toContain("this set to arguments");
+  });
+
+  test("Batch C minor terms are seeded before their first spend", function () {
+    function lesson(id) {
+      return LESSONS.find(function (item) { return item.id === id; });
+    }
+    function conceptText(lessonId, index) {
+      return lesson(lessonId).concepts[index].text;
+    }
+    // L1 truthiness/falsy defined before the isFalsy exercise spends them.
+    expect(conceptText(1, 6)).toContain("those are the falsy values");
+    expect(conceptText(1, 6)).toContain("truthiness is that yes-or-no reading");
+    // L2 callback in the mystery stem; arrow and ++ in Sugar first text.
+    expect(MYSTERIES[2].q).toContain("called a callback");
+    expect(lesson(2).sugarPreview.text).toContain("scheduledIndex++ adds 1");
+    expect(lesson(2).sugarPreview.text).toContain("arrow function, the short function spelling");
+    // Qualifiers Leon corrected before: var scope and assignment sugar.
+    expect(lesson(2).checklist).toContain(
+      "Only functions create a new scope for var; let and const are block-scoped"
+    );
+    expect(lesson(6).checklist).toContain(
+      "Assignment creating a new own data property is sugar for all three flags true"
+    );
+    expect(conceptText(6, 0)).toContain("creates a new own data property");
+    expect(conceptText(6, 0)).toContain("Object.getOwnPropertyDescriptor returns that descriptor");
+    // L8 ternary in Sugar first; allocation and higher-order in the intro.
+    expect(lesson(8).sugarPreview.text).toContain("ternary choice, picking 1 when");
+    expect(lesson(8).intro).toContain("called higher-order");
+    expect(conceptText(8, 5)).toContain("creation of a new array in memory is the allocation");
+    // L9 export seeded in Sugar first; class strictness in the sugar concept.
+    expect(lesson(9).sugarPreview.text).toContain("export marks saveSettings as a name");
+    expect(conceptText(9, 4)).toContain("class bodies are strict too");
+    // L10 frame, single-threaded, task queue and macrotask in concept text.
+    expect(conceptText(10, 0)).toContain("single-threaded for your code");
+    expect(conceptText(10, 0)).toContain("pushes a frame, one call's entry");
+    expect(conceptText(10, 1)).toContain("wait in the task queue");
+    expect(conceptText(10, 1)).toContain("often called a macrotask");
+    // L11 Error constructor, err.name and stack glossed in Concept 1.
+    expect(conceptText(11, 0)).toContain("built-in Error constructor");
+    expect(conceptText(11, 0)).toContain("err.name reads that type name");
+    expect(conceptText(11, 0)).toContain("its stack, where the engine provides it");
+    // L12 response.json seeded in Sugar first; omitted-engine list glossed;
+    // the promise finally distractor is gone from the quiz.
+    expect(lesson(12).sugarPreview.text).toContain("response.json() reads the response body");
+    expect(conceptText(12, 8)).toContain("thenable adoption (following an object with a then method)");
+    expect(conceptText(12, 8)).toContain("unhandled-rejection reporting (warning when a rejection has no catch)");
+    const l12Options = lesson(12).quiz.flatMap(function (item) { return item.options; });
+    expect(l12Options).not.toContain("finally(fn)");
+    // Cross-lesson prose terms: signature/shape, lexical, spec,
+    // environment record and [[Prototype]] notation.
+    expect(conceptText(4, 2)).toContain("different signature, a different shape and order");
+    expect(conceptText(4, 6)).toContain("called lexical this");
+    expect(lesson(7).realTalk).toContain("the spec, the language specification");
+    expect(lesson(2).realTalk).toContain("called the environment record");
+    expect(lesson(5).realTalk).toContain("[[Prototype]], the console label for its internal prototype link");
+    // L14 factory, well-known key, while; && taught beside || in L7.
+    expect(conceptText(14, 1)).toContain("A factory is a function whose job is to make and return");
+    expect(conceptText(14, 8)).toContain("well-known key: a built-in Symbol key");
+    expect(conceptText(14, 10)).toContain("while repeats its block while the condition is truthy");
+    expect(conceptText(7, 2)).toContain("left && right returns left when left is falsy");
+    // L15 splice, +=, node:events specifier, call-spread one concept early.
+    expect(conceptText(15, 2)).toContain("splice is the array method that removes or inserts in place");
+    expect(lesson(15).sugarPreview.text).toContain("count += 1 is count = count + 1");
+    expect(lesson(15).sugarPreview.text).toContain("module specifier, where the import loads from");
+    expect(lesson(15).sugarPreview.text).toContain("node:events names Node's built-in events module");
+    expect(conceptText(15, 5)).toContain("listener(...args) in the call spreads that array back out");
+    // L16 object-spread own-enumerable semantics in concept text, not quiz only.
+    expect(conceptText(16, 2)).toContain("the own enumerable ones, directly on original");
+    expect(conceptText(16, 5)).toContain("copies each own enumerable top-level property");
   });
 
   test("split concepts stay one idea each in the priority lessons", function () {

@@ -39,7 +39,8 @@ export var CODE_NAME_CATALOG = [
   { name: "Object.getOwnPropertyDescriptor", kind: "path", aliases: ["Object.getOwnPropertyDescriptor", "getOwnPropertyDescriptor"] },
   { name: "Object.keys", kind: "path", aliases: ["Object.keys"] },
   { name: "Array.isArray", kind: "path", aliases: ["Array.isArray"] },
-  { name: "Array.prototype.slice", kind: "path", aliases: ["Array.prototype.slice", "Array.prototype.slice.call conversion"] },
+  { name: "Array.prototype", kind: "path", aliases: ["Array.prototype"] },
+  { name: "Array.prototype.slice", kind: "path", aliases: ["Array.prototype.slice", "Array.prototype.slice.call (method borrowing)", "Array.prototype.slice.call conversion"] },
   { name: "array.length", kind: "array-member", property: "length", aliases: ["array.length", "length as the append boundary", "arr[arr.length]"] },
   { name: "Array.prototype.push", kind: "array-member", property: "push", aliases: ["push"] },
   { name: "Array.prototype.map", kind: "array-member", property: "map", aliases: ["map"] },
@@ -48,7 +49,7 @@ export var CODE_NAME_CATALOG = [
   { name: "Array.prototype.find", kind: "array-member", property: "find", aliases: ["find"] },
   { name: "Array.prototype.sort", kind: "array-member", property: "sort", aliases: ["sort"] },
   { name: "Array.prototype.join", kind: "array-member", property: "join", aliases: ["join"] },
-  { name: "Array.prototype.slice (array receiver)", kind: "array-member", property: "slice", aliases: ["Array.prototype.slice", "slice"] },
+  { name: "Array.prototype.slice (array receiver)", kind: "array-member", property: "slice", aliases: ["Array.prototype.slice", "Array.prototype.slice.call (method borrowing)", "slice"] },
   { name: "Array.prototype.concat", kind: "array-member", property: "concat", aliases: ["concat"] },
   { name: "Array.prototype.splice", kind: "array-member", property: "splice", aliases: ["splice"] },
   { name: "Array.prototype.indexOf", kind: "array-member", property: "indexOf", aliases: ["indexOf"] },
@@ -64,9 +65,13 @@ export var CODE_NAME_CATALOG = [
   { name: "Error", kind: "global", aliases: ["Error", "custom error constructors"] },
   { name: "RangeError", kind: "global", aliases: ["RangeError"] },
   { name: "error.message", kind: "member", property: "message", aliases: ["error.message"] },
+  { name: "error.name", kind: "member", property: "name", aliases: ["error.name"] },
+  { name: "error.stack", kind: "member", property: "stack", aliases: ["error.stack"] },
   { name: "Promise", kind: "global", aliases: ["Promise", "promise"] },
   { name: "Promise.then", kind: "member", property: "then", aliases: ["then", "Promise.then"] },
   { name: "Promise.catch", kind: "member", property: "catch", aliases: ["catch", "Promise.catch"] },
+  { name: "Promise.resolve", kind: "path", aliases: ["Promise.resolve"] },
+  { name: "Promise.finally", kind: "member", property: "finally", aliases: ["Promise.finally"] },
   { name: "fetch", kind: "global", aliases: ["fetch"] },
   { name: "queueMicrotask", kind: "global", aliases: ["queueMicrotask"] },
   { name: "Symbol", kind: "global", aliases: ["Symbol"] },
@@ -287,7 +292,7 @@ export function scanCodeNames(code, catalog) {
         if (entry.kind === "string-member" && prop === "length" &&
             receiverType !== "string" && !/^(name|text|label|title|word|line)$/.test(receiverLast)) continue;
         if (entry.kind === "string-member" && prop !== "length" && receiverType && receiverType !== "string") continue;
-        if (entry.name === "error.message" && !/^(error|err|errorCaught|caughtError)$/.test(receiverLast)) continue;
+        if ((entry.name === "error.message" || entry.name === "error.name" || entry.name === "error.stack") && !/^(error|err|errorCaught|caughtError)$/.test(receiverLast)) continue;
         if (entry.kind === "arguments-member" && receiver !== "arguments") continue;
         if (prop === "length" && receiverType === "object" && !chained) continue;
         if (prop === "length" && receiver === "arguments" && entry.kind !== "arguments-member") continue;
